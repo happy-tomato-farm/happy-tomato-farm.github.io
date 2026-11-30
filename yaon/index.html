@@ -198,6 +198,16 @@ h1{font-size:25px;font-weight:800;margin:0;letter-spacing:.02em}
 .cmp td.off{color:var(--muted)}
 .cmp th.on{color:var(--night)}
 .pickvar{margin-top:12px}
+/* ④ 4段の手直し（［−］［＋］。2026-11-30 から） */
+.edit{margin-top:10px;background:var(--card-sub);border-radius:14px;padding:10px 12px}
+.ed-head{font-size:13px;color:var(--muted);font-weight:700;margin:0 0 4px;line-height:1.5}
+.ed-row{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 0;border-bottom:2px dashed var(--line-soft)}
+.ed-no{grid-column:1/-1;font-size:14px;font-weight:800;color:var(--night)}
+.ed-ctl{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:3px}
+.ed-v{text-align:center;font-size:18px;font-weight:800;white-space:nowrap}
+.ed-b{min-height:44px;border-radius:12px;border:2px solid var(--night);background:var(--card);color:var(--night);
+      font:inherit;font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+.ed-b:disabled{opacity:.3;cursor:default}
 /* いまの見込み（④と⑤の間） */
 .now-cur{display:inline-block;font-size:12px;font-weight:800;border-radius:var(--r-chip);padding:1px 9px;margin-left:6px;
          vertical-align:2px;background:var(--night);color:#fff}
@@ -500,6 +510,22 @@ footer a{color:var(--muted)}
       <li>1〜3段目は下げる一方。上げ直すのは4段目だけ</li>
       <li>実際の夜の平均の見込みが必要な平均に届く組み合わせのうち、こえる幅が小さいもの（いちばん小さいもの＋0.25℃以内）から、<b>前半ができるだけ高い</b>ものを選びます</li>
       <li>16℃にしても届かない日は、全段16℃にして不足分を表示します（曇天日は無理に上げない）</li>
+    </ul>
+
+    <h3>4段を手で直す（④の［−］［＋］）</h3>
+    <ul>
+      <li>計算した4段を、「4段を手で直す」で直せます。［−］［＋］を押すと、時刻は30分、温度は0.5℃ずつ動きます。押すたびに、実際の夜の平均・日平均の見込み、⑤のカーテン、いまの見込み、翌朝、記録欄に送る4段を、その4段で計算し直します</li>
+      <li>直した段には「手直し（元 …）」と出ます。直した4段はこの端末に覚えさせ（その夜・そのハウスだけ）、開き直しても残ります。「計算どおりの4段にもどす」か、「単日／調整」のボタンで消えます。⑤の「○段目を○℃にする」と、下の「開けたままで収まる温度」のボタンも、手直しとして入ります</li>
+      <li>上の決まりごとから外れる直しも、計算はそのまま続け、注意だけ出します。時刻は前後の段と30分以上あけ、温度は8〜20℃の中で動かせます</li>
+      <li>時刻を変えると、各段が受け持つ長さも変わります。1段目は、時刻を日の入りより遅くしても日の入りから数えます（計算どおりの4段と同じ）</li>
+    </ul>
+
+    <h3>カーテンを開けたままでも暖房が止まりがちな夜（④）</h3>
+    <ul>
+      <li>予報がある今日・明日は、<b>カーテンを開けたまま</b>での「暖房が止まってから次に点くまで」を、⑤と同じ式で夜じゅう5分ごとに見込みます。上限も⑤と同じで、ふだんは選んだ間隔（30分など）、一番低い段の間と段を下げた直後の1回は1時間です</li>
+      <li>見るのは、暖房が動き出す見込みの遅め（⑤の下に出ている時刻）から日の出1時間前までです。外れる時間帯があれば、④の4段の下に黄色の枠で出し、外れる段ごとに「何℃にすれば開けたままで収まるか」をボタンで出します（0.5℃ずつ16℃まで試す）。外気が一晩じゅう暖房の動き出す目安より高い夜は、「一晩じゅうほとんど動かない」と出します</li>
+      <li>設定を上げるかわりに、換気を薄く開けて暖房が動くようにする手もあります。ただ、換気をどれだけ開ければよいかは、天窓の開きと換気の量の記録が無いので、アプリでは見込めません</li>
+      <li>開けたままの止まりの見込みは、11月の記録と晴れ1.1倍・くもり0.95倍で合っていて、閉めた状態より当てになります。ただし段を下げた直後の止まりは、閉めた状態では実際のほうが2.5〜6倍長かった（11/23〜25）ので、開けたままでも短めに見込んでいるおそれがあります（警告が出にくい側）</li>
     </ul>
 
     <h3>前半を高くする理由</h3>
@@ -1401,6 +1427,127 @@ function withStageTemps(r, temps, model = r.model) {
   return { ...r, model, temps, nightAvgC: setAvgOf(r.weights, temps), nightMeanC: mean, predictC, shortC: r.targetC - predictC };
 }
 
+/* ---- ④の4段の手直し（2026-11-30 から。ユーザーの依頼：計算したあとに時刻と温度を変えたい）---- */
+const EDIT = { minC: 8, maxC: 20, earlyH: 2 };   // ［−］［＋］で動かせる範囲：温度 8〜20℃、1段目は日の入りの2時間前まで
+
+/* 手で直した4段（時刻 starts・温度 temps）で、④の結果を計算し直す。date はその夜の日付、r0 は計算どおりの結果。
+   時刻が変わると各段が受け持つ長さ（weights）も変わる。1段目は、時刻を日の入りより遅くしても日の入りから数える（計算どおりと同じ）。
+   夜の平均の見込みは、計算どおりが予報から（sim）なら、直した4段で⑤のカーテンの目安を出し直して室温を追う。
+   出し直せないとき（この夜の予報が無い・朝まで無い）は、計算どおりの見込み方のまま */
+function withManual(date, r0, starts, temps, fc, predMin) {
+  const edges = [r0.sunset, starts[1], starts[2], starts[3], r0.nextRise];
+  const base = { ...r0, starts, weights: [0, 1, 2, 3].map(i => edges[i + 1] - edges[i]), temps };
+  if (r0.model.kind !== "sim" || !fc) return withStageTemps(base, temps, r0.model);
+  const su = closeSetup(date, base, fc);
+  if (su.noForecast) return withStageTemps(base, temps, r0.model);
+  const cp = closePlan(date, base, fc, predMin, CURTAIN.variantMain, su);
+  if (cp.luxous.h === null && cp.luxous.why === "range") return withStageTemps(base, temps, r0.model);
+  return withStageTemps(base, temps, { kind: "sim", env: nightEnv(fc, date, base, curtainStateFn(cp)) });
+}
+
+/* 4段が同じか（時刻・温度とも） */
+const sameStages = (a, b) => a.starts.every((v, i) => Math.abs(v - b.starts[i]) < 1e-9) && a.temps.every((v, i) => Math.abs(v - b.temps[i]) < 1e-9);
+
+/* ［−］［＋］を1回押したあとの4段。kind は "t"（時刻、30分）か "c"（温度、0.5℃）、i は段（0〜3）、d は −1／+1。
+   時刻は前後の段と30分以上あける（4段目は日の出の30分前まで、1段目は日の入りの2時間前から）。動かせなければ null */
+function nudgeStages(r, kind, i, d) {
+  const starts = [...r.starts], temps = [...r.temps];
+  if (kind === "t") {
+    const h = Math.round((starts[i] + d * RULE.slotH) / RULE.slotH) * RULE.slotH;
+    const lo = i === 0 ? floorSlot(r.sunset - EDIT.earlyH) : starts[i - 1] + RULE.slotH;
+    const hi = i === 3 ? r.nextRise - RULE.slotH : starts[i + 1] - RULE.slotH;
+    if (h < lo - 1e-9 || h > hi + 1e-9) return null;
+    starts[i] = h;
+  } else if (kind === "c") {
+    const t = Math.round((temps[i] + d * RULE.stepC) * 10) / 10;
+    if (t < EDIT.minC - 1e-9 || t > EDIT.maxC + 1e-9) return null;
+    temps[i] = t;
+  } else {
+    throw new Error("直すものの名前が違います: " + kind);
+  }
+  return { starts, temps };
+}
+
+/* 手直しした4段が、計算で守っている決まりごと（RULE）から外れていないか。外れていれば説明の文の配列（外れなければ空）。
+   決まりごと：11〜16℃／となりの段との差2℃まで（4段目への上げ下げも）／1〜3段目は下げる一方／1段1時間半以上／
+   日の出2時間前からは13℃（3〜5月は14℃）以上。外れても計算は続ける（ユーザー決定：注意だけ出す） */
+function stageRuleNotes(r) {
+  const T = r.temps, S = r.starts, ends = [...S.slice(1), r.nextRise], no = i => i + 1 + "段目";
+  const out = [];
+  T.forEach((t, i) => {
+    if (t < RULE.minC - 1e-9 || t > RULE.maxC + 1e-9) out.push(no(i) + "が " + c1(t) + "℃（" + RULE.minC + "〜" + RULE.maxC + "℃の外）");
+  });
+  for (let i = 1; i < 4; i++) {
+    const d = Math.abs(T[i] - T[i - 1]);
+    if (d > RULE.maxJumpC + 1e-9) out.push(no(i - 1) + "と" + no(i) + "の差が " + c1(d) + "℃（" + RULE.maxJumpC + "℃まで）");
+    if (i < 3 && T[i] > T[i - 1] + 1e-9) out.push(no(i) + "が" + no(i - 1) + "より高い（1〜3段目は下げる一方）");
+  }
+  ends.forEach((e, i) => {
+    if (e - S[i] < RULE.minStageH - 1e-9) out.push(no(i) + "が " + hm(e - S[i]) + "（1段 " + hm(RULE.minStageH) + "以上）");
+  });
+  const dawn = r.nextRise - RULE.preDawnH;   // 日の出2時間前
+  T.forEach((t, i) => {
+    if (ends[i] > dawn + 1e-9 && t < r.floorC - 1e-9) out.push(no(i) + "が " + c1(t) + "℃（日の出2時間前の " + hhmm(dawn) + " からは " + r.floorC + "℃以上）");
+  });
+  return out;
+}
+
+/* ---- カーテンを開けたままでも暖房が止まりがちな夜（2026-11-30 から。ユーザーの依頼）----
+   設定するときに、カーテンを開けていても暖房が「選んだ間隔に1回」動かない時間帯があれば④で知らせる
+   （設定を上げるか、換気を薄く開けて暖房を動かすかを考えるため）。⑤と同じ式（既定の式）・同じ上限（ユーザー決定）：
+   ふだんは選んだ間隔、一番低い段の間と段を下げた直後の1回は1時間。見るのは暖房が動き出す見込み（遅め）から日の出1時間前まで
+   （17時の発表で日没を含まないときは予報の始まりから）。開けたままの止まりの見込みは、11月の記録で晴れ1.1倍・くもり0.95倍と合っていた。
+   ただし段を下げた直後の止まりは、閉めた状態では実際のほうが長かった（11/23〜25）ので、開けたままでも短めに見込んでいるおそれがある。
+   返す値：{ kind: "ok", from }／{ kind: "noheat" }（一晩じゅうほとんど動かない）／{ kind: "range" }（予報が足りない）／
+   { kind: "bad", from, spans: [{ stage, a, b, worst（分。Infinity は朝まで）, worstH, drop（下げた直後なら下げた時刻）}],
+     fixes: [{ i（段）, from（いまの温度）, T（開けたままで収まる温度。16℃でも届かなければ null）}] } */
+function openPlan(date, r, fc, predMin) {
+  const su = closeSetup(date, r, fc);
+  if (su.noForecast) return { kind: "range" };
+  if (su.noStart) return { kind: su.noStart.why === "range" ? "range" : "noheat" };
+  const predLong = Math.max(CURTAIN.longGap.predMin, predMin);
+  const from = su.late ? su.fromH : Math.max(su.fromH, su.startT);
+  // 4段 rr で、from 以降の5分ごとの点が外れるか。{ h, stage, bad, min（その点の止まり）, drop } の配列（予報が足りなければ null）。
+  // 「1時間でよい段」はその4段で決める（一番低い段を上げると、一番低い段が別の段に移るので、押したあとの見え方とそろえる）
+  const scan = rr => {
+    const tab = nightTable(fc, date, rr, CURTAIN.variantMain, su.fromH, lowWindow(rr));
+    if (tab.range) return null;
+    return tab.pts.filter(p => p.h >= from - 1e-9).map(p => {
+      // 下げた直後の止まりにかかる点は、下げたあとの段・下げた時刻からとして数える（5分の点が下げる時刻をまたぐため）
+      const on = dropsOn(tab, p, x => x.gap.open), dr = on.length ? maxOf(on, x => x.gap.open) : null;
+      const h = dr ? Math.max(p.h, dr.d) : p.h;
+      return { h, stage: stageIdxAt(rr, h), drop: dr ? dr.d : null, min: dr ? dr.gap.open : p.m.open,
+               bad: badAt(tab, p, "open", "open", x => x.gap.open <= predLong, q => q.m.open <= (q.low ? predLong : predMin)) };
+    });
+  };
+  const pts = scan(r);
+  if (!pts) return { kind: "range" };
+  const bad = pts.filter(p => p.bad);
+  if (!bad.length) return { kind: "ok", from };
+  // 外れる点を、段ごとに続いている時間帯にまとめる
+  const step = CURTAIN.stepMin / 60;
+  const spans = bad.reduce((acc, p) => {
+    const last = acc[acc.length - 1];
+    if (last && last.stage === p.stage && p.h - last.b < 1e-9) {
+      const worse = p.min > last.worst;
+      return [...acc.slice(0, -1), { ...last, b: p.h + step, worst: worse ? p.min : last.worst,
+                                     worstH: worse ? (p.drop !== null ? p.drop : p.h) : last.worstH, drop: worse ? p.drop : last.drop }];
+    }
+    return [...acc, { stage: p.stage, a: p.h, b: p.h + step, worst: p.min, worstH: p.drop !== null ? p.drop : p.h, drop: p.drop }];
+  }, []);
+  // 外れる段ごとに、その段だけを何℃にすれば開けたままで収まるか（0.5℃ずつ16℃まで試す）
+  const stages = [...new Set(spans.map(s => s.stage))];
+  const fixes = stages.map(i => {
+    for (let T = r.temps[i] + RULE.stepC; T <= RULE.maxC + 1e-9; T += RULE.stepC) {
+      const t = Math.round(T * 10) / 10, rr = withStageTemps(r, r.temps.map((v, k) => (k === i ? t : v)));
+      const q = scan(rr);
+      if (q && !q.some(p => p.bad && p.stage === i)) return { i, from: r.temps[i], T: t };
+    }
+    return { i, from: r.temps[i], T: null };
+  });
+  return { kind: "bad", from, spans, fixes };
+}
+
 /* 一番低い段（2・3段目のうち）を何℃にすれば収まるか。luxH はラクソスを閉める時刻（変えない）。
    x：1時間（predLong）以内に収まる温度、y：選んだ間隔（predMin）も満たす温度。上げられるのは前の段の温度まで、
    4段目との差2℃まで、16℃まで。届かなければ null。{ idx（上げる段 0〜3）, from, x, y, cap } */
@@ -1749,10 +1896,32 @@ const LS_KEY = "htf_yaon_house";
 let house = "中央";
 let wx = "clear";        // 空欄のときに使う天気。開くたびに快晴から始める
 let freq = CURTAIN.freqDefault;   // ⑤ 暖房が少なくとも何分に1回動けばよいか（CURTAIN.freqs の key）
-// ⑤のボタンで一番低い段を上げたとき { sig, temps }。sig は元の4段（日付・ハウス・時刻・温度）で、変われば取り消す。端末には覚えさせない
-let raise = null;
-const raiseSig = (g, r0) => ymd(g.date) + "|" + house + "|" + r0.starts.join(",") + "|" + r0.temps.join(",");
-// ④に出している元の4段（⑤のボタンで上げる前）と、そのときの入力。⑤のボタンはこれを元に上げる
+/* ④の4段の手直し（2026-11-30 から。ユーザーの依頼）：「日付|ハウス」→ { starts（時刻 [時]）, temps（温度 [℃]）}。
+   ［−］［＋］で直した4段と、⑤の「○段目を○℃にする」ボタンの結果をここに入れ、この端末に覚える（開き直しても残る）。
+   「計算どおりにもどす」か「単日／調整」のボタンで消える。覚えるのはその夜の前後だけ（古いものは書くときに捨てる） */
+const MANUAL_KEY = "htf_yaon_manual";
+const MANUAL_KEEP_DAYS = 3;
+// 覚えた中身が4段の形かどうか（時刻・温度とも有限の数4つ）
+const isStages = x => !!x && Array.isArray(x.starts) && Array.isArray(x.temps) && x.starts.length === 4 && x.temps.length === 4 &&
+  x.starts.concat(x.temps).every(v => typeof v === "number" && Number.isFinite(v));
+// 読み込み：形の合わないものは使わず、そのことを④に出す（manualBad）。端末に覚えられないときは空から
+let manualBad = [];
+let manualAll = (() => {
+  let raw;
+  try { raw = JSON.parse(localStorage.getItem(MANUAL_KEY) || "{}"); } catch (e) { return {}; }
+  if (!raw || typeof raw !== "object") { manualBad = ["（全体）"]; return {}; }
+  return Object.fromEntries(Object.entries(raw).filter(([k, v]) => (isStages(v) ? true : (manualBad.push(k), false))));
+})();
+// 書き込み：その夜（日付|ハウス）の手直しを入れる（null なら消す）。MANUAL_KEEP_DAYS より古い夜は捨てる
+function setManual(sig, value) {
+  const oldest = ymd(addDays(new Date(), -MANUAL_KEEP_DAYS));
+  const next = Object.fromEntries(Object.entries({ ...manualAll, [sig]: value })
+    .filter(([k, v]) => v !== null && k.slice(0, 10) >= oldest));
+  manualAll = next;
+  try { localStorage.setItem(MANUAL_KEY, JSON.stringify(next)); } catch (e) { /* 覚えられない端末でも、この画面のあいだは使える */ }
+}
+let editOpen = false;    // ④で［−］［＋］を出しているか（覚えない）
+// ④に出している4段：計算どおり r0、手直しを入れた r、そのときの入力。⑤のボタンと［−］［＋］は r を元に直す
 let lastPlan = null;
 // ④で「単日」「調整」のどちらで設定するか。sig は「日付|ハウス」で、変わったら選び直し（null は自動：記録があればそれ、無ければ調整）
 let pickVar = { sig: "", adj: null };
@@ -1900,12 +2069,14 @@ function renderResult(g) {
   const saved = REC.rows[sig];
   const useAdj = !!rA && (pickVar.adj !== null ? pickVar.adj : saved ? String(saved.adj || "").trim() !== "" : true);
   const g0 = useAdj ? { ...g, targetC: g.targetC + adj.adj } : g, r0 = useAdj ? rA : rS;
-  lastPlan = { g: g0, r0, adj, useAdj };
-  // ⑤のボタンで一番低い段を上げていれば、その温度で（元の4段が変わったら、上げたのは取り消す）
-  if (raise && raise.sig !== raiseSig(g0, r0)) raise = null;
-  const r = raise ? withStageTemps(r0, raise.temps) : r0;
+  // ④の手直し（［−］［＋］・⑤のボタン）があれば、その4段で計算し直す
+  const man = manualAll[sig] || null;
+  let r;
+  try { r = man ? withManual(g.date, r0, man.starts, man.temps, fc, F.predMin) : r0; }
+  catch (e) { box.innerHTML = '<p class="err">手直しした4段で計算できませんでした：' + esc(e.message) + "</p>"; return null; }
+  lastPlan = { g: g0, r0, r, adj, useAdj, sig };
 
-  // 4段の表。調整があれば「単日」「調整」の2列で、選んだほうを濃く出す（⑤で上げた段は選んだほうだけ）
+  // 4段の表。調整があれば「単日」「調整」の2列で、選んだほうを濃く出す（手直しは選んだほうだけ）
   const two = !!rA;
   const colS = two && !useAdj ? r.temps : rS.temps, colA = two ? (useAdj ? r.temps : rA.temps) : null;
   const cell = (t, on) => '<span class="temp num' + (two && !on ? " off" : "") + '">' + t.toFixed(1) + "<small>℃</small></span>";
@@ -1916,8 +2087,59 @@ function renderResult(g) {
     '<li class="stage"><span class="no">' + (i + 1) + "</span>" +
     '<span><span class="when num">' + hhmm(r.starts[i]) + " から</span>" +
     '<span class="why">' + STAGE_WHY[i] + '・<span style="white-space:nowrap">' + hm(ends[i] - r.starts[i]) + "</span>" +
-      (t !== r0.temps[i] ? '<span class="tag">⑤で上げた（元 ' + r0.temps[i].toFixed(1) + "℃）</span>" : "") + "</span></span>" +
+      (man && !sameStages({ starts: [r.starts[i]], temps: [t] }, { starts: [r0.starts[i]], temps: [r0.temps[i]] })
+        ? '<span class="tag">手直し（元 ' + hhmm(r0.starts[i]) + "・" + r0.temps[i].toFixed(1) + "℃）</span>" : "") + "</span></span>" +
     (two ? cell(colS[i], !useAdj) + cell(colA[i], useAdj) : cell(t, true)) + "</li>").join("");
+  // 手直しの欄：閉じているときは開くボタン、開いているときは各段の時刻と温度の［−］［＋］（端で動かせないボタンは押せない形）
+  const ctl = (kind, i, label) => {
+    const btn = d => '<button type="button" class="ed-b" data-ed="' + kind + '" data-i="' + i + '" data-d="' + d + '"' +
+      (nudgeStages(r, kind, i, d) ? "" : " disabled") + ' aria-label="' + (i + 1) + "段目の" + (kind === "t" ? "時刻" : "温度") +
+      (d > 0 ? "を上げる" : "を下げる") + '">' + (d > 0 ? "＋" : "−") + "</button>";
+    return '<div class="ed-ctl">' + btn(-1) + '<span class="ed-v num">' + label + "</span>" + btn(1) + "</div>";
+  };
+  const editor = !editOpen
+    ? '<button type="button" class="undo" id="editOpen">4段を手で直す（時刻・温度）</button>'
+    : '<div class="edit"><p class="ed-head">［−］［＋］で、時刻は30分、温度は0.5℃ずつ動きます。押すたびに⑤まで計算し直します。</p>' +
+        r.temps.map((t, i) => '<div class="ed-row"><span class="ed-no">' + (i + 1) + "段目</span>" +
+          ctl("t", i, hhmm(r.starts[i])) + ctl("c", i, t.toFixed(1) + "℃") + "</div>").join("") +
+        '<button type="button" class="undo" id="editDone">直し終わる</button></div>';
+  const undoBtn = man ? '<button type="button" class="undo" id="undoManual">計算どおりの4段にもどす</button>' : "";
+  // 手直しが決まりごとから外れていれば注意だけ出す（計算は続ける）
+  const rules = man ? stageRuleNotes(r) : [];
+  const ruleBox = !rules.length ? "" :
+    '<div class="short">手直しした4段は、決まりごとから外れています<small>' + rules.map(esc).join("<br>") + "</small>" +
+    "<small>計算はこの4段のまま続けています。</small></div>";
+  const badNote = !manualBad.length ? "" :
+    '<p class="hint">この端末に覚えた手直しのうち、形の読めないもの（' + esc(manualBad.join("、")) + "）は使っていません。</p>";
+  // カーテンを開けたままでも暖房が止まりがちな時間帯（予報がある今日・明日だけ。2026-11-30 から）
+  let op = null;
+  if (fc) {
+    try { op = openPlan(g.date, r, fc, F.predMin); } catch (e) { op = { kind: "error", msg: e.message || String(e) }; }
+  }
+  const longLabel = F.predMin > CURTAIN.longGap.predMin ? F.span : CURTAIN.longGap.label;   // 一番低い段・下げた直後の上限（⑤と同じ決め方）
+  const stgName = i => i + 1 + "段目";
+  const spanTxt = s => hhmm(s.a) + "〜" + hhmm(s.b) + "（" + stgName(s.stage) + " " + c1(r.temps[s.stage]) + "℃）：" +
+    (s.drop !== null ? hhmm(s.drop) + " に下げた直後、" : "") +
+    (s.worst === Infinity ? "暖房が動かなくなる見込み" : "暖房が長くて" + Math.round(s.worst) + "分止まる見込み");
+  const fixBtn = x => {
+    const up = withStageTemps(r, r.temps.map((v, k) => (k === x.i ? x.T : v))).predictC - r.predictC;
+    return '<button type="button" data-fix="' + x.T + '" data-idx="' + x.i + '">' + stgName(x.i) + "を " + c1(x.T) + "℃ にする" +
+      "<small>開けたままで収まる見込み・日平均の見込み +" + c1(up) + "℃</small></button>";
+  };
+  const openBox = !op ? ""
+    : op.kind === "error" ? '<p class="err">カーテンを開けたままの見込みを出せませんでした：' + esc(op.msg) + "</p>"
+    : op.kind === "range" ? '<p class="hint">予報が朝まで無いので、カーテンを開けたままで暖房が動くかは、まだ出せません。</p>'
+    : op.kind === "noheat"
+    ? '<div class="short">カーテンを開けていても、一晩じゅう暖房がほとんど動かない見込みです' +
+      "<small>外気（鹿沼めやす）が一晩じゅう、暖房が動き出す目安より高い予報です。設定を上げるか、換気を薄く開けて暖房が動くようにするかを考えてください。</small></div>"
+    : op.kind === "ok"
+    ? '<p class="hint">カーテンを開けたままなら、暖房は ' + hhmm(op.from) + " から朝まで" + F.label + "以上動く見込みです（一番低い段と下げた直後は" + longLabel + "に1回）。</p>"
+    : '<div class="short">カーテンを開けていても、暖房が止まりがちな時間帯があります' +
+        op.spans.map(s => "<small>" + spanTxt(s) + "</small>").join("") +
+        "<small>上限は" + F.label + "（一番低い段と下げた直後は" + longLabel + "に1回）、" + hhmm(op.from) + "（暖房が動き出す見込みの遅め）から見ています。" +
+        "設定を上げるか、換気を薄く開けて暖房が動くようにするかを考えてください。換気をどれだけ開ければよいかは、アプリでは見込めません。</small></div>" +
+      (op.fixes.some(x => x.T !== null) ? '<div class="raise">' + op.fixes.filter(x => x.T !== null).map(fixBtn).join("") + "</div>" : "") +
+      op.fixes.filter(x => x.T === null).map(x => '<p class="hint">' + stgName(x.i) + "は" + RULE.maxC + "℃にしても、開けたままで収まらない見込みです。</p>").join("");
   // 前日のブレの説明
   const md = d => (d.getMonth() + 1) + "/" + d.getDate();
   const pd = addDays(g.date, -1);
@@ -1945,7 +2167,8 @@ function renderResult(g) {
     '<div class="basis pickvar" role="group" aria-label="どちらで設定するか">' +
       '<button type="button" data-pick="single" aria-pressed="' + !useAdj + '">単日で設定する</button>' +
       '<button type="button" data-pick="adj" aria-pressed="' + useAdj + '">調整で設定する</button></div>' +
-    '<p class="hint">⑤のカーテンの目安と記録は、選んだほう（いまは<b>' + (useAdj ? "調整" : "単日") + "</b>）の4段で出します。</p>";
+    '<p class="hint">⑤のカーテンの目安と記録は、選んだほう（いまは<b>' + (useAdj ? "調整" : "単日") + "</b>）の4段で出します。" +
+      (man ? "このボタンを押すと、手直しは消えて計算どおりの4段にもどります。" : "") + "</p>";
 
   const dayTag = g.dayFrom !== "入力" ? '<span class="tag">' + esc(g.dayFrom) + "の平年値で試算</span>" : "";
   const tTag = g.targetFrom === "日射" ? '<span class="tag">日射から</span>' : "";
@@ -1965,7 +2188,16 @@ function renderResult(g) {
   const mTag = '<span class="tag">' + (sim ? "予報から" : "記録の平均から") + "</span>";
   let tail;
   // 0.1℃に丸めて0になる差（0.05℃未満）は「届いた」とみなす
-  if (r.shortC >= 0.05) {
+  if (man) {
+    // 手直ししたときは、その4段で日平均が目標に対してどうなるか
+    const diff = r.predictC - g0.targetC;
+    tail = diff >= 0.05
+      ? '<p class="ok">手直しした4段だと、日平均の見込みは ' + c1(r.predictC) + "℃ で、目標（" + c1(g0.targetC) + "℃）より " + c1(diff) + "℃ 高くなります。</p>"
+      : diff > -0.05
+      ? '<p class="ok">手直しした4段でも、目標の日平均 ' + c1(g0.targetC) + "℃ に届く見込みです。</p>"
+      : '<div class="short">手直しした4段だと、目標まで ' + c1(-diff) + "℃ 足りません" +
+        "<small>日平均の見込みは " + c1(r.predictC) + "℃ です（目標 " + c1(g0.targetC) + "℃）。</small></div>";
+  } else if (r.shortC >= 0.05) {
     tail = '<div class="short">目標まで ' + c1(r.shortC) + "℃ 足りません" +
       "<small>夜を16℃にしても、日平均は " + c1(r.predictC) + "℃ どまりです。曇天日は無理に上げず、このまま様子を見ます。</small></div>";
   } else {
@@ -1989,7 +2221,7 @@ function renderResult(g) {
       "、上の端（" + c1(sp.hi) + "℃）なら " + needTxt(sp.hi) + " です（日中が1℃違うと、夜は約" +
       c1(r.dayH / r.nightH) + "℃違う）。アグリネットの値が出たら③に入れてください。</p>";
   }
-  // まとめ：調整があれば「単日」「調整」を並べた表（選んだほうは⑤で上げた分も入れた値）
+  // まとめ：調整があれば「単日」「調整」を並べた表（選んだほうは手直しも入れた値）
   const rSx = two && !useAdj ? r : rS, rAx = two ? (useAdj ? r : rA) : null;
   const cmpRow = (k, f) => "<tr><td>" + k + '</td><td class="' + (useAdj ? "off" : "on") + '">' + f(rSx, g) + '</td><td class="' + (useAdj ? "on" : "off") + '">' +
     f(rAx, { ...g, targetC: g.targetC + adj.adj }) + "</td></tr>";
@@ -2010,7 +2242,7 @@ function renderResult(g) {
       "</div>";
   box.innerHTML =
     '<ul class="stages' + (two ? " two" : "") + '">' + rows + "</ul>" +
-    (raise ? '<button type="button" class="undo" id="undoRaise">元の設定（' + r0.temps.map(t => t.toFixed(1)).join("・") + "℃）にもどす</button>" : "") +
+    openBox + ruleBox + editor + undoBtn + badNote +
     pickBtns + adjNote + summary + modelNote + spreadNote + tail;
   $("resTitle").innerHTML = "④ 暖房機に入れる設定（" + esc(house) + "）";
   return r;
@@ -2611,28 +2843,54 @@ $("freqBtns").addEventListener("click", e => {
   render();
 });
 $("today").addEventListener("click", () => { $("date").value = ymd(new Date()); render(); });
-/* ⑤「○段目を○℃にする」：元の4段（④の計算）の一番低い段をその温度にして計算し直す。④の「もどす」で取り消す */
+/* ④の手直しを入れる。計算どおりと同じ4段にもどったら、手直しを消す */
+function putManual(nx) {
+  if (!lastPlan) throw new Error("④の設定が出ていないので、4段を直せません");
+  setManual(lastPlan.sig, sameStages(nx, lastPlan.r0) ? null : nx);
+  render();
+}
+/* ⑤「○段目を○℃にする」：いま④に出ている4段（手直しがあればそれ）の一番低い段をその温度にして、④の手直しとして入れる */
 $("curtain").addEventListener("click", e => {
   const b = e.target.closest("button[data-raise]");
   if (!b) return;
   if (!lastPlan) throw new Error("④の設定が出ていないので、段を上げられません");
-  const { g, r0 } = lastPlan, T = Number(b.dataset.raise), idx = b.dataset.idx.split(",").map(Number);
-  if (!Number.isFinite(T) || idx.some(i => !(i >= 0 && i < r0.temps.length))) throw new Error("上げる温度・段が読めません: " + b.dataset.raise + " / " + b.dataset.idx);
-  raise = { sig: raiseSig(g, r0), temps: r0.temps.map((t, i) => (idx.includes(i) ? T : t)) };
-  render();
+  const { r } = lastPlan, T = Number(b.dataset.raise), idx = b.dataset.idx.split(",").map(Number);
+  if (!Number.isFinite(T) || idx.some(i => !(i >= 0 && i < r.temps.length))) throw new Error("上げる温度・段が読めません: " + b.dataset.raise + " / " + b.dataset.idx);
+  putManual({ starts: [...r.starts], temps: r.temps.map((t, i) => (idx.includes(i) ? T : t)) });
 });
 $("result").addEventListener("click", e => {
-  // ④「単日で設定する／調整で設定する」：⑤のカーテンと記録をそちらの4段で出す（⑤で上げた段は取り消す）
+  // ④「単日で設定する／調整で設定する」：⑤のカーテンと記録をそちらの4段で出す（手直しは消す）
   const pb = e.target.closest("button[data-pick]");
   if (pb) {
     pickVar = { ...pickVar, adj: pb.dataset.pick === "adj" };
-    raise = null;
+    if (lastPlan) setManual(lastPlan.sig, null);
     render();
     return;
   }
-  if (!e.target.closest("#undoRaise")) return;
-  raise = null;
-  render();
+  // 開けたままで収まる温度のボタン：その段をその温度にして、手直しとして入れる
+  const fb = e.target.closest("button[data-fix]");
+  if (fb) {
+    if (!lastPlan) throw new Error("④の設定が出ていないので、段を上げられません");
+    const { r } = lastPlan, T = Number(fb.dataset.fix), i = Number(fb.dataset.idx);
+    if (!Number.isFinite(T) || !(i >= 0 && i < r.temps.length)) throw new Error("上げる温度・段が読めません: " + fb.dataset.fix + " / " + fb.dataset.idx);
+    putManual({ starts: [...r.starts], temps: r.temps.map((t, k) => (k === i ? T : t)) });
+    return;
+  }
+  // ［−］［＋］：その段の時刻（30分）か温度（0.5℃）を動かす
+  const eb = e.target.closest("button[data-ed]");
+  if (eb) {
+    if (!lastPlan) throw new Error("④の設定が出ていないので、4段を直せません");
+    const nx = nudgeStages(lastPlan.r, eb.dataset.ed, Number(eb.dataset.i), Number(eb.dataset.d));
+    if (nx) putManual(nx);   // 端で動かせないとき（ボタンは押せない形で出している）は何もしない
+    return;
+  }
+  if (e.target.closest("#editOpen")) { editOpen = true; render(); return; }
+  if (e.target.closest("#editDone")) { editOpen = false; render(); return; }
+  if (e.target.closest("#undoManual")) {
+    if (lastPlan) setManual(lastPlan.sig, null);
+    editOpen = false;
+    render();
+  }
 });
 /* いまの見込み：観測器を読み直す・前の夜にする */
 $("nowBox").addEventListener("click", e => {
