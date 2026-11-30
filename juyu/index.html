@@ -69,6 +69,16 @@ h1{font-size:25px;font-weight:800;margin:0;letter-spacing:.02em}
 .weeknav .wk{flex:1;text-align:center;font-weight:800;font-size:17px;line-height:1.35}
 .weeknav .wk small{display:block;font-size:12px;color:var(--muted);font-weight:700}
 
+/* 測った日（その週の月〜日を1つ押す） */
+.dayhead{font-size:13px;font-weight:800;color:var(--muted);margin:14px 0 0}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}
+.days button{min-height:56px;padding:2px 0;border-radius:12px;cursor:pointer;
+  border:2px solid var(--line);background:var(--card-sub);color:var(--ink);
+  font:inherit;font-size:13px;font-weight:800;line-height:1.25}
+.days button b{display:block;font-size:18px}
+.days button[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#fff}
+.days button:disabled{opacity:.35;cursor:default}
+
 /* 入力欄 */
 .row{display:flex;gap:10px;margin-top:10px}
 .f{flex:1;min-width:0}
@@ -129,6 +139,9 @@ h1{font-size:25px;font-weight:800;margin:0;letter-spacing:.02em}
       <button type="button" id="nextWk" aria-label="次の週">次 ▶</button>
     </div>
     <p class="hint" id="wkHint"></p>
+    <p class="dayhead">測った日（メモリと稼働時間を読んだ日）</p>
+    <div class="days" id="dayBtns"></div>
+    <p class="hint" id="dayHint"></p>
   </section>
 
   <section class="card">
@@ -156,6 +169,7 @@ h1{font-size:25px;font-weight:800;margin:0;letter-spacing:.02em}
     <div class="calc">
       <div class="big num" id="liters"></div>
       <div class="sub num" id="litersHow"></div>
+      <div class="sub num" id="perDay"></div>
     </div>
   </section>
 
@@ -202,6 +216,7 @@ h1{font-size:25px;font-weight:800;margin:0;letter-spacing:.02em}
    - 週×ハウスで1件。スプレッドシートの juyu シートに入れる（同じ週・ハウスは上書き）
    - L（リットル）は「下がった長さ × 1cmあたりの量」。量はハウスごとの値（ユーザー回答 2026-11-05）
    - 栽培記録アプリ（PC）は、開いたときに juyu シートを読み、週の記録に入れる
+   - 測った日（day）も送る。測る曜日が週ごとにずれるので、前回からの日数で割れるようにするため（2026-11-30）
    ============================================================ */
 const API = "https://script.google.com/macros/s/AKfycbzYkVlVngoC6CXf9HKPlfnFbJHs5lrarw2J9dLjdqaqvdVQFIN15aMr5EyNSA8tj1UU/exec";
 const L_PER_CM = { "中央": 33.2, "東": 11.1 };   // タンクのメモリ1cmあたりの重油の量（L）
@@ -217,6 +232,9 @@ const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 
 const monday = d => addDays(d, -((d.getDay() + 6) % 7));     // その日を含む週の月曜
 const md = d => (d.getMonth() + 1) + "/" + d.getDate();
 const fromYmd = s => { const p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const WEEKDAY = "日月火水木金土";
+const mdw = s => md(fromYmd(s)) + "（" + WEEKDAY[fromYmd(s).getDay()] + "）";      // 11/30（月）
+const daysBetween = (a, b) => Math.round((fromYmd(b) - fromYmd(a)) / 864e5);     // a から b まで何日
 
 /* ---- 数の読み取り。全角も受け付ける。空は ""、読めないものは null ---- */
 function readNum(s) {
@@ -233,11 +251,15 @@ const THIS_MON = monday(new Date());
 // 来週まで選べる。給油したときの①（給油の前までに下がった長さ）は、次に測る週の記録に入るため
 // （ユーザー要望 2026-11-19。たとえば木曜に給油し、次に測るのが来週の月曜なら、①は来週の分）
 const NEXT_MON = addDays(THIS_MON, 7);
+const TODAY = ymd(new Date());
+const READ_FIELDS = ["cm1", "cm2", "hkH", "hkN", "glowH", "glowN"];   // 測った日が要る欄（読み取った値）
 let house = "中央";
 try { if (L_PER_CM[localStorage.getItem("htf_juyu_house")]) house = localStorage.getItem("htf_juyu_house"); } catch (e) { /* 覚えられない端末でも動く */ }
 let week = THIS_MON;
-let REC = { state: "idle", rows: {}, error: "" };      // rows は「週|ハウス」→ 記録
-let form = { key: "", edited: false, sending: false, msg: "", ng: false, kyuyu: false };
+// rows は「週|ハウス」→ 記録。oldGas は Apps Script が測った日の列を持たない古い版のとき true
+let REC = { state: "idle", rows: {}, error: "", oldGas: false };
+// day は測った日（2026-11-30 の形、未選択は ""）
+let form = { key: "", edited: false, sending: false, msg: "", ng: false, kyuyu: false, day: "" };
 
 const keyOf = () => ymd(week) + "|" + house;
 
@@ -264,6 +286,15 @@ function waitsCm2(r) {
   return Number(r.at) < fromYmd(r.week).getTime() || PENDING.includes(r.id);
 }
 
+/* 同じハウスで、day より前にメモリを読んだいちばん新しい記録（無ければ null）。
+   給油をはさんでも ①＋② は「前回読んだ日〜今回読んだ日」の量なので、前回の測った日からの日数で割ればよい */
+function prevReading(day, exceptId) {
+  const hasCm = r => String(r.cm1 ?? "") !== "" || String(r.cm2 ?? "") !== "";
+  return Object.values(REC.rows)
+    .filter(r => r.house === house && r.id !== exceptId && r.day && r.day < day && hasCm(r) && !waitsCm2(r))
+    .sort((a, b) => a.day < b.day ? 1 : -1)[0] || null;
+}
+
 /* 中央の単価の初期値：シートでいちばん新しい中央の記録の単価 */
 function lastPrice() {
   const rows = Object.values(REC.rows).filter(r => r.house === PRICE_FROM && String(r.price ?? "") !== "")
@@ -284,7 +315,10 @@ function fillForm() {
   if (!saved && house === PRICE_FROM) $("price").value = lastPrice();
   // 来週の分を先に入れるのは給油をはさむとき（①を先に送る）なので、まだ記録が無ければ2回分の形で開く
   const kyuyu = saved ? String(saved.cm2 ?? "") !== "" || waitsCm2(saved) : week > THIS_MON;
-  form = { key: keyOf(), edited: false, sending: false, msg: "", ng: false, kyuyu };
+  // 測った日：送ってあればその日。今週でまだ読んでいない（記録なし・①だけ）なら、今日を選んだ状態で開く
+  const day = saved && saved.day ? String(saved.day)
+    : ymd(week) === ymd(THIS_MON) && (!saved || waitsCm2(saved)) ? TODAY : "";
+  form = { key: keyOf(), edited: false, sending: false, msg: "", ng: false, kyuyu, day };
 }
 
 function readForm() {
@@ -317,6 +351,19 @@ function render() {
 
   // 重油の量と金額。中央以外で単価が空なら、同じ週の中央の単価を使う
   const v = readForm(), per = L_PER_CM[house];
+  const onlyCm1 = form.kyuyu && v.cm2 === "";   // 給油の前の①だけ（②はまだ読んでいない）
+
+  // 測った日の曜日ボタン。①だけのときと、まだ来ていない日は押せない
+  $("dayBtns").innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const s = ymd(addDays(week, i));
+    const off = onlyCm1 || s > TODAY || REC.state === "loading";
+    return '<button type="button" data-day="' + s + '" aria-pressed="' + String(!onlyCm1 && form.day === s) + '"' +
+      (off ? " disabled" : "") + ">" + "月火水木金土日"[i] + "<b>" + fromYmd(s).getDate() + "</b></button>";
+  }).join("");
+  $("dayHint").textContent = onlyCm1 ? "①だけ送るときは、測った日は入れません。②を入れると選べます。"
+    : week > THIS_MON ? "来週の日は、その日になってから選べます。"
+    : REC.oldGas ? "スプレッドシート側の Apps Script がまだ古い版のため、測った日は保存されません（ほかの欄は保存されます）。"
+    : form.day ? "" : "メモリを読んだ日を押してください。";
   const borrowed = house !== PRICE_FROM && v.price === "" ? sourcePrice(ymd(week)) : "";
   if (borrowed !== "") v.price = Number(borrowed);
   $("price").placeholder = house === PRICE_FROM ? "" : borrowed !== "" ? "中央と同じ " + borrowed : "中央と同じ";
@@ -335,6 +382,10 @@ function render() {
     $("litersHow").textContent = (form.kyuyu ? "(" + fmt(v.cm1 || 0, 1) + "＋" + (v.cm2 === "" ? "②まだ" : fmt(v.cm2, 1)) + ") cm" : fmt(cm, 1) + " cm") +
       " × " + per + " L" + (v.price !== "" ? " × " + v.price + " 円/L" : "");
   }
+  // 前回メモリを読んだ日からの日数と、1日あたりの量
+  const prev = !bad.length && !onlyCm1 && cm > 0 && form.day ? prevReading(form.day, keyOf()) : null;
+  const gap = prev ? daysBetween(prev.day, form.day) : 0;
+  $("perDay").textContent = prev ? "前回 " + mdw(prev.day) + " から " + gap + " 日 → 1日あたり " + fmt(cm * per / gap, 1) + " L" : "";
   const saved = REC.rows[keyOf()];
   $("priceHint").textContent = house !== PRICE_FROM
     ? ($("price").value.trim() !== "" ? "東だけちがう単価のときに入れる欄です。空にすると中央の単価を使います。"
@@ -377,14 +428,15 @@ function renderHist() {
     const priceText = n(r.price) !== null ? "・" + r.price + " 円/L" : src !== "" ? "・" + src + " 円/L（中央）" : "";
     return '<li><button type="button" data-week="' + r.week + '"' + (r.week === ymd(week) ? ' aria-current="true"' : "") + '>' +
       "<b>" + md(w) + "〜" + md(addDays(w, 6)) + "　" + (hasCm ? fmt(cm * per, 1) + " L" : "重油なし") + priceText + "</b>" +
-      "<span>" + (hasCm ? (n(r.cm2) !== null ? r.cm1 + "＋" + r.cm2 : waitsCm2(r) ? r.cm1 + "＋②まだ" : cm) + " cm" : "") + eq("加温機", r.hkH, r.hkN) + eq("グロウ", r.glowH, r.glowN) + "</span>" +
+      "<span>" + (r.day ? mdw(r.day) + "に測定・" : "") +
+      (hasCm ? (n(r.cm2) !== null ? r.cm1 + "＋" + r.cm2 : waitsCm2(r) ? r.cm1 + "＋②まだ" : cm) + " cm" : "") + eq("加温機", r.hkH, r.hkN) + eq("グロウ", r.glowH, r.glowN) + "</span>" +
       "</button></li>";
   }).join("");
 }
 
 /* ---- 読み込み・送信 ---- */
 function load() {
-  REC = { state: "loading", rows: {}, error: "" };
+  REC = { state: "loading", rows: {}, error: "", oldGas: false };
   render();
   fetch(API + "?want=juyu")
     .then(res => { if (!res.ok) throw new Error("記録を読めませんでした（応答 " + res.status + "）"); return res.json(); })
@@ -392,9 +444,9 @@ function load() {
       if (!j.ok || !Array.isArray(j.juyu)) {
         throw new Error("記録を読めませんでした（" + (j.error || "スプレッドシート側の Apps Script がまだ新しくなっていないようです") + "）");
       }
-      REC = { state: "ok", rows: Object.fromEntries(j.juyu.map(x => [x.id, x])), error: "" };
+      REC = { state: "ok", rows: Object.fromEntries(j.juyu.map(x => [x.id, x])), error: "", oldGas: !j.juyuDay };
     })
-    .catch(e => { REC = { state: "error", rows: {}, error: e.message || String(e) }; })
+    .catch(e => { REC = { state: "error", rows: {}, error: e.message || String(e), oldGas: false }; })
     .then(() => { form.key = ""; render(); });   // 読めた記録で入力欄を入れ直す（読み込み中は打てない）
 }
 
@@ -406,8 +458,12 @@ function send() {
   // ②が空のまま送るのは「給油の前の①だけを先に送る」とき。②は測ってから足して送り直す
   if (form.kyuyu && v.cm1 === "" && v.cm2 === "") { form = { ...form, msg: "給油の前までに下がった長さ（①）が空です。", ng: true }; render(); return; }
   const onlyCm1 = form.kyuyu && v.cm2 === "";
+  // メモリか稼働を読んだ記録には、読んだ日が要る（①だけのときと、単価だけのときは要らない）
+  const needsDay = !onlyCm1 && READ_FIELDS.some(f => v[f] !== "");
+  if (needsDay && !form.day) { form = { ...form, msg: "測った日（メモリと稼働時間を読んだ日）を、上の曜日から押してください。", ng: true }; render(); return; }
   const key = keyOf();
-  const item = { week: ymd(week), house, ...Object.fromEntries(FIELDS.map(f => [f, v[f] === "" ? "" : String(v[f])])) };
+  const item = { week: ymd(week), house, ...Object.fromEntries(FIELDS.map(f => [f, v[f] === "" ? "" : String(v[f])])),
+                 day: needsDay ? form.day : "" };
   form = { ...form, sending: true, msg: "", ng: false };
   render();
   const once = () => fetch(API, {
@@ -420,12 +476,15 @@ function send() {
   once()
     .catch(() => new Promise(res => setTimeout(res, 2500)).then(once))
     .then(saved => {
-      REC = { ...REC, rows: { ...REC.rows, [saved.id]: saved } };
+      // 古い版の Apps Script は day を知らないので、返ってきた記録に day が無い（黙って落とさず知らせる）
+      const oldGas = !("day" in saved);
+      REC = { ...REC, rows: { ...REC.rows, [saved.id]: saved }, oldGas };
       PENDING = withPending(PENDING, saved.id, onlyCm1);
       writePending(PENDING);
-      if (form.key === key) form = { ...form, sending: false, edited: false, ng: false,
-        msg: onlyCm1 ? "①だけ送りました。給油のあとに測ったら、この週を開いて②を足して送り直してください。"
-                     : "送りました。PC で栽培記録アプリを開くと、この週に入ります。" };
+      if (form.key === key) form = { ...form, sending: false, edited: false, ng: oldGas && item.day !== "",
+        msg: oldGas && item.day !== "" ? "送りましたが、測った日は保存されませんでした（スプレッドシート側の Apps Script がまだ古い版です）。ほかの欄は保存されています。"
+           : onlyCm1 ? "①だけ送りました。給油のあとに測ったら、この週を開いて②を足して送り直してください。"
+           : "送りました。PC で栽培記録アプリを開くと、この週に入ります。" };
     })
     .catch(e => {
       if (form.key === key) form = { ...form, sending: false, ng: true,
@@ -457,6 +516,12 @@ $("hist").addEventListener("click", e => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 $("kyuyu").addEventListener("click", () => { form = { ...form, kyuyu: !form.kyuyu, edited: true, msg: "" }; render(); });
+$("dayBtns").addEventListener("click", e => {
+  const b = e.target.closest("button[data-day]");
+  if (!b || b.disabled) return;
+  form = { ...form, day: b.dataset.day, edited: true, msg: "" };
+  render();
+});
 FIELDS.forEach(f => $(f).addEventListener("input", () => { form = { ...form, edited: true, msg: "" }; render(); }));
 $("send").addEventListener("click", send);
 
