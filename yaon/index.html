@@ -562,13 +562,14 @@ footer a{color:var(--muted)}
       <li>2〜3月の晴れた日の夜は、暖房が動いていても深夜から湿度95%以上が3時間以上続いたことがあります（2冬で9夜）。湿度は中央の乾球・湿球温度から計算しました</li>
     </ul>
     <p>外気の予報は気象庁の地域時系列予報（気温は宇都宮の地点、天気・風は栃木県南部。3時間ごと）を使い、間を直線でつないでいます。予報があるのは今日と明日だけです。読んだ予報は1時間この端末に覚えさせ、その間は読み直しません。</p>
-    <p>出典：気象庁ホームページ（地域時系列予報）のデータを加工して作成。</p>
+    <p>出典：気象庁ホームページ（地域時系列予報・アメダス）のデータを加工して作成。</p>
 
     <h3>いまの見込み（④と⑤の間）</h3>
     <p>選んだ日の夜（日の入り〜翌日の出）の間に開くと出ます（2026年11月26日から）。0時を過ぎて①が今日のままなら、前の夜にするボタンが出ます。</p>
     <ul>
       <li>いまの設定は、この夜の記録の4段（無ければ④）から、いまのカーテンは記録のタイマー時刻（無ければ⑤の目安）から出します。暖房がいま動いているかは、アグリネットを外から読めないので分かりません</li>
-      <li>いまの外気は外気温の観測器の値（30分以内のもの。家のそば）、無ければ鹿沼めやすです。天気と風は気象庁の予報（栃木県南部）です</li>
+      <li>いまの外気は外気温の観測器の値（30分以内のもの。家のそば）、無ければ鹿沼めやすです</li>
+      <li>天気は宇都宮アメダスの毎時の天気（晴れ・くもり・雨。2時間以内のもの）、風は鹿沼アメダスの10分ごとの風速（1時間以内のもの）です（2026年12月3日から。それまでは予報）。12/1 にカーテンの倍率を合わせたときと同じ取り方です。観測が古い・読めないとき、霧や雪など確かめていない天気のときは、予報（栃木県南部）を使います。どちらを使ったかは画面に出します。⑤のカーテンの目安や④は、これから先の時刻を見るので予報のままです</li>
       <li>開けたまま・ラクソスだけ・2層の3通りで、暖房が止まってから次に点くまでの分を、⑤と同じ式で出し、選んだ間隔（一番低い段の間と、段を下げてから2時間は1時間）と比べます。長すぎるときに開けられるのはテンパだけです（ラクソスは閉めたら朝まで開けない決まり）</li>
       <li>確かめ（11/23〜25 の3夜・中央、止まり52回）：実際と±10分（または±30%）以内に入ったのは、観測器の外気で65%、鹿沼アメダスで63%でした。2層は見込み約20分に対して実際約15分（実際÷見込み0.7）、ラクソスだけは見込み27〜34分・実際40分、段を下げた直後は見込み16〜40分に対して実際は4回中3回が85〜100分でした。5分値で数えているので、実際の分にも1回ごとに±5分ほどの幅があります</li>
       <li>夜の観測器は、鹿沼アメダスより平均0.6〜0.7℃高く出ました（10〜90%で−0.1〜+1.9℃）</li>
@@ -2447,12 +2448,76 @@ function recStateFn(x) {
     : L !== null && h >= L - 1e-9 ? "lux" : "open";
 }
 
+/* ---- いまの天気・風（アメダスの観測。いまの見込みだけで使う。2026-12-03 から）----
+   12/1 にカーテンの倍率を合わせたときと同じ取り方にする：天気は宇都宮アメダスの毎時の天気、風は鹿沼アメダスの10分ごとの風速。
+   ⑤・④・開けたままの注意は、これから先の時刻を見るので予報のまま。
+   天気の番号は、11/24〜30 の152時間を宇都宮の毎時の記録と突き合わせて確かめたものだけ使う
+   （0＝晴れ 93回・1＝曇 47回・7＝雨 12回。ほかの番号〔霧・雪など〕は確かめていないので予報を使う） */
+const AMD = {
+  base: "https://www.jma.go.jp/bosai/amedas/data/",   // 日中平均の計算（/nicchu/）と同じ読み口
+  skyPt: "41277",       // 宇都宮（天気を観測している）
+  windPt: "41271",      // 鹿沼（天気は観測していない）
+  word: { 0: "晴れ", 1: "くもり", 7: "雨" },   // 番号 → 予報と同じ言葉（cloudOf で雲量 0.5・0.95・1.0 になる）
+  skyFreshMin: 120,     // 天気は毎時なので、2時間より古ければ予報を使う
+  windFreshMin: 60,     // 風は10分ごと。1時間より古ければ予報を使う
+};
+const WIND16 = ["静穏", "北北東", "北東", "東北東", "東", "東南東", "南東", "南南東", "南",
+                "南南西", "南西", "西南西", "西", "西北西", "北西", "北北西", "北"];   // アメダスの風向の番号（0＝静穏、16＝北）
+const clockOf = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+
+/* ms を含む3時間区切りのアメダスのファイル名（例 "20261203_18.json"。18:00〜20:50 が入っている） */
+function amdFile(ms) {
+  const d = new Date(ms);
+  return ymd(d).replace(/-/g, "") + "_" + String(Math.floor(d.getHours() / 3) * 3).padStart(2, "0") + ".json";
+}
+/* アメダスの JSON（3時間分ずつ）から、nowMs までで欄 field に値がある一番新しい時刻 → { v, row, at }。無ければ null */
+function amdLatest(jsonList, field, nowMs) {
+  let best = null;
+  for (const j of jsonList) {
+    if (!j || typeof j !== "object") throw new Error("アメダスのデータの形が想定と違います");
+    for (const [key, row] of Object.entries(j)) {
+      const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(key);
+      if (!m) throw new Error("アメダスの時刻「" + key + "」が読めません");
+      const at = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+      const x = row && row[field];
+      if (Array.isArray(x) && typeof x[0] === "number" && at <= nowMs && (!best || at > best.at)) best = { v: x[0], row, at };
+    }
+  }
+  return best;
+}
+
+/* いまの天気と風（入力 → 値だけ）。amo はアメダスの観測（AMO）、b は予報のいまの3時間の枠（無ければ null）、nowMs はいまの時刻。
+   天気：宇都宮の観測（2時間以内で、確かめた番号）→ 無ければ予報 → それも無ければくもりとみなす。
+   風：鹿沼の観測（1時間以内）→ 無ければ予報の幅の真ん中 → それも無ければ 1 m/s。
+   返す値 { c（雲量）, wind [m/s] } と、画面に出す言葉（どちらを使ったか・使えなかったわけ） */
+function nowSky(amo, b, nowMs) {
+  const s = amo.sky, wo = amo.wind;
+  const age = x => (nowMs - x.at) / 60000;
+  const why = (o, name, fresh) => o ? (age(o) > fresh ? name + "の観測が" + Math.round(age(o)) + "分前と古い" : "")
+    : amo.state === "loading" ? "アメダスを読んでいます" : amo.state === "error" ? "アメダスを読めない" : name + "の観測が無い";
+  const skyObs = s && age(s) <= AMD.skyFreshMin && AMD.word[s.code] !== undefined;
+  const skyWhy = skyObs ? "" : why(s, "宇都宮", AMD.skyFreshMin) || "宇都宮の観測が確かめていない天気（番号" + s.code + "）";
+  const w = skyObs ? AMD.word[s.code] : b ? b.w : "";
+  const windObs = wo && age(wo) <= AMD.windFreshMin;
+  const fcWind = b && b.windDir ? esc(b.windDir) + " " + esc(b.windRange.replace(" ", "〜")) + " m/s" : "";
+  return {
+    c: cloudOf(w),
+    wind: windObs ? wo.v : windOf(b && b.windRange),
+    skyLabel: skyObs ? "宇都宮の観測・" + clockOf(s.at) : b ? "予報" : "予報なし",
+    skyText: skyObs ? w : w ? esc(w) : "くもりとみなす",
+    skyWhy,
+    windLabel: windObs ? "鹿沼の観測・" + clockOf(wo.at) : fcWind ? "予報" : "予報なし",
+    windText: windObs ? (WIND16[wo.dir] ? WIND16[wo.dir] + " " : "") + c1(wo.v) + " m/s" : fcWind || "1 m/s とみなす",
+    windWhy: windObs ? "" : why(wo, "鹿沼", AMD.windFreshMin),
+  };
+}
+
 /* いまの見込み（入力 → 値だけ）。date はその夜の日付、nowH はその日の0時からの時間、stages は [{ h, c }]、
-   stateAt(h) はカーテンの状態、to はいまの外気 [℃]、fc は予報（雲・風。無ければ null で「くもり・風1 m/s」とみなす）、
+   stateAt(h) はカーテンの状態、to はいまの外気 [℃]、sky はいまの天気と風（nowSky の { c, wind }）、
    predMin は選んだ間隔の見込みの上限 [分]。一番低い段の間と、段を下げてから2時間は、⑤と同じく1時間（longGap）以内でよいとする */
 const STATE_ORDER = ["open", "lux", "both"];
 const STATE_NAME = { open: "開けたまま", lux: "ラクソスだけ（1層）", both: "ラクソス＋テンパ（2層）" };
-function nowPlan(date, nowH, stages, stateAt, to, fc, predMin) {
+function nowPlan(date, nowH, stages, stateAt, to, sky, predMin) {
   const month = date.getMonth() + 1;
   const idx = stages.reduce((k, s, i) => (s.h <= nowH + 1e-9 ? i : k), 0);
   const sp = stages[idx].c, lo = Math.min(...stages.map(s => s.c));
@@ -2460,15 +2525,12 @@ function nowPlan(date, nowH, stages, stateAt, to, fc, predMin) {
   const prev = idx > 0 ? stages[idx - 1].c : null;
   const drop = prev !== null && sp < prev && nowH - stages[idx].h < 2
     ? { h: stages[idx].h, from: prev, to: sp, minAgo: Math.round((nowH - stages[idx].h) * 60) } : null;
-  const ms = msAt(date, nowH);
-  const b = fc ? fc.weather.find(x => x.t0 <= ms && ms < x.t1) : null;
-  const c = cloudOf(b ? b.w : ""), wind = windOf(b && b.windRange);
-  const off = Object.fromEntries(STATE_ORDER.map(s => [s, offMinPhys(s, sp, to, c, wind, month, CURTAIN.variantMain)]));
+  const off = Object.fromEntries(STATE_ORDER.map(s => [s, offMinPhys(s, sp, to, sky.c, sky.wind, month, CURTAIN.variantMain)]));
   const limit = low || drop ? Math.max(CURTAIN.longGap.predMin, predMin) : predMin;
   const cur = stateAt(nowH), ci = STATE_ORDER.indexOf(cur);
   const ok = off[cur] <= limit;
   const more = ok && ci < 2 && off[STATE_ORDER[ci + 1]] <= limit ? STATE_ORDER[ci + 1] : null;   // もう1枚閉めても収まるか
-  return { idx, sp, low, drop, w: b ? b.w : "", windDir: b ? b.windDir : "", windRange: b ? b.windRange : "", off, limit, cur, ok, more };
+  return { idx, sp, low, drop, off, limit, cur, ok, more };
 }
 
 /* 外気温の観測器（ロガー）のいまの値（共通の Apps Script の gaikiNow。1分ごとに届く） */
@@ -2486,7 +2548,36 @@ function loadGaiki() {
     .then(render);
 }
 const GK_FRESH_MIN = 30;     // 観測器の値がこれより古ければ使わない（鹿沼めやすにする）
-const GK_RELOAD_MIN = 10;    // 開いたまま10分たったら読み直す
+const GK_RELOAD_MIN = 10;    // 開いたまま10分たったら読み直す（アメダスも同じ）
+
+/* アメダスのいまの天気（宇都宮）と風（鹿沼）。いまとその前の3時間区切りのファイルを読み、いままでの一番新しい値を取る */
+let AMO = { state: "idle", sky: null, wind: null, at: 0, error: "" };
+function loadAmedasNow() {
+  AMO = { ...AMO, state: "loading" };
+  const get = (pt, f) => fetch(AMD.base + "point/" + pt + "/" + f, { cache: "no-cache" })
+    .then(res => {
+      if (res.status === 404) return {};   // まだ置かれていない区切り（中身が無ければ予報にもどり、画面にそう出す）
+      if (!res.ok) throw new Error("アメダス（" + pt + "・" + f + "）を読めませんでした（応答 " + res.status + "）");
+      return res.json();
+    });
+  fetch(AMD.base + "latest_time.txt", { cache: "no-cache" })
+    .then(res => { if (!res.ok) throw new Error("アメダスの最新時刻を読めませんでした（応答 " + res.status + "）"); return res.text(); })
+    .then(txt => {
+      const latest = Date.parse(txt.trim());
+      if (!Number.isFinite(latest)) throw new Error("アメダスの最新時刻「" + txt.trim().slice(0, 40) + "」が読めません");
+      const now = Date.now(), base = Math.min(now, latest);
+      const files = [amdFile(base - 3 * 3600000), amdFile(base)];
+      return Promise.all([AMD.skyPt, AMD.windPt].map(pt => Promise.all(files.map(f => get(pt, f)))))
+        .then(([skyJ, windJ]) => {
+          const s = amdLatest(skyJ, "weather", now), w = amdLatest(windJ, "wind", now);
+          const dir = w && Array.isArray(w.row.windDirection) ? w.row.windDirection[0] : null;
+          return { sky: s && { code: s.v, at: s.at }, wind: w && { v: w.v, dir, at: w.at } };
+        });
+    })
+    .then(r => { AMO = { state: "ok", ...r, at: Date.now(), error: "" }; })
+    .catch(e => { AMO = { state: "error", sky: null, wind: null, at: Date.now(), error: e.message || String(e) }; })
+    .then(render);
+}
 
 function renderNow(g, r, p) {
   const card = $("nowCard"), box = $("nowBox");
@@ -2507,6 +2598,7 @@ function renderNow(g, r, p) {
   card.hidden = false;
   $("nowTitle").textContent = "いまの見込み（" + hhmm(nowH) + "）";
   if (GK.state === "idle" || (GK.state !== "loading" && Date.now() - GK.at > GK_RELOAD_MIN * 60000)) loadGaiki();
+  if (AMO.state === "idle" || (AMO.state !== "loading" && Date.now() - AMO.at > GK_RELOAD_MIN * 60000)) loadAmedasNow();
   const F = CURTAIN.freqs.find(x => x.key === freq);
   const month = g.date.getMonth() + 1;
   // いまの設定：この夜の記録の4段（無ければ④）
@@ -2529,17 +2621,20 @@ function renderNow(g, r, p) {
   }
   const kv = (k, v) => '<div class="kv"><span class="k">' + k + '</span><span class="v num">' + v + "</span></div>";
   const refresh = '<button type="button" class="now-refresh" id="nowRefresh">いまの値で見直す</button>' +
-    (GK.state === "error" ? '<p class="hint">' + esc(GK.error) + "</p>" : "");
+    (GK.state === "error" ? '<p class="hint">' + esc(GK.error) + "</p>" : "") +
+    (AMO.state === "error" ? '<p class="hint">' + esc(AMO.error) + "</p>" : "");
   if (to === null) {
     box.innerHTML = '<p class="hint">いまの外気が分かりません（' + (GK.state === "loading" ? "観測器の値を読んでいます" : "観測器の値が無いか古く、予報もありません") +
       "）。少し待ってから「いまの値で見直す」を押してください。</p>" + refresh;
     return null;
   }
-  const np = nowPlan(g.date, nowH, stages, stateAt, to, fc, F.predMin);
+  // いまの天気・風：アメダスの観測（宇都宮の天気・鹿沼の風）。無ければ予報
+  const nowMs = Date.now();
+  const sky = nowSky(AMO, fc ? fc.weather.find(x => x.t0 <= nowMs && nowMs < x.t1) || null : null, nowMs);
+  const np = nowPlan(g.date, nowH, stages, stateAt, to, sky, F.predMin);
   const minTxt = v => (v === Infinity ? "朝まで点かない" : "約" + Math.round(v) + "分");
   const limTxt = np.limit === F.predMin ? F.label : CURTAIN.longGap.label + "に1回";
   const why = np.drop ? "（段を下げてから2時間は1時間に1回でよい）" : np.low ? "（一番低い段は1時間に1回でよい）" : "";
-  const wind = np.windDir ? "・" + esc(np.windDir) + " " + esc(np.windRange.replace(" ", "〜")) + " m/s" : "";
   const list = STATE_ORDER.map(s =>
     '<li><span><span class="name sm">' + STATE_NAME[s] + (s === np.cur ? '<span class="now-cur">いま</span>' : "") + "</span>" +
     '<span class="sub">' + (np.off[s] <= np.limit ? limTxt + "以内" : limTxt + "をこえる") + "</span></span>" +
@@ -2562,11 +2657,15 @@ function renderNow(g, r, p) {
       kv("いまの設定（" + srcSt + "・" + (np.idx + 1) + "段目）", c1(np.sp) + "℃") +
       kv("いまのカーテン（" + srcCur + "）", STATE_NAME[np.cur]) +
       kv("いまの外気（" + srcTo + "）", c1(to) + "℃") +
-      kv("天気・風（予報）", (np.w ? esc(np.w) : "予報なし（くもりとみなす）") + wind) +
+      kv("天気（" + sky.skyLabel + "）", sky.skyText) +
+      kv("風（" + sky.windLabel + "）", sky.windText) +
     "</div>" +
+    (sky.skyWhy || sky.windWhy
+      ? '<p class="hint">天気・風にアメダスの観測を使えませんでした（' + [...new Set([sky.skyWhy, sky.windWhy].filter(Boolean))].join("・") + "）。</p>" : "") +
     '<p class="freq-q" style="margin-top:14px">暖房が止まってから、次に点くまで（見込み）</p>' +
     '<ul class="ct">' + list + "</ul>" + judge + dropNote +
-    '<p class="hint">見込みは⑤と同じ熱収支の式（' + CURTAIN.variants[CURTAIN.variantMain].label + "）です。カーテンを閉めた状態の倍率は、12/1 に11月の記録（閉めた夜の止まり239回）に合わせて直しました（それまでは1〜4割長めでした）。" +
+    '<p class="hint">見込みは⑤と同じ熱収支の式（' + CURTAIN.variants[CURTAIN.variantMain].label + "）です。" +
+    "天気は宇都宮アメダスの毎時の天気、風は鹿沼アメダスの観測で、倍率を合わせたときと同じ取り方です（天気は2時間・風は1時間より古ければ予報）。カーテンを閉めた状態の倍率は、12/1 に11月の記録（閉めた夜の止まり239回）に合わせて直しました（それまでは1〜4割長めでした）。" +
     "直したあとは、実際の外気で計算して95%が実際と±10分以内でした。暖房がいま動いているかはアプリには分からないので、設定は" + srcSt + "の4段から出しています。</p>" +
     refresh;
   return np;
@@ -2898,7 +2997,7 @@ $("result").addEventListener("click", e => {
 });
 /* いまの見込み：観測器を読み直す・前の夜にする */
 $("nowBox").addEventListener("click", e => {
-  if (e.target.closest("#nowRefresh")) { loadGaiki(); render(); return; }
+  if (e.target.closest("#nowRefresh")) { loadGaiki(); loadAmedasNow(); render(); return; }
   if (e.target.closest("#nowPrevDay")) {
     const d = readDate();
     if (!d) return;
