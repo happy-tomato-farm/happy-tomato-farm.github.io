@@ -1195,13 +1195,14 @@ const MANUALS = [
        + "<b>はんだ付けは要りません。</b>線は端子のねじで留めるだけです。<br>"
        + "<b>この冊は作成中です。</b>いまは用意するものと配線図まで。箱の中の置き方・柱の取り付け・書き込みは、あとで足します。",
     need: [
-      { t: "ATOMS3 Lite　×1",
-        d: "<a href=\"https://www.switch-science.com/products/8778\" target=\"_blank\" rel=\"noopener\">スイッチサイエンス 8778</a>。"
-         + "手のひらに乗るマイコン。Wi-Fi で記録を送る" },
+      { t: "ATOM Lite　×1",
+        d: "<a href=\"https://www.switch-science.com/search?q=ATOM+Lite\" target=\"_blank\" rel=\"noopener\">スイッチサイエンスで探す</a>。"
+         + "手のひらに乗るマイコン。Wi-Fi で記録を送る。RS485ベースのシールにある通信の足（RX22・TX19）は、もともとこのマイコンの番号"
+         + "（ATOMS3 Lite でも使えるが、2026-12 に品切れだった）" },
       { t: "ATOMIC RS485ベース　×1",
         d: "<a href=\"https://www.switch-science.com/products/9180\" target=\"_blank\" rel=\"noopener\">スイッチサイエンス 9180</a>。"
          + "マイコンの台。日射計と話す口（RS485）と、12V からマイコン用の 5V を作る部品が入っている。"
-         + "品切れなら ATOM Lite 付きの <a href=\"https://www.switch-science.com/catalog/6472/\" target=\"_blank\" rel=\"noopener\">RS485キット（6472）</a> で代わりになる（そのときは ATOMS3 Lite は要らない）" },
+         + "品切れなら ATOM Lite 付きの <a href=\"https://www.switch-science.com/catalog/6472/\" target=\"_blank\" rel=\"noopener\">RS485キット（6472）</a> で代わりになる（そのときは上の ATOM Lite は要らない）" },
       { t: "RS485 太陽放射照度センサ（SEN0640）　×1",
         d: "<a href=\"https://www.switch-science.com/collections/dfrobot/products/10317\" target=\"_blank\" rel=\"noopener\">スイッチサイエンス 10317</a>。"
          + "日射計。400〜1100nm の光を W/m² で出す。防水（IP67）。線は 20cm＋70cm" },
@@ -1248,7 +1249,7 @@ const MANUALS = [
   <rect class="v-g" x="6" y="84" width="296" height="226" rx="12"/>
   <text class="v-s" x="16" y="102">3階の柱の箱（WB-1AOK）</text>
   <rect class="v-b" x="204" y="112" width="80" height="26" rx="4"/>
-  <text class="v-s" x="244" y="129" text-anchor="middle">ATOMS3 Lite</text>
+  <text class="v-s" x="244" y="129" text-anchor="middle">ATOM Lite</text>
   <rect class="v-b" x="192" y="138" width="104" height="40" rx="6"/>
   <text class="v-t" x="244" y="163" text-anchor="middle">RS485ベース</text>
   <rect class="v-term" x="200" y="178" width="88" height="14" rx="2"/>
@@ -1348,7 +1349,7 @@ const MANUALS = [
           w: "茶・赤（＋）と黒（−）を逆にすると、日射計やマイコンを傷めます。" },
         { t: "1本ずつ軽く引っぱる。",
           ok: "どの線も抜けない。銅線が穴の外にはみ出していない（となりの線と触れない）。" },
-        { t: "ATOMS3 Lite を、RS485ベースの上から差しこむ。",
+        { t: "ATOM Lite を、RS485ベースの上から差しこむ。",
           d: "差しこめる向きは1つだけです。" },
         { t: "USB-C ケーブルは、まだつながない。",
           d: "書き込みのときのつなぎ方は、あとで足す手順に書きます。" },
