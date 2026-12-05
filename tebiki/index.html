@@ -159,6 +159,15 @@ code{font-family:Consolas,"Courier New",monospace;font-size:13.5px;background:va
 .fig .v-tube{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
 .fig .v-tin{fill:var(--card-sub);stroke:var(--ink);stroke-width:1.2}
 .fig .v-sens{fill:#D9483B}
+/* 日射計の配線図：線の色（実物の線の色に合わせる。黒い線は下に v-wbkh の灰色のふちを敷き、暗い画面でも見えるようにする） */
+.fig .v-w{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.fig .v-wbl{stroke:#2F7FD1} .fig .v-wye{stroke:#E0B000} .fig .v-wbr{stroke:#9A6A44}
+.fig .v-wbk{stroke:#222} .fig .v-wrd{stroke:#D9483B}
+.fig .v-wbkh{fill:none;stroke:var(--muted);stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .v-gap{fill:none;stroke:var(--card-sub);stroke-width:11}
+.fig .v-term{fill:#F08A3C;stroke:var(--ink);stroke-width:1.5}
+.fig .v-hole{fill:#4A2E1A}
+.fig .v-plb{fill:#fff;font-size:14px;font-weight:800}
 
 .tips{margin:0;padding:6px 0 0 1.1em;font-size:14.5px}
 .tips li{margin:8px 0}
@@ -1166,6 +1175,194 @@ const MANUALS = [
          + "Claude はここを読み、鹿沼アメダスとの差を月ごと・晴れとくもりで分けて出し、"
          + "夜温設定の「鹿沼めやす」を圃場の値に置き換える式を作ります（一冬ぶんたまってから）。"
          + "<br>夜温設定・日中平均のページにつなぐのは、記録がたまり始めてからです。",
+  },
+  /* =======================================================================
+     日射計の設置（2026-12-05 作り始め。いまは用意するもの・配線図まで）
+     端子の並びは M5Stack の資料（回路図 J1：B・A・12V+・12V−、シール：B・A・DC・G）、
+     日射計の線の色は DFRobot の wiki（茶 VCC・黒 GND・黄 A・青 B）で確かめた。
+     手順を足すときは parts の後ろに足す（key を付け替えるとチェックがずれる）
+     ======================================================================= */
+  {
+    id: "nissha", kind: "tejun", icon: "☀️",
+    title: "日射計の設置",
+    sub: "3階の柱で外の日射を測り、記録する（作成中）",
+    time: "組み立てと設置で1日（作成中）",
+    updated: "2026-12-05",
+    why: "夜温設定などで使う外の日射は、いまは計算の式（快晴の日射）か、"
+       + "アグリネットの<b>ハウス内の日射を透過率で割った値</b>です。外で直接測れば、この割り戻しが要らなくなります。<br>"
+       + "3階のベランダに立てた柱の上に日射計を水平に付け、すぐ下の防雨の箱にマイコンを入れます。"
+       + "電源は2階の屋外コンセントから延長コードで引き、記録は家の Wi-Fi からスプレッドシートへ送ります。<br>"
+       + "<b>はんだ付けは要りません。</b>線は端子のねじで留めるだけです。<br>"
+       + "<b>この冊は作成中です。</b>いまは用意するものと配線図まで。箱の中の置き方・柱の取り付け・書き込みは、あとで足します。",
+    need: [
+      { t: "ATOMS3 Lite　×1",
+        d: "<a href=\"https://www.switch-science.com/products/8778\" target=\"_blank\" rel=\"noopener\">スイッチサイエンス 8778</a>。"
+         + "手のひらに乗るマイコン。Wi-Fi で記録を送る" },
+      { t: "ATOMIC RS485ベース　×1",
+        d: "<a href=\"https://www.switch-science.com/products/9180\" target=\"_blank\" rel=\"noopener\">スイッチサイエンス 9180</a>。"
+         + "マイコンの台。日射計と話す口（RS485）と、12V からマイコン用の 5V を作る部品が入っている。"
+         + "品切れなら ATOM Lite 付きの <a href=\"https://www.switch-science.com/catalog/6472/\" target=\"_blank\" rel=\"noopener\">RS485キット（6472）</a> で代わりになる（そのときは ATOMS3 Lite は要らない）" },
+      { t: "RS485 太陽放射照度センサ（SEN0640）　×1",
+        d: "<a href=\"https://www.switch-science.com/collections/dfrobot/products/10317\" target=\"_blank\" rel=\"noopener\">スイッチサイエンス 10317</a>。"
+         + "日射計。400〜1100nm の光を W/m² で出す。防水（IP67）。線は 20cm＋70cm" },
+      { t: "ACアダプター 12V/1.5A　×1",
+        d: "<a href=\"https://www.switch-science.com/products/1410\" target=\"_blank\" rel=\"noopener\">スイッチサイエンス 1410</a>。"
+         + "プラグは 5.5mm/2.1mm・中心が＋" },
+      { t: "DCジャック（メス・線付き）5.5mm/2.1mm　×1",
+        d: "<a href=\"https://www.amazon.co.jp/s?k=DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E3%83%A1%E3%82%B9+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+5.5+2.1\" target=\"_blank\" rel=\"noopener\">Amazon で探す</a>。"
+         + "アダプターのプラグを受けて、赤と黒の2本の線にする。数本入りで安い。"
+         + "<b>「赤＝＋（中心）」と書いてあるもの</b>を選ぶ（スイッチサイエンスの端子台の形は品切れ）" },
+      { t: "未来工業 WB-1AOK（防雨ウォルボックス）　×1",
+        d: "<a href=\"https://www.amazon.co.jp/s?k=WB-1AOK\" target=\"_blank\" rel=\"noopener\">Amazon で探す</a>。"
+         + "屋外でプラグをつなぐための防雨の箱。下が開いていて、線を下から入れる。裏のバンド通しで柱に留める" },
+      { t: "屋外用の延長コード 10m　×1",
+        d: "<a href=\"https://www.amazon.co.jp/s?k=TAP-EX25B-10\" target=\"_blank\" rel=\"noopener\">サンワサプライ TAP-EX25B-10</a> など。"
+         + "<b>ひもで道すじを測ってから</b>注文する（9m 以下なら 10m）。"
+         + "作業用の3分配の品なら、ひし形の PSE の印と、先が箱に入る大きさかを確かめる。防水扉付きの室内向けは使わない" },
+      { t: "耐候性の結束バンド（黒）",
+        d: "<a href=\"https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7+%E9%BB%92\" target=\"_blank\" rel=\"noopener\">Amazon で探す</a>。"
+         + "延長コードを手すり・壁・柱に留める" },
+      { t: "丸い水平器",
+        d: "<a href=\"https://www.amazon.co.jp/s?k=%E6%B0%B4%E5%B9%B3%E5%99%A8+%E4%B8%B8%E5%9E%8B\" target=\"_blank\" rel=\"noopener\">Amazon で探す</a>。"
+         + "日射計を水平にする" },
+      { t: "柱と金具（手すりを測ってから決める）",
+        d: "アンテナマスト φ25.4mm 約2.5m・手すりに留める金具・日射計を載せる短いL形アングル＋Uボルト・"
+         + "箱を留めるステンレスバンド・柱の下に敷くゴムの板" },
+      { t: "USB-C ケーブル（家にある物）",
+        d: "「データ通信対応」のもの（「充電専用」は書き込みに使えない）。書き込みのときだけ使う" },
+      { t: "道具", d: "マイナスの精密ドライバー（端子のねじ）・両面テープ（マイコンを箱に留める）" },
+    ],
+    parts: [
+      { key: "a", label: "A", title: "全体の配線図", when: "読むだけ", steps: [],
+        cap: "橙＝100V、灰＝アダプターの線と日射計の線、赤・黒＝12V、点線＝無線。線はどれも箱の下から入れる",
+        fig: `<svg viewBox="0 0 340 444" role="img" aria-label="日射計の全体の配線図">
+  <defs>
+    <marker id="n1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" class="v-aht"/></marker>
+  </defs>
+  <rect class="v-b" x="12" y="8" width="150" height="48" rx="8"/>
+  <text class="v-t" x="87" y="28" text-anchor="middle">家の Wi-Fi</text>
+  <text class="v-s" x="87" y="46" text-anchor="middle">→ スプレッドシート</text>
+  <rect class="v-b" x="186" y="8" width="142" height="48" rx="8"/>
+  <text class="v-t" x="257" y="28" text-anchor="middle">日射計 SEN0640</text>
+  <text class="v-s" x="257" y="46" text-anchor="middle">柱の上・水平に</text>
+  <rect class="v-g" x="6" y="84" width="296" height="226" rx="12"/>
+  <text class="v-s" x="16" y="102">3階の柱の箱（WB-1AOK）</text>
+  <rect class="v-b" x="204" y="112" width="80" height="26" rx="4"/>
+  <text class="v-s" x="244" y="129" text-anchor="middle">ATOMS3 Lite</text>
+  <rect class="v-b" x="192" y="138" width="104" height="40" rx="6"/>
+  <text class="v-t" x="244" y="163" text-anchor="middle">RS485ベース</text>
+  <rect class="v-term" x="200" y="178" width="88" height="14" rx="2"/>
+  <text class="v-s" x="196" y="190" text-anchor="end">端子</text>
+  <path class="v-rf" d="M232,112 L166,44" marker-end="url(#n1a)"/>
+  <text class="v-s" x="206" y="74">Wi-Fi</text>
+  <rect class="v-b" x="20" y="112" width="104" height="40" rx="6"/>
+  <text class="v-t" x="72" y="130" text-anchor="middle">DCジャック</text>
+  <text class="v-s" x="72" y="146" text-anchor="middle">線付き</text>
+  <path class="v-usb" d="M72,186 V152"/>
+  <text class="v-s" x="80" y="174">プラグを差す</text>
+  <rect class="v-b" x="20" y="186" width="104" height="40" rx="6"/>
+  <text class="v-t" x="72" y="204" text-anchor="middle">ACアダプター</text>
+  <text class="v-s" x="72" y="220" text-anchor="middle">12V・1.5A</text>
+  <path class="v-bolt" d="M58,226 V244 M86,226 V244"/>
+  <rect class="v-b" x="20" y="244" width="104" height="36" rx="6"/>
+  <text class="v-t" x="72" y="267" text-anchor="middle">延長コードの口</text>
+  <path class="v-w v-wrd" d="M124,124 H168 V220 H255 V192"/>
+  <path class="v-wbkh" d="M124,138 H160 V228 H277 V192"/>
+  <path class="v-w v-wbk" d="M124,138 H160 V228 H277 V192"/>
+  <text class="v-s" x="174" y="246">12V：赤＋・黒−</text>
+  <text class="v-s" x="84" y="298">下が開いている。線は下から入れる</text>
+  <path class="v-usb" d="M316,56 V318 Q316,338 303,338 Q290,338 290,318 V200 H282 V192"/>
+  <text class="v-s" x="330" y="362" text-anchor="end">日射計の線 20cm＋70cm（4本）</text>
+  <text class="v-s" x="330" y="378" text-anchor="end">入る手前で一度たらす（水切り）</text>
+  <path class="v-pw" d="M72,280 V392"/>
+  <text class="v-s" x="82" y="328">屋外用の延長コード 10m</text>
+  <text class="v-s" x="82" y="344">2階から3階へ壁を這わせる</text>
+  <rect class="v-b" x="12" y="392" width="160" height="44" rx="8"/>
+  <text class="v-t" x="92" y="411" text-anchor="middle">2階の屋外コンセント</text>
+  <text class="v-s" x="92" y="428" text-anchor="middle">100V</text>
+</svg>` },
+
+      { key: "b", label: "B", title: "端子に線をつなぐ", when: "机の上で・15分",
+        cap: "上から見た図。シールの文字（左から B・A・DC・G）の先にある穴が、その文字の穴。"
+           + "端子を前からのぞくと左右が逆に見えるので、必ず上から見比べる",
+        fig: `<svg viewBox="0 0 340 420" role="img" aria-label="RS485ベースの端子のつなぎ方">
+  <rect class="v-b" x="10" y="8" width="176" height="50" rx="8"/>
+  <text class="v-t" x="98" y="29" text-anchor="middle">日射計の線</text>
+  <text class="v-s" x="98" y="47" text-anchor="middle">70cm の線の先（4本）</text>
+  <rect class="v-b" x="206" y="8" width="124" height="50" rx="8"/>
+  <text class="v-t" x="268" y="29" text-anchor="middle">DCジャック</text>
+  <text class="v-s" x="268" y="47" text-anchor="middle">線付き（2本）</text>
+  <rect class="v-term" x="70" y="280" width="200" height="44" rx="4"/>
+  <path class="v-w v-wbl" d="M30,58 V216 H95 V286"/>
+  <path class="v-w v-wye" d="M70,58 V201 H145 V286"/>
+  <path class="v-w v-wbr" d="M110,58 V186 H191 V286"/>
+  <path class="v-wbkh" d="M150,58 V171 H241 V286"/>
+  <path class="v-w v-wbk" d="M150,58 V171 H241 V286"/>
+  <path class="v-wbkh" d="M300,58 V156 H249 V286"/>
+  <path class="v-w v-wbk" d="M300,58 V156 H249 V286"/>
+  <path class="v-gap" d="M199,163 V179"/>
+  <path class="v-w v-wrd" d="M236,58 V136 H199 V286"/>
+  <text class="v-s" x="35" y="80">青</text>
+  <text class="v-s" x="75" y="80">黄</text>
+  <text class="v-s" x="115" y="80">茶</text>
+  <text class="v-s" x="155" y="80">黒</text>
+  <text class="v-s" x="241" y="80">赤</text>
+  <text class="v-s" x="305" y="80">黒</text>
+  <rect class="v-hole" x="86" y="280" width="18" height="8"/>
+  <rect class="v-hole" x="136" y="280" width="18" height="8"/>
+  <rect class="v-hole" x="186" y="280" width="18" height="8"/>
+  <rect class="v-hole" x="236" y="280" width="18" height="8"/>
+  <circle class="v-b" cx="95" cy="306" r="8"/><path class="v-ln" d="M90,306 H100"/>
+  <circle class="v-b" cx="145" cy="306" r="8"/><path class="v-ln" d="M140,306 H150"/>
+  <circle class="v-b" cx="195" cy="306" r="8"/><path class="v-ln" d="M190,306 H200"/>
+  <circle class="v-b" cx="245" cy="306" r="8"/><path class="v-ln" d="M240,306 H250"/>
+  <text class="v-s" x="278" y="290">穴</text>
+  <text class="v-s" x="278" y="310">ねじ</text>
+  <rect class="v-b" x="60" y="324" width="220" height="70" rx="8"/>
+  <rect x="70" y="332" width="50" height="24" fill="#1F6FB2"/>
+  <rect x="120" y="332" width="50" height="24" fill="#2E9E5B"/>
+  <rect x="170" y="332" width="50" height="24" fill="#D9483B"/>
+  <rect x="220" y="332" width="50" height="24" fill="#2A2A2A"/>
+  <text class="v-plb" x="95" y="350" text-anchor="middle">B</text>
+  <text class="v-plb" x="145" y="350" text-anchor="middle">A</text>
+  <text class="v-plb" x="195" y="350" text-anchor="middle">DC</text>
+  <text class="v-plb" x="245" y="350" text-anchor="middle">G</text>
+  <text class="v-s" x="170" y="380" text-anchor="middle">RS485ベースを上から見た図</text>
+  <text class="v-tr" x="170" y="414" text-anchor="middle">DC と G は2本ずつ。先をより合わせて差す</text>
+</svg>`,
+        steps: [
+        { t: "アダプターはコンセントに差さない。電気が来ていない状態でつなぐ。",
+          w: "電気が来ているまま作業すると、＋と−の線が触れて部品を傷めることがあります。" },
+        { t: "DCジャックの線の色を確かめる。",
+          d: "商品の説明で <b>赤＝＋（中心）・黒＝−</b> になっているかを見る。違う書き方のときは、Claude に商品のページを見せる。" },
+        { t: "日射計の 70cm の線の先を見る。",
+          d: "4本の先が、むき出しの銅線（または銀色に固めた先）になっていれば、そのまま使えます。",
+          w: "先に別の差し込みが付いているときは、切らずに写真を撮って Claude に見せる。" },
+        { t: "RS485ベースを、シールの文字が読める向きで置き、文字と端子の穴の並びを見比べる。",
+          d: "端子（だいだい色）は本体に差したままでよい。上のねじをマイナスの精密ドライバーでゆるめ、先の穴に線を差してから締めます。",
+          w: "端子を前からのぞくと、左右が逆（G・DC・A・B）に見えます。" },
+        { t: "日射計の<b>青を B</b>、<b>黄を A</b> に差して締める。" },
+        { t: "日射計の<b>茶</b>と DCジャックの<b>赤</b>の先をより合わせて、<b>DC</b> に差して締める。",
+          d: "2本の銅線を指でねじって1本にしてから差す。" },
+        { t: "日射計の<b>黒</b>と DCジャックの<b>黒</b>の先をより合わせて、<b>G</b> に差して締める。",
+          w: "茶・赤（＋）と黒（−）を逆にすると、日射計やマイコンを傷めます。" },
+        { t: "1本ずつ軽く引っぱる。",
+          ok: "どの線も抜けない。銅線が穴の外にはみ出していない（となりの線と触れない）。" },
+        { t: "ATOMS3 Lite を、RS485ベースの上から差しこむ。",
+          d: "差しこめる向きは1つだけです。" },
+        { t: "USB-C ケーブルは、まだつながない。",
+          d: "書き込みのときのつなぎ方は、あとで足す手順に書きます。" },
+      ]},
+    ],
+    tips: [
+      "<b>電気をつなぐのは最後。</b>線をつなぎ終えて箱を閉めてから、延長コードをコンセントに差す。",
+      "<b>延長コードの口とアダプターは、箱の中だけ。</b>雨の日に箱を開けない。",
+      "<b>線は箱の下から入れ、入る手前で一度下にたらす。</b>線を伝ってきた雨水が、たれた所で落ちて箱に入らない（水切り）。",
+      "<b>＋と−を逆にしない。</b>茶・赤が＋（DC）、黒が−（G）。",
+    ],
+    afterTitle: "記録の行き先",
+    after: "記録はスプレッドシートに10分ごとにためる予定です（シートの名前と送り方は、書き込みの手順を足すときに決めます）。"
+         + "<br>しばらくは宇都宮の日射の記録と見比べて、正しく測れているかを確かめてから、夜温設定などのページにつなぎます。",
   },
   /* =======================================================================
      解説書①　潅水のめやす（Streamlit の潅水アプリ）
