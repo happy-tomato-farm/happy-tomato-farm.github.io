@@ -545,7 +545,7 @@ footer a{color:var(--muted)}
     <p>そこで、予報の5分ごとに「そのカーテンを閉めた状態で、暖房が消えてから次に点くまでの時間（止まっている時間）」を見込みます。暖房の設定の段を下げた直後は、室温が「前の設定＋1℃」から「新しい設定−1℃」まで下がるあいだ暖房が止まり続けるので、この<b>下げた直後の止まり</b>も、同じ式で室温を1分ずつ追って見込みます。過去2冬（2024〜2026年度、中央・東）に夜中に設定を下げた422回では、下げた直後の止まりは「下げた後のふだんの止まり ×（下げ幅＋2℃）÷ 2℃」とよく合いました（実際÷見込みの中央値0.97）。止まりの中央値は45分、90%は90分以内でした（1時間を超えることは珍しくありません）。2026年11月の閉めた時刻の記録（中央26回）では、実際が見込みの中央値1.5倍と長めで、1時間を超えたのが18回ありましたが、見込みはこのままにしています（2026年12月1日に決めました）。</p>
     <ul>
       <li><b>ラクソス</b>：一度閉めたら朝まで開けません（開けるとカーテンの上の冷気が下りてくるため）。ラクソスだけ閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと条件を満たす</b>最初の時刻を出します。条件は、ふだんは選んだ間隔に1回、<b>一番低い段（1段目より下げた段のうち、いちばん低い温度の段）の間と、段を下げた直後の1回は1時間に1回</b>暖房が動くことです（選んだ間隔のほうが長いときは選んだ間隔）。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
-      <li>一番低い段で1時間を超えて止まる見込みの夜は、時刻を赤くして注意を出します。閉めない場合の止まり、何時より後に閉めれば収まるか、その段を何℃に上げれば収まるかを出し、ボタンを押すと④の設定をその温度にして計算し直します（夜の平均・日平均の見込みも上がります。④の「元の設定にもどす」で取り消せます）。一番低い段で選んだ間隔を外れる夜は、何℃なら選んだ間隔も満たすかを出します。上げられるのは前の段の温度まで（4段目との差は2℃まで）です</li>
+      <li>一番低い段で1時間を超えて止まる見込みの夜は、時刻を赤くして注意を出します。ただし、<b>閉めると暖房が点かなくなる（朝まで止まる）見込みの夜は、赤い時刻を出さず</b>、一番低い段も含めて収まる時刻（無ければ「閉めない」）を出します。一番低い段へ下げた直後の止まりが、その段のうちに終わらず次の段まで続く見込みのときも外れとみなします（どちらも2026年12月5日から）。閉めない場合の止まり、何時より後に閉めれば収まるか、その段を何℃に上げれば収まるかを出し、ボタンを押すと④の設定をその温度にして計算し直します（夜の平均・日平均の見込みも上がります。④の「元の設定にもどす」で取り消せます）。一番低い段で選んだ間隔を外れる夜は、何℃なら選んだ間隔も満たすかを出します。上げられるのは前の段の温度まで（4段目との差は2℃まで）です</li>
       <li><b>テンパ</b>：ラクソスと同じく、<b>一度閉めたら朝まで開けません</b>（開け閉めを頻繁にしないため。2026年12月5日から。11月9日〜12月4日は、夜中に1回開けて閉め直せる「区間2つまで」にしていました）。ラクソスを閉めたあとで、2層とも閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと</b>止まりが選んだ間隔以内（段を下げた直後の1回は1時間以内）になる最初の時刻を出します。下げた直後の止まりが1時間を超える見込みなら、その止まりが終わるまでは閉めません。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
     </ul>
     <p>タイマーは15分単位なので、ラクソスは15分単位に切り上げ（遅め＝暖房が動く側）、テンパは切り捨て（閉めている時間が長くなる側）にそろえます（テンパがラクソスより前になるときはラクソスと同じ時刻）。</p>
@@ -1328,28 +1328,51 @@ function badAt(tab, p, own, prev, okDrop, okSteady) {
   return on.length ? on.some(x => !okDrop(x)) : !okSteady(p);
 }
 
+/* 時刻 h を含む一番低い段の時間帯の終わり（同じ温度の段が続けば、続いた先の終わり）。一番低い段でなければ -Infinity */
+function lowEnd(tab, h) {
+  const w = tab.low.find(x => x.a - 1e-9 <= h && h < x.b - 1e-9);
+  if (!w) return -Infinity;
+  let end = w.b, next;
+  while ((next = tab.low.find(x => Math.abs(x.a - end) < 1e-9))) end = next.b;
+  return end;
+}
+
 /* ラクソスを閉めた状態で、点 p が外れるか。full=false は「一番低い段の1時間」を問わない（注意を出す夜を見分けるため）。
-   一番低い段は1時間（predLong）、ほかは選んだ間隔（predMin）。段を下げた直後の1回は、どの段も1時間 */
+   一番低い段は1時間（predLong）、ほかは選んだ間隔（predMin）。段を下げた直後の1回は、どの段も1時間。
+   ただし full=false でも、一番低い段へ下げた直後の止まりが一番低い段のうちに終わらない（次の段まで、または朝まで点かない）なら外れ
+   （2026-12-05。それまでは問わなかったので、下げた直後に朝まで点かない夜に、次の段の判定まで隠れていた） */
 function luxBad(tab, p, predMin, predLong, full) {
   return badAt(tab, p, "lux", "open",
-    x => (x.low && !full) || x.gap.lux <= predLong,
+    x => (x.low && !full && x.d + x.gap.lux / 60 <= lowEnd(tab, x.d) + 1e-9) || x.gap.lux <= predLong,
     q => (q.low && !full) || q.m.lux <= (q.low ? predLong : predMin));
 }
 /* 2層とも閉めた状態で、点 p が外れるか。止まりは選んだ間隔（段を下げた直後の1回だけ1時間） */
 const tempaBad = (tab, p, predMin, predLong) => badAt(tab, p, "both", "lux", x => x.gap.both <= predLong, q => q.m.both <= predMin);
 
 /* ラクソスを閉める時刻（一度閉めたら朝まで）。minH より前にはしない（暖房が動き出す見込みの遅め）。
+   一番低い段で1時間を超える夜は、時刻に注意（caution）を付けて出す。ただしその止まりが「朝まで」（閉めると点かなくなる）なら、
+   一番低い段も含めて収まる時刻、無ければ閉めない（2026-12-05 から）。
    { h, waited, worst（ふだんの止まりの最長）, low（一番低い段の最長）, drops, caution（1時間を超える見込み）, safeH, notClose }／
    どの時刻から閉めても朝までに外れる { h: null, why: "never", worst, worstH, allOff } */
 function luxousPlan(tab, predMin, predLong, minH) {
   const P = tab.pts;
   const tail = full => { let i = P.length; while (i > 0 && !luxBad(tab, P[i - 1], predMin, predLong, full)) i--; return i; };
   const iRelax = tail(false), iFull = tail(true);
-  if (iRelax >= P.length) {
+  const never = () => {
     const w = maxOf(P, x => x.m.lux);
     return { h: null, why: "never", worst: w.m.lux, worstH: w.h, allOff: P.every(x => x.m.lux === Infinity) };
-  }
-  const h = Math.max(P[iRelax].h, minH), R = P.slice(idxAt(tab, h));
+  };
+  if (iRelax >= P.length) return never();
+  const a = luxFrom(tab, predMin, predLong, minH, iRelax, iFull);
+  // 閉めると暖房が点かなくなる見込み（注意の止まりが「朝まで」）の夜は、赤い時刻を出さない（2026-12-05 ユーザー指摘：
+  // 「閉めると燃えない」と出るのに、閉める時刻 0:30 が出ていた）。一番低い段も含めて収まる時刻があればそこ、無ければ閉めない
+  if (a.caution && a.caution.min === Infinity) return iFull < P.length ? luxFrom(tab, predMin, predLong, minH, iFull, iFull) : never();
+  return a;
+}
+/* luxousPlan の中身：点 i から閉めるとしたときの答え（iFull は一番低い段も含めて収まる最初の点） */
+function luxFrom(tab, predMin, predLong, minH, i, iFull) {
+  const P = tab.pts;
+  const h = Math.max(P[i].h, minH), R = P.slice(idxAt(tab, h));
   // 落ち着いた止まりの最長（段を下げた直後の止まりの間は除く。そこは下げた直後の止まりで数える）
   const steady = R.filter(p => !dropsOn(tab, p, x => x.gap.lux).length);
   const normal = maxOf(steady.filter(p => !p.low), p => p.m.lux), lowPt = maxOf(steady.filter(p => p.low), p => p.m.lux);
@@ -1361,7 +1384,7 @@ function luxousPlan(tab, predMin, predLong, minH) {
   // 閉めない場合の一番低い段の止まり（ふだんと下げた直後の長いほう）
   const lowOpen = maxOf([...R.filter(p => p.low && !dropsOn(tab, p, x => x.gap.open).length).map(p => ({ min: p.m.open, h: p.h })),
                          ...tab.drops.filter(x => x.low && x.d >= R[0].h - 1e-9).map(x => ({ min: x.gap.open, h: x.d }))], x => x.min);
-  return { h, waited: P[iRelax].h < minH - 1e-9, worst: normal ? normal.m.lux : null,
+  return { h, waited: P[i].h < minH - 1e-9, worst: normal ? normal.m.lux : null,
            low: lowPt ? { min: lowPt.m.lux, h: lowPt.h } : null, drops, caution,
            safeH: caution && iFull < P.length ? P[iFull].h : null, notClose: caution ? lowOpen : null };
 }
