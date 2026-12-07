@@ -182,6 +182,7 @@ code{font-family:Consolas,"Courier New",monospace;font-size:13.5px;background:va
    色の役割は全冊で固定する。どの章でも同じ色が同じ意味になるように。
      緑＝ポイント（実用上の意味）  青＝式  赤＝ここが大事  黄＝前提と限界  灰＝計算例 */
 .k-kaisetsu{--bgc:color-mix(in srgb,var(--teal) 13%,var(--card));--bdc:color-mix(in srgb,var(--teal) 45%,var(--line))}
+.k-kensho{--bgc:color-mix(in srgb,var(--sun) 12%,var(--card));--bdc:color-mix(in srgb,var(--sun) 45%,var(--line))}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
 .legend span{font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px;
   border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--ink)}
@@ -354,6 +355,7 @@ body.wide .wrap{max-width:1300px}
    ・別のページの本（リンクだけ）
        { id, kind:"slide", icon, title, sub, meta, href }
        kind を "tejun" にすると「作業の手順」の棚に並ぶ（潅水マニュアルなど。href があれば別ページに飛ぶ）
+       kind を "kensho" にすると「検証の記録」の棚に並ぶ（管理の損得を計算した図解。中身は別ページ）
 
    id は URL の # に入る（#ec で直接開ける）。英小文字にする。
    チェックした場所は端末に覚えさせる（id と項目の key で区別）。
@@ -3322,6 +3324,14 @@ const MANUALS = [
          + "<br>関連：この棚の解説書3冊（式の中身）、外気温の観測器の設置（マイコンの手順）。",
   },
   {
+    /* 中身は別ページ（正本は soucho\src.html。build.py が keisan\ の台本で計算して index.html を作る） */
+    id: "soucho", kind: "kensho", icon: "📊",
+    title: "早朝加温B案の検証",
+    sub: "日の出17℃・10時25℃にすると、重油と光合成・結露はどう変わるか",
+    meta: "図解・12月15日の快晴の朝・2026-12-07",
+    href: "soucho/",
+  },
+  {
     id: "handbook", kind: "slide", icon: "📕",
     title: "スタッフハンドブック",
     sub: "農園のこと・作業の基礎・勤務の決まり",
@@ -3385,12 +3395,17 @@ function card(m){
 function drawShelf(){
   const tejun = MANUALS.filter(m => m.kind === "tejun");
   const kaisetsu = MANUALS.filter(m => m.kind === "kaisetsu");
+  const kensho = MANUALS.filter(m => m.kind === "kensho");
   const slide = MANUALS.filter(m => m.kind === "slide");
   $("#cards").innerHTML =
       `<h2 class="shelf-h">作業の手順</h2><div class="cards">${tejun.map(card).join("")}</div>`
     + (kaisetsu.length
         ? `<h2 class="shelf-h">アプリの理屈<small>計算のしくみと式</small></h2>`
           + `<div class="cards">${kaisetsu.map(card).join("")}</div>`
+        : "")
+    + (kensho.length
+        ? `<h2 class="shelf-h">検証の記録<small>管理の損得を計算した図解</small></h2>`
+          + `<div class="cards">${kensho.map(card).join("")}</div>`
         : "")
     + `<h2 class="shelf-h">スライドの本<small>みんなのページからも開けます</small></h2>`
     + `<div class="cards">${slide.map(card).join("")}</div>`;
