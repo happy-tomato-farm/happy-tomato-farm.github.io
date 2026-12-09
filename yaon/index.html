@@ -201,7 +201,7 @@ h1{font-size:25px;font-weight:800;margin:0;letter-spacing:.02em}
 .cmp td.off{color:var(--muted)}
 .cmp th.on{color:var(--night)}
 .pickvar{margin-top:12px}
-/* ④ 4段の手直し（［−］［＋］。2026-11-30 から） */
+/* ④ 4段の手直し（2026-11-30 から。時刻は［−］［＋］、温度は 2026-12-09 から数字の欄） */
 .edit{margin-top:10px;background:var(--card-sub);border-radius:14px;padding:10px 12px}
 .ed-head{font-size:13px;color:var(--muted);font-weight:700;margin:0 0 4px;line-height:1.5}
 .ed-row{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 0;border-bottom:2px dashed var(--line-soft)}
@@ -211,6 +211,13 @@ h1{font-size:25px;font-weight:800;margin:0;letter-spacing:.02em}
 .ed-b{min-height:44px;border-radius:12px;border:2px solid var(--night);background:var(--card);color:var(--night);
       font:inherit;font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
 .ed-b:disabled{opacity:.3;cursor:default}
+/* 温度は数字を打ち込む欄（2026-12-09 から）。文字を16px以上にして、iPhone で欄を押したときに画面が拡大しないようにする */
+.ed-cin{display:flex;align-items:center;gap:4px;min-width:0}
+.ed-in{flex:1;width:0;min-width:0;min-height:44px;box-sizing:border-box;font:inherit;font-size:20px;font-weight:800;text-align:center;
+       padding:4px 6px;border:2px solid var(--night);border-radius:12px;background:var(--card);color:var(--ink)}
+.ed-in:focus{outline:3px solid var(--night);outline-offset:1px}
+.ed-in[aria-invalid="true"]{border-color:var(--warn);color:var(--warn)}
+.ed-u{font-size:16px;font-weight:800;color:var(--muted)}
 /* いまの見込み（④と⑤の間） */
 .now-cur{display:inline-block;font-size:12px;font-weight:800;border-radius:var(--r-chip);padding:1px 9px;margin-left:6px;
          vertical-align:2px;background:var(--night);color:#fff}
@@ -483,6 +490,7 @@ footer a{color:var(--muted)}
     <div class="eq">次の1分の室温 ＝ 今の室温 − 逃げる熱 × 60秒 ÷（熱容量 × 4）。ただし「その段の設定＋入り切りの上振れ」より下には下がらない</div>
     <ul>
       <li>逃げる熱は⑤と同じ式（屋根・側面・すき間、空と地面の放射、カーテンを閉めた状態の倍率）です。外気は鹿沼めやす、カーテンは⑤の目安の時刻に閉めるとして数えます。床から出てくる熱は、晴れ・くもりとも10 W/m² にします</li>
+      <li>カーテンを閉める時刻は4段で変わる（段が低いほど閉めると暖房が止まりがちになり、閉めるのが遅れる）ので、<b>4段の組み合わせごとに、その4段で⑤の目安を出して</b>室温を追います（2026年12月9日から）。それまでは「4段を選ぶ → その4段でカーテンの時刻 → その時刻で4段を選び直す」を3回まで繰り返していましたが、夜によっては2つの答えの間を行ったり来たりして、日中平均を0.1℃変えただけで4段が上下に飛びました（日中平均17.4℃のときだけ設定全体が高くなった、というご指摘）。いまは日中平均を上げれば、設定の平均は上がりません</li>
       <li>熱容量を⑤（約29 MJ/K、空気と作物）の4倍にするのは、段を下げたあとの数時間は、地面の表面（2 cmほど）も一緒に冷えるためです。⑤の止まり（数十分）は空気と作物だけで合います</li>
       <li>入り切りの上振れは1段目0℃、2〜4段目0.5℃。日没の室温は③の日中平均−3.5℃（1段目の設定より低ければ1段目の設定）とします</li>
       <li>この4つの値（熱容量の倍率・床の熱・入り切りの上振れ・日没の室温）は、記録の13夜に合わせました。1夜ずつ伏せて残りの夜で合わせ、伏せた夜を当てた外れの平均は0.22℃でした。一律に0.6℃足すだけなら0.32℃、何もしなければ0.64℃です。合わせる前の⑤の式のままでは、晴れの夜は段を下げるとすぐ設定まで下がる見込みになり、0.48℃外れていました</li>
@@ -521,9 +529,10 @@ footer a{color:var(--muted)}
       <li>16℃にしても届かない日は、全段16℃にして不足分を表示します（曇天日は無理に上げない）</li>
     </ul>
 
-    <h3>4段を手で直す（④の［−］［＋］）</h3>
+    <h3>4段を手で直す（④）</h3>
     <ul>
-      <li>計算した4段を、「4段を手で直す」で直せます。［−］［＋］を押すと、時刻は30分、温度は0.5℃ずつ動きます。押すたびに、実際の夜の平均・日平均の見込み、⑤のカーテン、いまの見込み、翌朝、記録欄に送る4段を、その4段で計算し直します</li>
+      <li>計算した4段を、「4段を手で直す」で直せます。時刻は［−］［＋］で30分ずつ動きます。温度は数字を打ち込みます（0.1℃きざみ。2026年12月9日から。それまでは［−］［＋］で0.5℃ずつ）。時刻のボタンを押したとき・温度の欄を離れたとき（改行も）に、実際の夜の平均・日平均の見込み、⑤のカーテン、いまの見込み、翌朝、記録欄に送る4段を、その4段で計算し直します</li>
+      <li>温度の欄に、空・数字でないもの・小数2けた以上・8〜20℃の外を入れたときは、欄を赤くして欄の下にわけを出し、計算は元の温度のままにします（打った文字は欄に残るので、直してください）</li>
       <li>直した段には「手直し（元 …）」と出ます。直した4段はこの端末に覚えさせ（その夜・そのハウスだけ）、開き直しても残ります。「計算どおりの4段にもどす」か、「単日／調整」のボタンで消えます。⑤の「○段目を○℃にする」と、下の「開けたままで収まる温度」のボタンも、手直しとして入ります</li>
       <li>上の決まりごとから外れる直しも、計算はそのまま続け、注意だけ出します。時刻は前後の段と30分以上あけ、温度は8〜20℃の中で動かせます</li>
       <li>時刻を変えると、各段が受け持つ長さも変わります。1段目は、時刻を日の入りより遅くしても日の入りから数えます（計算どおりの4段と同じ）</li>
@@ -545,7 +554,8 @@ footer a{color:var(--muted)}
     <p>そこで、予報の5分ごとに「そのカーテンを閉めた状態で、暖房が消えてから次に点くまでの時間（止まっている時間）」を見込みます。暖房の設定の段を下げた直後は、室温が「前の設定＋1℃」から「新しい設定−1℃」まで下がるあいだ暖房が止まり続けるので、この<b>下げた直後の止まり</b>も、同じ式で室温を1分ずつ追って見込みます。過去2冬（2024〜2026年度、中央・東）に夜中に設定を下げた422回では、下げた直後の止まりは「下げた後のふだんの止まり ×（下げ幅＋2℃）÷ 2℃」とよく合いました（実際÷見込みの中央値0.97）。止まりの中央値は45分、90%は90分以内でした（1時間を超えることは珍しくありません）。2026年11月の閉めた時刻の記録（中央26回）では、実際が見込みの中央値1.5倍と長めで、1時間を超えたのが18回ありましたが、見込みはこのままにしています（2026年12月1日に決めました）。</p>
     <ul>
       <li><b>ラクソス</b>：一度閉めたら朝まで開けません（開けるとカーテンの上の冷気が下りてくるため）。ラクソスだけ閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと条件を満たす</b>最初の時刻を出します。条件は、ふだんは選んだ間隔に1回、<b>一番低い段（1段目より下げた段のうち、いちばん低い温度の段）の間と、段を下げた直後の1回は1時間に1回</b>暖房が動くことです（選んだ間隔のほうが長いときは選んだ間隔）。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
-      <li>一番低い段で1時間を超えて止まる見込みの夜は、時刻を赤くして注意を出します。ただし、<b>閉めると暖房が点かなくなる（朝まで止まる）見込みの夜は、赤い時刻を出さず</b>、一番低い段も含めて収まる時刻（無ければ「閉めない」）を出します。一番低い段へ下げた直後の止まりが、その段のうちに終わらず次の段まで続く見込みのときも外れとみなします（どちらも2026年12月5日から）。閉めない場合の止まり、何時より後に閉めれば収まるか、その段を何℃に上げれば収まるかを出し、ボタンを押すと④の設定をその温度にして計算し直します（夜の平均・日平均の見込みも上がります。④の「元の設定にもどす」で取り消せます）。一番低い段で選んだ間隔を外れる夜は、何℃なら選んだ間隔も満たすかを出します。上げられるのは前の段の温度まで（4段目との差は2℃まで）です</li>
+      <li>時刻の欄に出すのは、<b>一番低い段も含めて上限以内に収まる時刻だけ</b>です。一番低い段で1時間を超えて止まる見込みの夜は、収まる時刻まで待つ時刻を出し、どの時刻からでも収まらなければ「閉めない」と出します（2026年12月9日から。それまでは赤い時刻と「閉めないか、設定を上げて調整してください」を並べて出していました。12月5日に直したのは「朝まで止まる」夜だけで、70分のように1時間を少し超える夜は赤い時刻のままでした）。一番低い段へ下げた直後の止まりが、その段のうちに終わらず次の段まで続く見込みのときも外れとみなします（12月5日から）</li>
+      <li>待つ・閉めない夜は、下に枠を出します：一番低い段を問わなければ閉められる時刻に閉めると何時ごろ何分止まるか、閉めない場合の止まり、その時刻に閉めたいときに段を何℃に上げればよいか（ボタン）。ボタンを押すと④の手直しとしてその温度にし、計算し直します（夜の平均・日平均の見込みも上がります。④の「計算どおりの4段にもどす」で取り消せます）。一番低い段で選んだ間隔を外れる（1時間以内ではある）夜は、何℃なら選んだ間隔も満たすかを出します。上げられるのは前の段の温度まで（4段目との差は2℃まで）です</li>
       <li><b>テンパ</b>：ラクソスと同じく、<b>一度閉めたら朝まで開けません</b>（開け閉めを頻繁にしないため。2026年12月5日から。11月9日〜12月4日は、夜中に1回開けて閉め直せる「区間2つまで」にしていました）。ラクソスを閉めたあとで、2層とも閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと</b>止まりが選んだ間隔以内（段を下げた直後の1回は1時間以内）になる最初の時刻を出します。下げた直後の止まりが1時間を超える見込みなら、その止まりが終わるまでは閉めません。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
     </ul>
     <p>タイマーは15分単位なので、ラクソスは15分単位に切り上げ（遅め＝暖房が動く側）、テンパは切り捨て（閉めている時間が長くなる側）にそろえます（テンパがラクソスより前になるときはラクソスと同じ時刻）。</p>
@@ -1021,9 +1031,18 @@ function chooseTemps(need, weights, floorC, meanOf) {
   const top = { T: topT, avg: RULE.maxC, mean: meanOf(topT) };
   if (need > top.mean + 1e-9) return { ...top, reached: false };  // 16℃でも届かない
   const lim = Math.max(need, Math.min(...cands.map(c => c.avg))) + 1;
-  const ok = cands.filter(c => c.avg <= lim + 1e-9).map(c => ({ ...c, mean: meanOf(c.T) })).filter(c => c.mean >= need - 1e-9);
+  // 4段の平均の小さい順に見込みを計算し、平均が「届いた中で最小の見込み ＋ pickToleranceC」をこえたら打ち切る
+  // （見込みは4段の平均より下にならないので、その先の組み合わせは「最小＋0.25℃以内」に入らない。
+  //  室温を1分きざみで追う端数の分として 0.02℃ を余分にみる）。2026-12-09 から：④の候補ごとにカーテンの目安を出すようになり、重くなったため
+  const pool = cands.filter(c => c.avg <= lim + 1e-9).sort((x, y) => x.avg - y.avg);
+  const ok = [];
+  let best = Infinity;
+  for (const c of pool) {
+    if (c.avg > best + RULE.pickToleranceC + 0.02) break;
+    const mean = meanOf(c.T);
+    if (mean >= need - 1e-9) { ok.push({ ...c, mean }); best = Math.min(best, mean); }
+  }
   if (!ok.length) throw new Error("必要な平均 " + need.toFixed(2) + "℃ に届く4段の組み合わせが見つかりません");
-  const best = Math.min(...ok.map(c => c.mean));
   const near = ok.filter(c => c.mean <= best + RULE.pickToleranceC + 1e-9);
   near.sort((x, y) => (y.T[0] - x.T[0]) || (y.T[1] - x.T[1]) || (y.T[2] - x.T[2]) || (x.mean - y.mean));
   return { ...near[0], reached: true };
@@ -1042,10 +1061,12 @@ function nightFrame(date) {
 }
 
 /* 実際の夜の平均の見込み [℃]。model は見込み方：
-   { kind: "flat" } 4段の平均 ＋ NIGHT.flatC（予報が無い日）／{ kind: "sim", env } 室温を1分ずつ追う（env は nightEnv の係数） */
+   { kind: "flat" } 4段の平均 ＋ NIGHT.flatC（予報が無い日）／
+   { kind: "self", fc, date, predMin } その4段で⑤のカーテンの目安（既定の式）を出し、その目安で室温を1分ずつ追う（2026-12-09 から。selfEnv）。
+   f は夜の枠（日の入り・日の出・4段の時刻 starts・各段の長さ weights） */
 function nightMeanOf(model, f, temps, dayAvgC) {
   if (model.kind === "flat") return setAvgOf(f.weights, temps) + NIGHT.flatC;
-  if (model.kind === "sim") return simNightMean(model.env, f, temps, dayAvgC);
+  if (model.kind === "self") return simNightMean(selfEnv(model, f, temps), f, temps, dayAvgC);
   throw new Error("夜の平均の見込み方の名前が違います: " + model.kind);
 }
 
@@ -1253,6 +1274,20 @@ function offMinPhys(state, ti, to, c, wind, month, vkey) {
   return q > 0 ? heatCapOf(vkey) * CURTAIN.hystC / q / 60 : Infinity;
 }
 
+/* 予報 fc ごとの計算の控え（2026-12-09 から）。④で4段の候補ごとに⑤のカーテンの目安を出すので、同じ予報・同じ条件の答えは使い回す。
+   予報を読み直すと fc が別のものになるので、控えも別になる（古い予報の控えはブラウザが捨てる）。
+   calc は入力だけで答えが決まる関数に限る（控えた答えは書き換えない） */
+const MEMO = new WeakMap();
+// 例外：nightTable は控えの入れ物（Map）をここに置き、5分ごとの点の答えを足していく（足した答えは書き換えない）
+function memoFc(fc, key, calc) {
+  let byFc = MEMO.get(fc);
+  if (!byFc) { byFc = new Map(); MEMO.set(fc, byFc); }
+  if (byFc.has(key)) return byFc.get(key);
+  const v = calc();
+  byFc.set(key, v);
+  return v;
+}
+
 /* 時刻 h の見込み。予報が無ければ null */
 function offMinAt(fc, date, r, state, h, vkey) {
   const ms = msAt(date, h), month = date.getMonth() + 1;
@@ -1280,13 +1315,25 @@ const stageIdxAt = (r, h) => r.starts.reduce((k, s, i) => (s <= h + 1e-9 ? i : k
 /* 段を下げた直後の止まり時間 [分]。下げた瞬間に暖房が消えたばかり（室温＝前の設定＋1℃）とみなし、
    室温が「その時刻の設定−1℃」まで下がるまでを、逃げる熱の式で1分ずつ追う（state は止まっている間のカーテン）。
    過去2冬（2024〜2026年度）に夜中に設定を下げた422回で、実際の止まりとよく合った（下げた後の普段の止まり ×（下げ幅＋2℃）÷2℃）。
-   朝まで点かなければ Infinity。予報が日の出前に切れたら、最後の外気のまま追う */
+   朝まで点かなければ Infinity。予報が日の出前に切れたら、最後の外気のまま追う。
+   答えに効くのは下げた時刻から後の段（時刻と温度）だけなので、それで控える */
 function dropGapMin(fc, date, r, state, d, fromC, vkey) {
+  const i = stageIdxAt(r, d);
+  const key = ["drop", date.getTime(), state, d.toFixed(4), fromC, vkey, r.nextRise.toFixed(4),
+               r.starts.slice(i).map(s => s.toFixed(4)).join("/"), r.temps.slice(i).join("/")].join("|");
+  return memoFc(fc, key, () => dropGapCalc(fc, date, r, state, d, fromC, vkey));
+}
+function dropGapCalc(fc, date, r, state, d, fromC, vkey) {
   const month = date.getMonth() + 1, C = heatCapOf(vkey), half = CURTAIN.hystC / 2, dt = 1 / 60;
+  const L = lossTable(fc, date, r, state, vkey);
   let Ti = fromC + half, to = null;
   for (let k = 0; d + k * dt <= r.nextRise + 1e-9; k++) {
     const h = d + k * dt;
     if (Ti <= setpointAt(r, h) - half) return k;   // 1分きざみなので k がそのまま分
+    // 予報のある分は、控えた係数で（nightLossW と同じ式）
+    const j = Math.round(h * 60) - L.base;
+    if (j >= 0 && j < L.n && !Number.isNaN(L.A[j])) { to = L.to[j]; Ti -= (L.A[j] * Ti - L.B[j]) * 60 / C; continue; }
+    // 予報の外：外気は最後の予報のまま、1分ずつ計算する
     const ms = msAt(date, h), o = kanumaAt(fc, ms, month);
     if (o !== null) to = o;
     if (to === null) throw new Error("段を下げた時刻（" + hhmm(d) + "）の予報がありません");
@@ -1295,15 +1342,41 @@ function dropGapMin(fc, date, r, state, d, fromC, vkey) {
   }
   return Infinity;
 }
+/* 夜の1分ごとの「逃げる熱 [W] ＝ A × 室温 − B」の係数（カーテンの状態 state・式 vkey。nightLossW を室温について書き直したもの）。
+   dropGapCalc は④の4段の候補ごとに1分ずつ追うので、空と地面の放射の補正などを予報・日付ごとに一度だけ計算して控える。
+   表は日の入りの分から日の出の分まで。予報の外の分は A を NaN にする（dropGapCalc はそこで1分ずつ計算する） */
+function lossTable(fc, date, r, state, vkey) {
+  return memoFc(fc, ["loss", date.getTime(), state, vkey].join("|"), () => {
+    const month = date.getMonth() + 1, p = CURTAIN.phys;
+    const base = Math.floor(r.sunset * 60), n = Math.ceil(r.nextRise * 60) - base + 1;
+    const A = new Float64Array(n), B = new Float64Array(n), to = new Float64Array(n);
+    const ur = HOUSE.roof * p.hRoof * (1 - HOUSE.fr[state]), us = HOUSE.side * p.hSide, uv = HOUSE.total * p.hVent;
+    for (let j = 0; j < n; j++) {
+      const ms = msAt(date, (base + j) / 60), o = kanumaAt(fc, ms, month);
+      if (o === null) { A[j] = NaN; continue; }
+      const b = fc.weather.find(x => x.t0 <= ms && ms < x.t1), c = cloudOf(b ? b.w : ""), wind = windOf(b && b.windRange);
+      const kk = offKOf(vkey, state, c, month);
+      to[j] = o;
+      A[j] = (ur + us + uv) / kk;
+      B[j] = (ur * (o - eqShiftK(o, c, wind, 1)) + us * (o - eqShiftK(o, c, wind, 0.5)) + uv * o + p.floorM2 * floorWOf(vkey, month, c)) / kk;
+    }
+    return { base, n, A, B, to };
+  });
+}
 
 /* 夜の見込みの表。5分ごとの点 { h, m:{ open, lux, both }（入り切りが落ち着いた止まり時間）, low（一番低い段か）} と、
    段を下げる時刻ごとの { d, stage, gap:{ open, lux, both }（下げた直後の止まり時間）, low }。
    low は「1時間でよい段」の時間帯（設定を上げて試すときも、元の段で決めた時間帯を渡す）。予報が途中で切れたら { range, lastH } */
 function nightTable(fc, date, r, vkey, fromH, low = lowWindow(r)) {
   const step = CURTAIN.stepMin / 60, endH = r.nextRise - CURTAIN.checkUntilBeforeRiseH, states = ["open", "lux", "both"];
+  // 5分ごとの点の止まり時間は、4段のうち「その時刻の設定温度」だけで決まる。④で4段の候補ごとに表を作るので、
+  // 時刻（秒）と設定温度（0.1℃）を数にした鍵で、予報・日付・式ごとに控える（中身の m は書き換えない）
+  const box = memoFc(fc, ["offTab", date.getTime(), vkey].join("|"), () => new Map());
   const pts = [];
   for (let h = fromH; h <= endH + 1e-9; h += step) {
-    const m = Object.fromEntries(states.map(s => [s, offMinAt(fc, date, r, s, h, vkey)]));
+    const key = Math.round(h * 3600) * 1000 + Math.round(setpointAt(r, h) * 10);
+    let m = box.get(key);
+    if (!m) { m = Object.fromEntries(states.map(s => [s, offMinAt(fc, date, r, s, h, vkey)])); box.set(key, m); }
     if (m.lux === null) return { range: true, lastH: pts.length ? pts[pts.length - 1].h : null };
     pts.push({ h, m, low: inWindow(low, h) });
   }
@@ -1350,27 +1423,30 @@ function luxBad(tab, p, predMin, predLong, full) {
 const tempaBad = (tab, p, predMin, predLong) => badAt(tab, p, "both", "lux", x => x.gap.both <= predLong, q => q.m.both <= predMin);
 
 /* ラクソスを閉める時刻（一度閉めたら朝まで）。minH より前にはしない（暖房が動き出す見込みの遅め）。
-   一番低い段で1時間を超える夜は、時刻に注意（caution）を付けて出す。ただしその止まりが「朝まで」（閉めると点かなくなる）なら、
-   一番低い段も含めて収まる時刻、無ければ閉めない（2026-12-05 から）。
-   { h, waited, worst（ふだんの止まりの最長）, low（一番低い段の最長）, drops, caution（1時間を超える見込み）, safeH, notClose }／
-   どの時刻から閉めても朝までに外れる { h: null, why: "never", worst, worstH, allOff } */
+   時刻は、一番低い段も含めて止まりが上限以内に収まる最初の時刻。無ければ閉めない。
+   2026-12-09 から、どの夜も「1時間を超える注意付きの赤い時刻」は出さない（ユーザー指摘「閉めない方がいいのに、赤字で 0:30 に閉めると出る」。
+   12-05 に直したのは止まりが「朝まで」の夜だけで、70分のように有限で1時間を超える夜は赤い時刻のままだった）。
+   一番低い段を問わなければもっと早く閉められる夜は、その時刻と止まり（held）を残す（画面の説明と、段を上げるボタンに使う）。
+   { h, waited, worst（ふだんの止まりの最長）, low（一番低い段の最長）, drops, held }／
+   一番低い段で収まらず閉めない { h: null, why: "low", held }／
+   一番低い段を問わなくても、どの時刻から閉めても朝までに外れる { h: null, why: "never", worst, worstH, allOff }。
+   held ＝ { h（一番低い段を問わなければ閉められる時刻）, caution（その時刻に閉めたときの、上限を超えるいちばん長い止まり { min, h, kind }）,
+            notClose（閉めない場合の一番低い段の止まり）} */
 function luxousPlan(tab, predMin, predLong, minH) {
   const P = tab.pts;
   const tail = full => { let i = P.length; while (i > 0 && !luxBad(tab, P[i - 1], predMin, predLong, full)) i--; return i; };
   const iRelax = tail(false), iFull = tail(true);
-  const never = () => {
+  if (iRelax >= P.length) {
     const w = maxOf(P, x => x.m.lux);
     return { h: null, why: "never", worst: w.m.lux, worstH: w.h, allOff: P.every(x => x.m.lux === Infinity) };
-  };
-  if (iRelax >= P.length) return never();
-  const a = luxFrom(tab, predMin, predLong, minH, iRelax, iFull);
-  // 閉めると暖房が点かなくなる見込み（注意の止まりが「朝まで」）の夜は、赤い時刻を出さない（2026-12-05 ユーザー指摘：
-  // 「閉めると燃えない」と出るのに、閉める時刻 0:30 が出ていた）。一番低い段も含めて収まる時刻があればそこ、無ければ閉めない
-  if (a.caution && a.caution.min === Infinity) return iFull < P.length ? luxFrom(tab, predMin, predLong, minH, iFull, iFull) : never();
-  return a;
+  }
+  const a = luxFrom(tab, predMin, predLong, minH, iRelax);
+  if (!a.caution) return { ...a, held: null };
+  const held = { h: a.h, caution: a.caution, notClose: a.notClose };
+  return iFull < P.length ? { ...luxFrom(tab, predMin, predLong, minH, iFull), held } : { h: null, why: "low", held };
 }
-/* luxousPlan の中身：点 i から閉めるとしたときの答え（iFull は一番低い段も含めて収まる最初の点） */
-function luxFrom(tab, predMin, predLong, minH, i, iFull) {
+/* luxousPlan の中身：点 i から閉めるとしたときの答え。caution は一番低い段で上限を超える止まり（無ければ null） */
+function luxFrom(tab, predMin, predLong, minH, i) {
   const P = tab.pts;
   const h = Math.max(P[i].h, minH), R = P.slice(idxAt(tab, h));
   // 落ち着いた止まりの最長（段を下げた直後の止まりの間は除く。そこは下げた直後の止まりで数える）
@@ -1385,8 +1461,7 @@ function luxFrom(tab, predMin, predLong, minH, i, iFull) {
   const lowOpen = maxOf([...R.filter(p => p.low && !dropsOn(tab, p, x => x.gap.open).length).map(p => ({ min: p.m.open, h: p.h })),
                          ...tab.drops.filter(x => x.low && x.d >= R[0].h - 1e-9).map(x => ({ min: x.gap.open, h: x.d }))], x => x.min);
   return { h, waited: P[i].h < minH - 1e-9, worst: normal ? normal.m.lux : null,
-           low: lowPt ? { min: lowPt.m.lux, h: lowPt.h } : null, drops, caution,
-           safeH: caution && iFull < P.length ? P[iFull].h : null, notClose: caution ? lowOpen : null };
+           low: lowPt ? { min: lowPt.m.lux, h: lowPt.h } : null, drops, caution, notClose: caution ? lowOpen : null };
 }
 
 /* テンパ（2層）を閉める時刻。一度閉めたら朝まで開けない（2026-12-05 から。11-09〜12-04 は区間2つまで）。
@@ -1418,27 +1493,21 @@ function withStageTemps(r, temps, model = r.model) {
 }
 
 /* ---- ④の4段の手直し（2026-11-30 から。ユーザーの依頼：計算したあとに時刻と温度を変えたい）---- */
-const EDIT = { minC: 8, maxC: 20, earlyH: 2 };   // ［−］［＋］で動かせる範囲：温度 8〜20℃、1段目は日の入りの2時間前まで
+const EDIT = { minC: 8, maxC: 20, earlyH: 2 };   // 手直しで入れられる範囲：温度 8〜20℃、1段目は日の入りの2時間前まで
 
-/* 手で直した4段（時刻 starts・温度 temps）で、④の結果を計算し直す。date はその夜の日付、r0 は計算どおりの結果。
+/* 手で直した4段（時刻 starts・温度 temps）で、④の結果を計算し直す。r0 は計算どおりの結果。
    時刻が変わると各段が受け持つ長さ（weights）も変わる。1段目は、時刻を日の入りより遅くしても日の入りから数える（計算どおりと同じ）。
-   夜の平均の見込みは、計算どおりが予報から（sim）なら、直した4段で⑤のカーテンの目安を出し直して室温を追う。
-   出し直せないとき（この夜の予報が無い・朝まで無い）は、計算どおりの見込み方のまま */
-function withManual(date, r0, starts, temps, fc, predMin) {
+   夜の平均の見込み方は計算どおりと同じ。予報から（self）なら、直した4段で⑤のカーテンの目安を出し直して室温を追う */
+function withManual(r0, starts, temps) {
   const edges = [r0.sunset, starts[1], starts[2], starts[3], r0.nextRise];
   const base = { ...r0, starts, weights: [0, 1, 2, 3].map(i => edges[i + 1] - edges[i]), temps };
-  if (r0.model.kind !== "sim" || !fc) return withStageTemps(base, temps, r0.model);
-  const su = closeSetup(date, base, fc);
-  if (su.noForecast) return withStageTemps(base, temps, r0.model);
-  const cp = closePlan(date, base, fc, predMin, CURTAIN.variantMain, su);
-  if (cp.luxous.h === null && cp.luxous.why === "range") return withStageTemps(base, temps, r0.model);
-  return withStageTemps(base, temps, { kind: "sim", env: nightEnv(fc, date, base, curtainStateFn(cp)) });
+  return withStageTemps(base, temps, r0.model);
 }
 
 /* 4段が同じか（時刻・温度とも） */
 const sameStages = (a, b) => a.starts.every((v, i) => Math.abs(v - b.starts[i]) < 1e-9) && a.temps.every((v, i) => Math.abs(v - b.temps[i]) < 1e-9);
 
-/* ［−］［＋］を1回押したあとの4段。kind は "t"（時刻、30分）か "c"（温度、0.5℃）、i は段（0〜3）、d は −1／+1。
+/* ［−］［＋］を1回押したあとの4段。kind は "t"（時刻、30分）か "c"（温度、0.5℃。画面の温度は 2026-12-09 から数字の欄なので、いまは使っていない）、i は段（0〜3）、d は −1／+1。
    時刻は前後の段と30分以上あける（4段目は日の出の30分前まで、1段目は日の入りの2時間前から）。動かせなければ null */
 function nudgeStages(r, kind, i, d) {
   const starts = [...r.starts], temps = [...r.temps];
@@ -1456,6 +1525,17 @@ function nudgeStages(r, kind, i, d) {
     throw new Error("直すものの名前が違います: " + kind);
   }
   return { starts, temps };
+}
+
+/* ④の温度の欄に打った文字 → { t }（℃、0.1きざみ）か { error }（わけ）。2026-12-09 から（ユーザー依頼「+-だと入れにくい」）。
+   全角の数字・小数点も読む（parseNum）。空・数字でない・小数が2けた以上・EDIT の範囲（8〜20℃）の外はエラーにして、黙って直さない */
+function parseStageTemp(text) {
+  const v = parseNum(text);
+  if (v === null) return { error: "温度が空です" };
+  if (Number.isNaN(v)) return { error: "「" + String(text).trim() + "」は数字として読めません" };
+  if (Math.abs(v * 10 - Math.round(v * 10)) > 1e-6) return { error: String(text).trim() + "℃ は小数が2けた以上です（0.1℃きざみで入れてください）" };
+  if (v < EDIT.minC - 1e-9 || v > EDIT.maxC + 1e-9) return { error: c1(v) + "℃ は " + EDIT.minC + "〜" + EDIT.maxC + "℃ の外です" };
+  return { t: Math.round(v * 10) / 10 };
 }
 
 /* 手直しした4段が、計算で守っている決まりごと（RULE）から外れていないか。外れていれば説明の文の配列（外れなければ空）。
@@ -1529,7 +1609,7 @@ function openPlan(date, r, fc, predMin) {
   const stages = [...new Set(spans.map(s => s.stage))];
   const fixes = stages.map(i => {
     for (let T = r.temps[i] + RULE.stepC; T <= RULE.maxC + 1e-9; T += RULE.stepC) {
-      const t = Math.round(T * 10) / 10, rr = withStageTemps(r, r.temps.map((v, k) => (k === i ? t : v)));
+      const t = Math.round(T * 10) / 10, rr = { ...r, temps: r.temps.map((v, k) => (k === i ? t : v)) };   // 見るのは止まりだけ（夜の平均は要らない）
       const q = scan(rr);
       if (q && !q.some(p => p.bad && p.stage === i)) return { i, from: r.temps[i], T: t };
     }
@@ -1549,7 +1629,7 @@ function raiseOptions(fc, date, r, vkey, fromH, luxH, predMin, predLong) {
   let x = null, y = null;
   for (let k = 1; r.temps[idx[0]] + k * RULE.stepC <= cap + 1e-9 && y === null; k++) {
     const T = Math.round((r.temps[idx[0]] + k * RULE.stepC) * 10) / 10;
-    const tab = nightTable(fc, date, withStageTemps(r, r.temps.map((t, i) => (idx.includes(i) ? T : t))), vkey, fromH, low);
+    const tab = nightTable(fc, date, { ...r, temps: r.temps.map((t, i) => (idx.includes(i) ? T : t)) }, vkey, fromH, low);
     if (tab.range) break;
     const R = tab.pts.slice(idxAt(tab, luxH));
     if (x === null && R.every(p => !luxBad(tab, p, predMin, predLong, true))) x = T;
@@ -1598,8 +1678,12 @@ function closePlan(date, r, fc, predMin, vkey, su) {
   const tab = nightTable(fc, date, r, vkey, su.fromH);
   if (tab.range) { const x = { h: null, why: "range", lastH: tab.lastH }; return { luxous: x, tempa: x }; }
   const lux = luxousPlan(tab, predMin, predLong, su.late ? -Infinity : su.startT);
-  if (lux.h === null) return { luxous: lux, tempa: { h: null, why: "lux" } };
-  return { luxous: { ...lux, rawH: lux.h, h: ceil15(lux.h), safeH: lux.safeH !== null ? ceil15(lux.safeH) : null },
+  // 時刻は15分に切り上げる（rawH は切り上げる前。テンパと段を上げる計算に使う）
+  const held = lux.held ? { ...lux.held, rawH: lux.held.h, h: ceil15(lux.held.h) } : null;
+  if (lux.h === null) return { luxous: { ...lux, held }, tempa: { h: null, why: "lux" } };
+  const h = ceil15(lux.h);
+  // 15分に切り上げると待つ前と同じ時刻になるなら、待つことにはならないので held は外す
+  return { luxous: { ...lux, rawH: lux.h, h, held: held && held.h < h - 1e-9 ? held : null },
            tempa: tempaPlan(tab, lux.h, predMin, predLong) };
 }
 
@@ -1613,8 +1697,11 @@ function curtainPlan(date, r, fc, wxClear, predMin) {
   // 既定の式（床の熱を実測に合わせた）で出す時刻と、参考の式（資料どおり）で出す時刻
   const { luxous, tempa } = closePlan(date, r, fc, predMin, CURTAIN.variantMain, su);
   const ref = closePlan(date, r, fc, predMin, CURTAIN.variantRef, su);
-  // 一番低い段を何℃にすれば収まるか：1時間を超える注意を出す夜と、一番低い段で選んだ間隔を外れる夜だけ
-  const raise = luxous.h !== null && (luxous.caution || (luxous.low && luxous.low.min > predMin))
+  // 一番低い段を何℃にすれば収まるか：一番低い段のために閉めるのを待つ・閉めない夜（held。一番低い段を問わなければ閉められる時刻 held.rawH に
+  // 閉めるには何℃か）と、一番低い段で選んだ間隔を外れる夜（閉める時刻のまま、選んだ間隔にするには何℃か）だけ
+  const raise = luxous.held
+    ? raiseOptions(fc, date, r, CURTAIN.variantMain, su.fromH, luxous.held.rawH, predMin, predLong)
+    : luxous.h !== null && luxous.low && luxous.low.min > predMin
     ? raiseOptions(fc, date, r, CURTAIN.variantMain, su.fromH, luxous.rawH, predMin, predLong) : null;
   const c5 = crossTime(fc, date, r, CURTAIN.luxousK, su.fromH);
   const c8 = crossTime(fc, date, r, CURTAIN.tempaK, su.fromH);
@@ -1657,31 +1744,44 @@ function nightEnv(fc, date, f, stateAt) {
   return { n, A, B };
 }
 
-/* ④の4段を決める。予報 fc があれば、⑤のカーテンの目安（既定の式）で夜の室温を追って実際の夜の平均を見込む（sim）。
-   無ければ4段の平均＋記録の上振れ（flat）。カーテンの目安は4段で変わるので、4段が変わらなくなるまで（3回まで）繰り返す。
-   sim にできなかったときは flat の結果に why（"noForecast"／"range"／"error"）を付けて返す */
+/* 4段 f（時刻 starts）・temps のときの⑤のカーテンの目安（既定の式。closePlan の答え）。model は { fc, date, predMin }。
+   同じ予報・同じ4段・同じ間隔なら控えを使う（日中平均や目標には よらないので、③を打ち替えても使い回せる） */
+function selfPlan(model, f, temps) {
+  const { fc, date, predMin } = model;
+  const key = ["plan", date.getTime(), predMin, f.starts.map(s => s.toFixed(4)).join("/"), temps.join("/")].join("|");
+  return memoFc(fc, key, () => {
+    const rr = { ...f, temps };
+    const su = closeSetup(date, rr, fc);
+    if (su.noForecast) throw new Error("この夜（" + ymd(date) + "）の予報が無いので、カーテンの目安を出せません");
+    return closePlan(date, rr, fc, predMin, CURTAIN.variantMain, su);
+  });
+}
+/* 4段ごとの「夜の逃げる熱の係数」（nightEnv）：その4段のカーテンの目安で、時刻ごとのカーテンの状態を決める。
+   目安が出せない4段（暖房が動き出す時刻を予報の範囲で見込めない）は、閉めない（開けたまま）として追う。
+   係数はカーテンを閉める2つの時刻だけで決まるので、それで控える */
+function selfEnv(model, f, temps) {
+  const cp = selfPlan(model, f, temps);
+  const key = ["env", model.date.getTime(), cp.luxous.h, cp.tempa.h].join("|");
+  return memoFc(model.fc, key, () => nightEnv(model.fc, model.date, f, curtainStateFn(cp)));
+}
+
+/* ④の4段を決める。予報 fc があれば、4段の候補ごとに⑤のカーテンの目安（既定の式）を出し、その目安で夜の室温を追って
+   実際の夜の平均を見込む（self）。無ければ4段の平均＋記録の上振れ（flat）。
+   2026-12-09 から：それまでは「4段 → カーテンの目安 → 4段 …」を3回まで繰り返していたが、夜によっては2つの答えを行ったり来たりして
+   落ち着かず、3回目にどちらが出るかで日中平均を0.1℃変えただけで4段が上下に飛んだ（ユーザー指摘「17.4℃のときだけ設定全体が高い」）。
+   候補ごとにその4段のカーテンで見込めば、行ったり来たりは起きない。
+   self にできなかったときは flat の結果に why（"noForecast"／"range"／"error"）を付けて返す */
 function planNight(g, fc, predMin) {
-  let r = compute(g, { kind: "flat" });
-  if (!fc) return r;
-  const flat = r;
+  const flat = compute(g, { kind: "flat" });
+  if (!fc) return flat;
   try {
-    const simFor = rr => {
-      const su = closeSetup(g.date, rr, fc);
-      if (su.noForecast) return { why: "noForecast" };
-      const cp = closePlan(g.date, rr, fc, predMin, CURTAIN.variantMain, su);
-      if (cp.luxous.h === null && cp.luxous.why === "range") return { why: "range" };
-      return { model: { kind: "sim", env: nightEnv(fc, g.date, rr, curtainStateFn(cp)) } };
-    };
-    for (let k = 0; k < 3; k++) {
-      const s = simFor(r);
-      if (!s.model) return { ...flat, why: s.why };
-      const r2 = compute(g, s.model);
-      if (r2.temps.join() === r.temps.join()) return r2;   // 4段が変わらなければ、カーテンの目安もこの4段のもの
-      r = r2;
-    }
-    // 3回で落ち着かなければ、最後の4段のカーテンの目安で見込みだけ計算し直す（4段はそのまま）
-    const s = simFor(r);
-    return s.model ? withStageTemps(r, r.temps, s.model) : { ...flat, why: s.why };
+    // 予報がこの夜を含み、朝（日の出1時間前）まで続いているか。4段にはよらないので、記録の平均で選んだ4段で確かめる
+    const su = closeSetup(g.date, flat, fc);
+    if (su.noForecast) return { ...flat, why: "noForecast" };
+    const model = { kind: "self", fc, date: g.date, predMin };
+    const cp = selfPlan(model, flat, flat.temps);
+    if (cp.luxous.h === null && cp.luxous.why === "range") return { ...flat, why: "range" };
+    return compute(g, model);
   } catch (e) {
     // 予報から見込めなかった理由を画面に出し、記録の平均（flat）で続ける
     return { ...flat, why: "error", whyMsg: e.message || String(e) };
@@ -1887,7 +1987,7 @@ let house = "中央";
 let wx = "clear";        // 空欄のときに使う天気。開くたびに快晴から始める
 let freq = CURTAIN.freqDefault;   // ⑤ 暖房が少なくとも何分に1回動けばよいか（CURTAIN.freqs の key）
 /* ④の4段の手直し（2026-11-30 から。ユーザーの依頼）：「日付|ハウス」→ { starts（時刻 [時]）, temps（温度 [℃]）}。
-   ［−］［＋］で直した4段と、⑤の「○段目を○℃にする」ボタンの結果をここに入れ、この端末に覚える（開き直しても残る）。
+   ［−］［＋］・温度の欄で直した4段と、⑤の「○段目を○℃にする」ボタンの結果をここに入れ、この端末に覚える（開き直しても残る）。
    「計算どおりにもどす」か「単日／調整」のボタンで消える。覚えるのはその夜の前後だけ（古いものは書くときに捨てる） */
 const MANUAL_KEY = "htf_yaon_manual";
 const MANUAL_KEEP_DAYS = 3;
@@ -1910,8 +2010,8 @@ function setManual(sig, value) {
   manualAll = next;
   try { localStorage.setItem(MANUAL_KEY, JSON.stringify(next)); } catch (e) { /* 覚えられない端末でも、この画面のあいだは使える */ }
 }
-let editOpen = false;    // ④で［−］［＋］を出しているか（覚えない）
-// ④に出している4段：計算どおり r0、手直しを入れた r、そのときの入力。⑤のボタンと［−］［＋］は r を元に直す
+let editOpen = false;    // ④で手直しの欄を出しているか（覚えない）
+// ④に出している4段：計算どおり r0、手直しを入れた r、そのときの入力。⑤のボタンと手直しは r（currentStages）を元に直す
 let lastPlan = null;
 // ④で「単日」「調整」のどちらで設定するか。sig は「日付|ハウス」で、変わったら選び直し（null は自動：記録があればそれ、無ければ調整）
 let pickVar = { sig: "", adj: null };
@@ -2036,6 +2136,7 @@ function forecastFor(g) {
 
 function renderResult(g) {
   const box = $("result");
+  const keep = captureTyping(lastPlan ? lastPlan.sig : "");   // 温度の欄の打ちかけ（描き直したあとに戻す）
   lastPlan = null;
   if (!g.date) { box.innerHTML = '<p class="err">日付を入れてください</p>'; return null; }
   if (g.targetC === undefined || g.dayAvgC === undefined) {
@@ -2059,10 +2160,10 @@ function renderResult(g) {
   const saved = REC.rows[sig];
   const useAdj = !!rA && (pickVar.adj !== null ? pickVar.adj : saved ? String(saved.adj || "").trim() !== "" : true);
   const g0 = useAdj ? { ...g, targetC: g.targetC + adj.adj } : g, r0 = useAdj ? rA : rS;
-  // ④の手直し（［−］［＋］・⑤のボタン）があれば、その4段で計算し直す
+  // ④の手直し（［−］［＋］・温度の欄・⑤のボタン）があれば、その4段で計算し直す
   const man = manualAll[sig] || null;
   let r;
-  try { r = man ? withManual(g.date, r0, man.starts, man.temps, fc, F.predMin) : r0; }
+  try { r = man ? withManual(r0, man.starts, man.temps) : r0; }
   catch (e) { box.innerHTML = '<p class="err">手直しした4段で計算できませんでした：' + esc(e.message) + "</p>"; return null; }
   lastPlan = { g: g0, r0, r, adj, useAdj, sig };
 
@@ -2080,7 +2181,10 @@ function renderResult(g) {
       (man && !sameStages({ starts: [r.starts[i]], temps: [t] }, { starts: [r0.starts[i]], temps: [r0.temps[i]] })
         ? '<span class="tag">手直し（元 ' + hhmm(r0.starts[i]) + "・" + r0.temps[i].toFixed(1) + "℃）</span>" : "") + "</span></span>" +
     (two ? cell(colS[i], !useAdj) + cell(colA[i], useAdj) : cell(t, true)) + "</li>").join("");
-  // 手直しの欄：閉じているときは開くボタン、開いているときは各段の時刻と温度の［−］［＋］（端で動かせないボタンは押せない形）
+  // 手直しの欄：閉じているときは開くボタン、開いているときは各段の時刻の［−］［＋］（端で動かせないボタンは押せない形）と温度の欄。
+  // 温度は数字を打ち込む（2026-12-09 から。ユーザー依頼「+-だと入れにくい」）。欄を離れるか改行で計算し直す（commitTyped）
+  const tIn = (i, t) => '<div class="ed-cin"><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" class="ed-in num"' +
+    ' data-edc="' + i + '" value="' + t.toFixed(1) + '" aria-label="' + (i + 1) + '段目の温度"><span class="ed-u">℃</span></div>';
   const ctl = (kind, i, label) => {
     const btn = d => '<button type="button" class="ed-b" data-ed="' + kind + '" data-i="' + i + '" data-d="' + d + '"' +
       (nudgeStages(r, kind, i, d) ? "" : " disabled") + ' aria-label="' + (i + 1) + "段目の" + (kind === "t" ? "時刻" : "温度") +
@@ -2089,9 +2193,11 @@ function renderResult(g) {
   };
   const editor = !editOpen
     ? '<button type="button" class="undo" id="editOpen">4段を手で直す（時刻・温度）</button>'
-    : '<div class="edit"><p class="ed-head">［−］［＋］で、時刻は30分、温度は0.5℃ずつ動きます。押すたびに⑤まで計算し直します。</p>' +
+    : '<div class="edit"><p class="ed-head">時刻は［−］［＋］で30分ずつ動きます。温度は数字を打ち込みます（' + EDIT.minC + "〜" + EDIT.maxC +
+        "℃、小数は1けたまで）。欄を離れるか改行を押すと、⑤まで計算し直します。</p>" +
         r.temps.map((t, i) => '<div class="ed-row"><span class="ed-no">' + (i + 1) + "段目</span>" +
-          ctl("t", i, hhmm(r.starts[i])) + ctl("c", i, t.toFixed(1) + "℃") + "</div>").join("") +
+          ctl("t", i, hhmm(r.starts[i])) + tIn(i, t) + "</div>").join("") +
+        '<p class="err" id="edErr" hidden></p>' +
         '<button type="button" class="undo" id="editDone">直し終わる</button></div>';
   const undoBtn = man ? '<button type="button" class="undo" id="undoManual">計算どおりの4段にもどす</button>' : "";
   // 手直しが決まりごとから外れていれば注意だけ出す（計算は続ける）
@@ -2163,7 +2269,7 @@ function renderResult(g) {
   const dayTag = g.dayFrom !== "入力" ? '<span class="tag">' + esc(g.dayFrom) + "の平年値で試算</span>" : "";
   const tTag = g.targetFrom === "日射" ? '<span class="tag">日射から</span>' : "";
   // 実際の夜の平均の見込み方の説明
-  const sim = r.model.kind === "sim";
+  const sim = r.model.kind === "self";
   const flatWhy = !nearDay(g.date) ? "予報があるのは今日と明日だけなので、"
     : FC.state === "loading" || FC.state === "idle" ? "気象庁の予報を読んでいます（読めたら見込み直します）。それまでは、"
     : FC.state === "error" ? "予報を読めなかったので、"
@@ -2172,7 +2278,7 @@ function renderResult(g) {
     : r0.why === "error" ? "予報から見込めなかったので（" + esc(r0.whyMsg) + "）、" : "";
   const modelNote = '<p class="hint">' + (sim
     ? "実際の夜の平均は、段を下げたあと室温が下がりきるまでの分と、暖房が入り切りしている間の上振れ（2〜4段目は設定＋" + NIGHT.cycleC[1] +
-      "℃）を、気象庁の予報と⑤のカーテンの目安（" + esc(F.label) + "）で1分ずつ追って見込んでいます（4段の平均より +" + c1(r.nightMeanC - r.nightAvgC) + "℃）。"
+      "℃）を、気象庁の予報と⑤のカーテンの目安（" + esc(F.label) + "。4段の組み合わせごとに、その4段で出した目安）で1分ずつ追って見込んでいます（4段の平均より +" + c1(r.nightMeanC - r.nightAvgC) + "℃）。"
     : flatWhy + "実際の夜の平均は、4段の平均に記録の上振れ +" + NIGHT.flatC + "℃ を足して見込んでいます。") +
     "4段は、この見込みが夜に必要な平均に届くように選んでいます。</p>";
   const mTag = '<span class="tag">' + (sim ? "予報から" : "記録の平均から") + "</span>";
@@ -2234,6 +2340,7 @@ function renderResult(g) {
     '<ul class="stages' + (two ? " two" : "") + '">' + rows + "</ul>" +
     openBox + ruleBox + editor + undoBtn + badNote +
     pickBtns + adjNote + summary + modelNote + spreadNote + tail;
+  if (editOpen) restoreTyping(keep, sig);
   $("resTitle").innerHTML = "④ 暖房機に入れる設定（" + esc(house) + "）";
   return r;
 }
@@ -2279,7 +2386,8 @@ function renderCurtain(g, r) {
   const skyName = p.sky === "clear" ? "晴れ" : "くもり・雨";
   // 一番低い段・段を下げた直後の上限（1時間。選んだ間隔のほうが長ければ選んだ間隔）。curtainPlan の predLong と同じ決め方
   const L = F.predMin > CURTAIN.longGap.predMin ? { label: F.span, predMin: F.predMin } : CURTAIN.longGap;
-  const t = (x, ng) => x.h !== null ? '<span class="time num' + (ng ? " ng" : "") + '">' + hhmm(x.h) + "</span>"
+  // 閉める時刻はどれも「上限以内に収まる」時刻なので、赤では出さない（2026-12-09 から）
+  const t = x => x.h !== null ? '<span class="time num">' + hhmm(x.h) + "</span>"
     : '<span class="time none">' + (x.why === "range" ? "まだ出せません" : "閉めない") + "</span>";
   const min = v => (v === Infinity ? "朝まで" : Math.round(v) + "分");
   const stg = i => i + 1 + "段目";
@@ -2290,6 +2398,8 @@ function renderCurtain(g, r) {
     ? "予報が " + (x.lastH !== null ? hhmm(x.lastH) : "日没") + " ごろまでしか無い。予報が更新されたら（5時・11時・17時）開き直す"
     : x.why === "lux"
     ? "ラクソスを閉めない夜は閉めない"
+    : x.why === "low"
+    ? "一番低い段（" + lowStages + "）で、暖房が" + L.label + "以内に動かない見込み（下の枠）"
     : x.allOff
     ? "閉めると、朝まで暖房がほとんど動かない見込み"
     : x.worst === Infinity
@@ -2299,7 +2409,7 @@ function renderCurtain(g, r) {
   const lowStages = lowWindow(r).map(x => stg(x.i)).join("・");
   const subLux = x => {
     if (x.h === null) return subNone(x);
-    const s = [(x.waited ? "暖房が動き出す見込み（遅め）まで待つ。" : "") +
+    const s = [(x.held ? "一番低い段も" + L.label + "以内に収まるまで待つ（下の枠）。" : x.waited ? "暖房が動き出す見込み（遅め）まで待つ。" : "") +
       (x.worst !== null ? "閉めてから朝まで、暖房が止まるのは長くて" + min(x.worst) + "の見込み" : "閉めてから朝までの見込み")];
     x.drops.forEach(d => s.push(hhmm(d.d) + " に" + stg(d.stage) + "へ下げた直後は" + min(d.min)));
     if (x.low && x.low.min > p.predMin) s.push(lowStages + "の間は長くて" + min(x.low.min) + "（" + L.label + "以内ならよい段）");
@@ -2319,19 +2429,25 @@ function renderCurtain(g, r) {
     return '<button type="button" data-raise="' + T + '" data-idx="' + rz.idx.join(",") + '">' + rz.idx.map(stg).join("・") + "を " + c1(T) + "℃ にする" +
       "<small>" + what + "・日平均の見込み +" + c1(up) + "℃</small></button>";
   };
-  const cau = p.luxous.h !== null ? p.luxous.caution : null;
-  const cautionBox = !cau ? "" :
-    '<div class="short">ラクソスを閉めると、' + hhmm(cau.h) + " ごろから暖房が" + min(cau.min) + "止まる見込みです" +
-    "<small>一番低い段でも" + L.label + "以内に暖房が動くのが目安です。閉めないか、設定を上げて調整してください。" +
-      (p.luxous.notClose ? "閉めなければ、" + lowStages + "の止まりは長くて" + min(p.luxous.notClose.min) + "の見込みです" +
-        (p.luxous.notClose.min > L.predMin ? "（暖かい夜なので、閉めなくても止まります）" : "") + "。" : "") +
-      (p.luxous.safeH !== null && p.luxous.safeH > p.luxous.h ? hhmm(p.luxous.safeH) + " 以降に閉めるなら、" + L.label + "以内の見込みです。" : "") +
-      (rz && rz.x === null ? lowStages + "を上げても（" + c1(rz.cap) + "℃まで）収まらない見込みです。" : "") + "</small>" +
-    (rz && rz.x !== null ? '<div class="raise">' + raiseBtn(rz.x, L.label + "以内に動く") +
-      (rz.y !== null && rz.y !== rz.x ? raiseBtn(rz.y, F.label + "に動く") : "") + "</div>" : "") +
+  // 一番低い段のためにラクソスを待つ・閉めない夜（2026-12-09 から。それまではここで赤い時刻と「閉めないか、設定を上げて」の注意を出していた）：
+  // 早く閉めるとどうなるか、閉めなければどうか、早く閉めたいときに段を何℃にすればよいか
+  const hd = p.luxous.held;
+  const cauTxt = c => c.kind === "drop"
+    ? hhmm(c.h) + " に" + stg(stageIdxAt(r, c.h)) + "へ下げた直後に、暖房が" + (c.min === Infinity ? "朝まで点かなくなる" : min(c.min) + "止まる")
+    : hhmm(c.h) + " ごろ" + (c.min === Infinity ? "から、暖房が朝まで点かなくなる" : "、暖房が" + min(c.min) + "止まる");
+  const heldBox = !hd ? "" :
+    '<div class="short">' + (p.luxous.h !== null ? "ラクソスは " + hhmm(p.luxous.h) + " まで待つ目安です" : "ラクソスは閉めない目安です") +
+    "<small>" + hhmm(hd.h) + " に閉めると、" + cauTxt(hd.caution) + "見込みです。一番低い段（" + lowStages + "）も" + L.label + "以内に暖房が動くのが目安なので、" +
+      (p.luxous.h !== null ? hhmm(p.luxous.h) + " まで待てば収まります。" : "朝までのどの時刻に閉めても収まらないため、閉めない目安にしています。") + "</small>" +
+    (hd.notClose ? "<small>閉めなければ、" + lowStages + "の止まりは長くて" + min(hd.notClose.min) + "の見込みです" +
+      (hd.notClose.min > L.predMin ? "（暖かい夜なので、閉めなくても止まります）" : "") + "。</small>" : "") +
+    (rz && rz.x !== null ? "<small>" + hhmm(hd.h) + " に閉めたいときは、下のボタンで" + rz.idx.map(stg).join("・") + "を上げてください（押すと④の手直しに入ります）。</small>"
+      : rz ? "<small>" + rz.idx.map(stg).join("・") + "を上げても（" + c1(rz.cap) + "℃まで）、" + hhmm(hd.h) + " に閉めて収まる見込みはありません。</small>" : "") +
+    (rz && rz.x !== null ? '<div class="raise">' + raiseBtn(rz.x, hhmm(hd.h) + " に閉めても" + L.label + "以内に動く") +
+      (rz.y !== null && rz.y !== rz.x ? raiseBtn(rz.y, hhmm(hd.h) + " に閉めても" + F.label + "に動く") : "") + "</div>" : "") +
     "</div>";
-  // 注意ほどではないが、一番低い段で選んだ間隔を外れる夜：何℃にすれば選んだ間隔も満たすか
-  const strictBox = cau || !rz || rz.y === null ? "" :
+  // 一番低い段で選んだ間隔を外れる（上限の1時間以内ではある）夜：何℃にすれば選んだ間隔も満たすか
+  const strictBox = hd || !rz || rz.y === null || p.luxous.h === null ? "" :
     '<p class="hint">' + lowStages + "の間は暖房が長くて" + min(p.luxous.low.min) + "止まる見込みです（" + L.label + "以内なのでよしとしています）。" +
     F.label + "にするなら：</p>" + '<div class="raise">' + raiseBtn(rz.y, F.label + "に動く") + "</div>";
   // 予報の表（3時間ごと）
@@ -2353,7 +2469,7 @@ function renderCurtain(g, r) {
       "℃）で、鹿沼の予報ではありません。天気・風は栃木県南部（鹿沼市も含む区域）の予報です。気象庁の予報に湿度はありません。</p>";
   const margin = (p.margin >= 0 ? "＋" : "−") + c1(Math.abs(p.margin)) + "℃";   // 境目（例 ＋0.2℃・−3.5℃）
   const ref = c => c.h === null ? (c.why === "none" ? "朝まで届かない" : "予報の範囲外") : (c.h <= r.sunset + 1e-9 ? "日没時にすでに" : hhmm(c.h));
-  const refTime = x => x.h !== null ? hhmm(x.h) + (x.caution ? "（" + L.label + "を超える注意）" : "") : x.why === "range" ? "まだ出せない" : "閉めない";
+  const refTime = x => x.h !== null ? hhmm(x.h) : x.why === "range" ? "まだ出せない" : "閉めない";
 
   box.innerHTML =
     '<div class="summary">' +
@@ -2364,10 +2480,10 @@ function renderCurtain(g, r) {
     (p.late ? '<p class="hint">いま読める予報は ' + hhmm(p.fromH) + " からなので（17時の発表は18時から）、その時刻から朝までで確かめています。" +
       "時刻欄が " + hhmm(p.fromH) + " なら、その時点ですでに閉めてよい見込みです。暖房が動き出す時刻は見込めないので、動き出したのを確かめてから閉めてください。</p>" : "") +
     '<ul class="ct">' +
-      row("1層目 ラクソス", subLux(p.luxous), t(p.luxous, !!cau)) +
+      row("1層目 ラクソス", subLux(p.luxous), t(p.luxous)) +
       row("2層目 テンパ", subTem(p.tempa), t(p.tempa)) +
     "</ul>" +
-    cautionBox + strictBox +
+    heldBox + strictBox +
     '<p class="hint">閉めたあとも暖房が' + F.label + "は動く（" + CURTAIN.variants[CURTAIN.variantMain].label + "で、止まっている時間の見込みが" +
       F.predMin + "分以内）と見込める、いちばん早い時刻です。ラクソスもテンパも、閉めたら朝まで開けません。" +
       (L.predMin > F.predMin
@@ -2881,6 +2997,7 @@ function renderYears(g) {
 }
 
 function render() {
+  editPending = false;   // 温度の欄の手直しも、この描き直しで入る
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.house === house)));
   document.querySelectorAll("#freqBtns button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.freq === freq)));
   document.querySelectorAll("#radBasis button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.basis === radBasis)));
@@ -2909,18 +3026,114 @@ $("freqBtns").addEventListener("click", e => {
   render();
 });
 $("today").addEventListener("click", () => { $("date").value = ymd(new Date()); render(); });
-/* ④の手直しを入れる。計算どおりと同じ4段にもどったら、手直しを消す */
-function putManual(nx) {
+/* ④の手直しを覚える（描き直しはしない）。計算どおりと同じ4段にもどったら、手直しを消す */
+function storeManual(nx) {
   if (!lastPlan) throw new Error("④の設定が出ていないので、4段を直せません");
   setManual(lastPlan.sig, sameStages(nx, lastPlan.r0) ? null : nx);
+}
+/* ④の手直しを入れて描き直す */
+function putManual(nx) {
+  storeManual(nx);
   render();
 }
+/* いま④に入っている4段（手直しがあればそれ）。温度の欄を離れたばかりで、まだ描き直していないときも、覚えた手直しを使う
+   （欄を離れた指でそのまま［−］［＋］や⑤のボタンを押したとき、打った温度が消えないように） */
+function currentStages() {
+  if (!lastPlan) throw new Error("④の設定が出ていないので、4段を直せません");
+  const m = manualAll[lastPlan.sig];
+  return m ? { ...lastPlan.r, starts: m.starts, temps: m.temps } : lastPlan.r;
+}
+
+/* ---- ④の温度の欄（2026-12-09 から）----
+   欄を離れたとき（改行も含む）に、打った温度を確かめて、正しければ手直しに入れて描き直す。正しくなければその欄を赤くして欄の下に知らせ、
+   計算は元の温度のまま（打った文字は欄に残す）。「打った」は、欄の値が描いたときの値（defaultValue）と違うこと。
+   描き直すと④の中身が作り直されるので、指が画面に触れている間（ボタンを押しかけ）と、別の温度の欄を打っている間は描き直さずに待つ
+   （押しかけのボタンや打っている欄が消えて、押した・打ったことが無かったことになるため） */
+let editPending = false;   // 温度を手直しに入れたが、まだ描き直していない
+let pointerDown = false;   // 指（マウス）が画面に触れている
+function flushEdit() {
+  if (!editPending || pointerDown) return;
+  const a = document.activeElement;
+  if (a && a.matches && a.matches("input[data-edc]")) return;   // 別の温度の欄を打っている：その欄を離れたときに描き直す
+  render();
+}
+/* 温度の欄で打ったもの（まだ手直しに入れていないもの）を、手直しに入れる（描き直しはしない）。入れたものがあれば true。
+   正しくない欄は赤くして、欄の下にわけを出す（正しい欄だけ入れる） */
+function commitTyped() {
+  const els = [...document.querySelectorAll("#result input[data-edc]")].filter(el => el.value !== el.defaultValue);
+  const err = $("edErr");
+  if (!els.length) return false;
+  const cur = currentStages(), temps = [...cur.temps], msgs = [];
+  els.forEach(el => {
+    const i = Number(el.dataset.edc), res = parseStageTemp(el.value);
+    if (!(i >= 0 && i < temps.length)) throw new Error("温度の欄の段が読めません: " + el.dataset.edc);
+    if (res.error) {
+      el.setAttribute("aria-invalid", "true");
+      msgs.push((i + 1) + "段目：" + res.error + "。計算は元の " + cur.temps[i].toFixed(1) + "℃ のままです。");
+      return;
+    }
+    el.removeAttribute("aria-invalid");
+    el.defaultValue = el.value;   // 入れた印（次に描き直すと、入れた温度が欄に出る）
+    temps[i] = res.t;
+  });
+  if (err) { err.textContent = msgs.join(" "); err.hidden = !msgs.length; }
+  if (temps.every((t, k) => Math.abs(t - cur.temps[k]) < 1e-9)) return false;   // 変わっていない（13 を 13.0 と打ち直したなど）
+  storeManual({ starts: [...cur.starts], temps });
+  return true;
+}
+/* 温度の欄で打ったものを捨てる（「計算どおりにもどす」「単日／調整」を押したとき。打った文字が描き直しで戻ってこないように） */
+function discardTyped() {
+  document.querySelectorAll("#result input[data-edc]").forEach(el => { el.value = el.defaultValue; el.removeAttribute("aria-invalid"); });
+}
+/* 描き直しの前に、温度の欄の打ちかけ（まだ入れていない文字・赤くなった文字）とフォーカスを控える。sig はその夜（日付|ハウス） */
+function captureTyping(sig) {
+  const err = $("edErr");
+  return { sig, errText: err && !err.hidden ? err.textContent : "",
+           items: [...document.querySelectorAll("#result input[data-edc]")]
+             .filter(el => el.value !== el.defaultValue || el === document.activeElement)
+             .map(el => ({ i: el.dataset.edc, v: el.value, dirty: el.value !== el.defaultValue, bad: el.getAttribute("aria-invalid") === "true",
+                           focus: el === document.activeElement, s: el.selectionStart, e: el.selectionEnd })) };
+}
+/* 描き直したあとに、控えた打ちかけとフォーカスを戻す（同じ夜のときだけ）。予報や観測器を読み終えて描き直すことがあるので、
+   打っている途中で欄が作り直されても、打った文字が消えないようにする */
+function restoreTyping(keep, sig) {
+  if (!keep.items.length || keep.sig !== sig) return;
+  keep.items.forEach(t => {
+    const el = document.querySelector('#result input[data-edc="' + t.i + '"]');
+    if (!el) return;
+    if (t.dirty) el.value = t.v;
+    if (t.bad) el.setAttribute("aria-invalid", "true");
+    if (t.focus) { el.focus(); el.setSelectionRange(t.s, t.e); }
+  });
+  const err = $("edErr");
+  if (err && keep.errText && keep.items.some(t => t.bad)) { err.textContent = keep.errText; err.hidden = false; }
+}
+document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
+["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, () => { pointerDown = false; setTimeout(flushEdit, 0); }, true));
+$("result").addEventListener("focusout", e => {
+  if (!(e.target.matches && e.target.matches("input[data-edc]"))) return;
+  if (commitTyped()) editPending = true;
+  setTimeout(flushEdit, 0);
+});
+$("result").addEventListener("keydown", e => {
+  const inp = e.target.closest && e.target.closest("input[data-edc]");
+  if (!inp) return;
+  // 改行で確定（欄を離れる → focusout で入れて計算し直す）。上下キーは温度の欄どうしの移動（値は変えない）
+  if (e.key === "Enter") { e.preventDefault(); inp.blur(); return; }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    const all = [...document.querySelectorAll("#result input[data-edc]")], k = all.indexOf(inp) + (e.key === "ArrowDown" ? 1 : -1);
+    e.preventDefault();
+    if (k >= 0 && k < all.length) all[k].focus();
+  }
+});
+
 /* ⑤「○段目を○℃にする」：いま④に出ている4段（手直しがあればそれ）の一番低い段をその温度にして、④の手直しとして入れる */
 $("curtain").addEventListener("click", e => {
   const b = e.target.closest("button[data-raise]");
   if (!b) return;
   if (!lastPlan) throw new Error("④の設定が出ていないので、段を上げられません");
-  const { r } = lastPlan, T = Number(b.dataset.raise), idx = b.dataset.idx.split(",").map(Number);
+  commitTyped();   // 温度の欄で打ったものがあれば先に入れる（欄を離れずにボタンを押した端末でも消えないように）
+  const r = currentStages(), T = Number(b.dataset.raise), idx = b.dataset.idx.split(",").map(Number);
   if (!Number.isFinite(T) || idx.some(i => !(i >= 0 && i < r.temps.length))) throw new Error("上げる温度・段が読めません: " + b.dataset.raise + " / " + b.dataset.idx);
   putManual({ starts: [...r.starts], temps: r.temps.map((t, i) => (idx.includes(i) ? T : t)) });
 });
@@ -2930,30 +3143,39 @@ $("result").addEventListener("click", e => {
   if (pb) {
     pickVar = { ...pickVar, adj: pb.dataset.pick === "adj" };
     if (lastPlan) setManual(lastPlan.sig, null);
+    discardTyped();
     render();
     return;
   }
+  // ここから下のボタンは4段を直すので、温度の欄で打ったものがあれば先に入れる（欄を離れずにボタンを押した端末でも消えないように）
+  if (e.target.closest("button[data-fix], button[data-ed], #editDone")) commitTyped();
   // 開けたままで収まる温度のボタン：その段をその温度にして、手直しとして入れる
   const fb = e.target.closest("button[data-fix]");
   if (fb) {
     if (!lastPlan) throw new Error("④の設定が出ていないので、段を上げられません");
-    const { r } = lastPlan, T = Number(fb.dataset.fix), i = Number(fb.dataset.idx);
+    const r = currentStages(), T = Number(fb.dataset.fix), i = Number(fb.dataset.idx);
     if (!Number.isFinite(T) || !(i >= 0 && i < r.temps.length)) throw new Error("上げる温度・段が読めません: " + fb.dataset.fix + " / " + fb.dataset.idx);
     putManual({ starts: [...r.starts], temps: r.temps.map((t, k) => (k === i ? T : t)) });
     return;
   }
-  // ［−］［＋］：その段の時刻（30分）か温度（0.5℃）を動かす
+  // ［−］［＋］：その段の時刻（30分）を動かす
   const eb = e.target.closest("button[data-ed]");
   if (eb) {
-    if (!lastPlan) throw new Error("④の設定が出ていないので、4段を直せません");
-    const nx = nudgeStages(lastPlan.r, eb.dataset.ed, Number(eb.dataset.i), Number(eb.dataset.d));
-    if (nx) putManual(nx);   // 端で動かせないとき（ボタンは押せない形で出している）は何もしない
+    const nx = nudgeStages(currentStages(), eb.dataset.ed, Number(eb.dataset.i), Number(eb.dataset.d));
+    if (nx) putManual(nx);
+    else render();   // 端で動かせないとき（ボタンは押せない形で出している）も、先に入れた温度があれば計算し直す
     return;
   }
   if (e.target.closest("#editOpen")) { editOpen = true; render(); return; }
-  if (e.target.closest("#editDone")) { editOpen = false; render(); return; }
+  if (e.target.closest("#editDone")) {
+    // 正しくない温度が残っていれば、閉じずに知らせたまま（閉じると、打った文字とわけが見えなくなるため）
+    if (!document.querySelector("#result input[data-edc][aria-invalid]")) editOpen = false;
+    render();
+    return;
+  }
   if (e.target.closest("#undoManual")) {
     if (lastPlan) setManual(lastPlan.sig, null);
+    discardTyped();
     editOpen = false;
     render();
   }
