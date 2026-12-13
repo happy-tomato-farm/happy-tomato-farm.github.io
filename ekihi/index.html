@@ -289,6 +289,10 @@ details.fold[open] > summary .hint::after{content:"　▲"}
       </div>
       <!-- 元肥が今作ぶん登録されていないとき、ここに赤で出す（2026-11-14） -->
       <div class="warn hide" id="motowarn" style="margin-top:0;margin-bottom:12px"></div>
+      <!-- 日射予測を変えてN量を動かしたとき・ECの上限で止めたときに出す（2026-12-13） -->
+      <div class="note hide" id="nisshanote" style="margin-top:0;margin-bottom:12px"></div>
+      <!-- 手で打った値で給液ECが上限を超えたときに出す（止めはしない） -->
+      <div class="warn hide" id="ecwarn" style="margin-top:0;margin-bottom:12px"></div>
       <div class="grid">
         <div class="f">
           <label for="i-eday">1日の日射予測</label>
@@ -519,6 +523,16 @@ const KITEI_DAY  = { eday:15, nkai:3, nday:0.126, bai:null, nweek:null,
                      nLinkRaw:null,     // 受け取った1日N量（元肥を引く前）
                      nweekRaw:null,     // 受け取った週N量（元肥を引く前）
                      nsaku:null,        // 作期に入れるNの総量（元肥＋追肥）[kg/10a]
+                     /* 日射予測とECの上限の受け取り（2026-12-13 追加）。
+                        edayLink は受け取った日射予測。手で日射予測を変えたら、
+                        受け取ったN量に「いまの日射予測 ÷ edayLink」を掛ける
+                        （めやすアプリのN量は日射に比例しているので、めやすアプリで
+                        日射を変えて送り直したのと同じN量になる。nisshaNoHi を見ること）。
+                        ecJogen は { max, w, k, tsuki }：その月の給液ECの上限 [dS/m]・
+                        原水のEC [dS/m]・肥料 1 g/L あたりのEC [dS/m]・どの月の値か（"YYYY-MM"）。
+                        無ければ上限で止めない（asaNoN を見ること）。 */
+                     edayLink:null,
+                     ecJogen:null,
                      rows:Array.from({length:MAXKAI},()=>({e:"",p:""})) };
 
 const $  = s => document.querySelector(s);
@@ -684,7 +698,12 @@ function dayOf(house, date, tsukuru){
                leach:mae.leach,
                // 受け取ったN量（元肥を引く前）も引き継ぐ。引いた値はそこから出し直す
                nFromLink:mae.nFromLink ?? false, nLinkRaw:mae.nLinkRaw ?? null,
-               nweekRaw:mae.nweekRaw ?? null, nsaku:mae.nsaku ?? null };
+               nweekRaw:mae.nweekRaw ?? null, nsaku:mae.nsaku ?? null,
+               // 受け取った日射予測は、受け取ったN量とひと組なので一緒に引き継ぐ
+               edayLink:mae.edayLink ?? null,
+               // ECの上限は月ごとに違うので、同じ月の日にだけ引き継ぐ
+               ecJogen:(mae.ecJogen && mae.ecJogen.tsuki === String(date).slice(0,7))
+                       ? mae.ecJogen : null };
       /* 表だけは古くなりすぎたら引き継がない（CURVE_MAX_AGE_DAYS 参照）。
          捨てた日は昔ながらの直線計算に戻るので、壊れはしない。
          needLink は表とひと組。表を捨てるときは一緒に捨てる
@@ -783,6 +802,49 @@ function nFromBai(c, f, d, eday, bai){
 }
 
 /* ---------------------------------------------------------------------
+   日射予測を手で変えたときのN量と、給液ECの上限（2026-12-13）
+   ---------------------------------------------------------------------
+   めやすアプリの1日N量は「作期の施肥N × その日の受光量 ÷ 作期の受光量」で、
+   日射に比例している。だから日射予測を手で下げたら、N量も同じ割合で下げる。
+
+       1日N量 ＝ 受け取ったN量 × 元肥の比 × （いまの日射予測 ÷ 受け取った日射予測）
+
+   ハウス内の日射の比は、外の日射の比と同じ（その日の透過率で割るだけなので）。
+   ★以前は日射予測を下げてもN量は据え置きで、水だけ減って倍率が濃くなっていた
+     （12/13 中央：日射予測 7.4 で140倍 → 3.0 で40倍、給液EC 約3.8）。
+
+   それでも暗い日は、水が日射の割合より大きく減るので少し濃くなる。
+   給液ECがその月の上限を超えたら、上限ちょうどの倍率で止める（asaNoN）。
+
+       給液EC ＝ 原液の肥料の濃さ [g/L] ÷ 倍率 × EC係数 ＋ 原水のEC
+       上限の倍率 ＝ 原液の肥料の濃さ × EC係数 ÷ （上限 − 原水のEC）
+
+   上限・EC係数・原水のECはめやすアプリから受け取る（config.py の1か所だけに置き、
+   ここには写さない）。式はめやすアプリの core/salinity.py の
+   feed_ec_from_n_concentration と同じ。EC係数 1.0 はトケル養液配合1号で測った値。
+   --------------------------------------------------------------------- */
+/** 受け取った日射予測に対する、いまの日射予測の比。受け取っていなければ 1。
+    欄が空のときは 0（水も 0 になるので、N量も 0 にそろえる） */
+function nisshaNoHi(d){
+  if(!has(d.edayLink) || !(num(d.edayLink) > 0)) return 1;
+  return Math.max(num(d.eday), 0) / num(d.edayLink);
+}
+/** 原液の肥料の濃さ [g/L]。液肥N量 [kg/100L] × 10 ＝ N [g/L] を、肥料のN含有率で割る */
+const genekiGL = f => (f.m.n > 0) ? f.n100*10/f.m.n : 0;
+/** その倍率で薄めた給液のEC [dS/m]。ECの定数を受け取っていなければ null */
+function kyuekiEC(f, j, bai){
+  if(!j || !(bai > 0)) return null;
+  return genekiGL(f)/bai*num(j.k) + num(j.w);
+}
+/** ECの上限を守れる、いちばん濃い倍率。止めないときは null。
+    （定数が無い・上限が原水のEC以下＝液肥を流さない月・肥料が決まっていない） */
+function jogenNoBai(f, j){
+  if(!j || !(num(j.max) > num(j.w)) || !(num(j.k) > 0)) return null;
+  const g = genekiGL(f);
+  return g > 0 ? g*num(j.k)/(num(j.max) - num(j.w)) : null;
+}
+
+/* ---------------------------------------------------------------------
    1週間で使いたいN量
    ---------------------------------------------------------------------
        週N量 ÷ 7 ＝ 1日N量
@@ -804,6 +866,9 @@ function nFromBai(c, f, d, eday, bai){
 
    暗い日は潅水そのものを止めることが多いので実害は出にくいが、
    曇りの日に同じN量を入れると濃くなる。画面に ppm を出して見えるようにした。
+   ★2026-12-13：めやすアプリから来たN量は、日射予測を変えたら同じ割合で
+     動かすようにした（nisshaNoHi）。ここに書いた「N量を固定したまま」は、
+     週N量や手で打ったN量のときの話。
    --------------------------------------------------------------------- */
 
 /** 表を直線で結んで、その日射の蒸散量を読む [L/㎡]。表が無ければ null。
@@ -1058,6 +1123,7 @@ function matome(house, date){
             curve:dd.curve, curveDate:dd.curveDate, needLink:dd.needLink,
             nFromLink:dd.nFromLink, nLinkRaw:dd.nLinkRaw,
             nweekRaw:dd.nweekRaw, nsaku:dd.nsaku,
+            edayLink:dd.edayLink, ecJogen:dd.ecJogen,
             rows: dd.rows.slice(0,nkai) },
     conf: Object.assign({}, c, { fert:{ fert:fg.fert, bags:fg.bags, made:fg.made } }),
     at: Date.now(),                             // どちらが新しいかを比べるための数
@@ -1179,6 +1245,9 @@ async function pull(){
         nLinkRaw:  inn.nLinkRaw ?? null,
         nweekRaw:  inn.nweekRaw ?? null,
         nsaku:     inn.nsaku ?? null,
+        // 受け取った日射予測とECの上限（2026-12-13 より前の記録には無い）
+        edayLink:  inn.edayLink ?? null,
+        ecJogen:   inn.ecJogen ?? null,
         rows:   naosuRows(inn.rows),
         saved:  Object.assign({}, it, { sent:true })
       };
@@ -1317,7 +1386,7 @@ function render(){
   //   めやすアプリが日付から計算して渡す（12月 0.87 〜 6月 2.63 kg/10a）。
   //
   // 計算は asaNoN() にまとめた（画面に出していないハウスにも使うため）
-  const { mt, wari } = asaNoN(state.house, state.date);
+  const { mt, wari, hi, tome } = asaNoN(state.house, state.date);
   const T0 = num(d.bai);
 
   // 1日ぶんの計算。倍率が決まってから呼ぶ（画面のどこもこの結果だけを見る）
@@ -1341,6 +1410,10 @@ function render(){
         + `${fmt(mt.n,1)} は入れ済みなので、残りの `
         + `${fmt(Math.max(num(d.nsaku)-mt.n,0),1)} ぶんを液肥で配る）`
       : `kg/10a　めやすアプリの値のまま（<b>元肥を引いていない</b>）`;
+  // 日射予測の比・ECの上限でさらに直したときは、欄の値がこの説明の掛け算と合わないので一言足す
+  if(linkN && (Math.abs(hi - 1) > 1e-9 || tome)){
+    $("#ndayu").innerHTML += `。そこから日射予測${tome ? "と給液ECの上限" : ""}で直した値（上の枠を見ること）`;
+  }
   const mw = $("#motowarn");
   if(!mt.ok){
     mw.classList.remove("hide");
@@ -1356,6 +1429,37 @@ function render(){
   }else{
     mw.classList.add("hide");
   }
+
+  // ---- 日射予測を変えたときのN量と、給液ECの上限（2026-12-13）----
+  // 黙って数字を変えないため、動かしたときは何をどれだけ動かしたかを書く。
+  const jg = d.ecJogen;
+  const ecIma = kyuekiEC(f, jg, T0);          // いまの倍率での給液EC（定数が無ければ null）
+  const nGyo = [];
+  if(linkN && Math.abs(hi - 1) > 1e-9){
+    nGyo.push(`日射予測を受け取った <b>${fmt(num(d.edayLink),1)}</b> から `
+      + `<b>${fmt(num(d.eday),1)}</b> MJ/㎡ に変えたので、めやすアプリのN量も同じ割合`
+      + `（<b>${fmt(hi*100,0)}％</b>）にしました。`);
+  }
+  if(tome){
+    nGyo.push(`給液ECが ${fmt(tome.ec,2)} dS/m になり、今月の上限 <b>${fmt(num(jg.max),2)}</b> を`
+      + `超えるので、倍率を ${fmt(tome.bai,0)} → <b>${fmt(T0,0)}</b> 倍に薄め、`
+      + `1日のN量を ${fmt(tome.nday,3)} → <b>${fmt(num(d.nday),3)}</b> kg/10a に減らしました。`);
+  }
+  if(linkN && !jg){
+    nGyo.push(`このリンクには給液ECの上限が入っていないので、上限で止めていません。`
+      + `めやすアプリの黄色いボタンから開き直すと止まるようになります。`);
+  }
+  const nn = $("#nisshanote");
+  nn.classList.toggle("hide", !nGyo.length);
+  nn.innerHTML = nGyo.join("<br>");
+  // 手で打ったN量・倍率・前回の実績は止めない。上限を超えたら知らせるだけ
+  const ew = $("#ecwarn");
+  const koeta = !linkN && jg && ecIma !== null && ecIma > num(jg.max) + 1e-9;
+  ew.classList.toggle("hide", !koeta);
+  ew.innerHTML = koeta
+    ? `給液ECが ${fmt(ecIma,2)} dS/m で、今月の上限 ${fmt(num(jg.max),2)} を超えています。`
+      + `手で決めた値なので止めていません。`
+    : "";
   // 今作のぶんが無いときは欄を空にする（前の作期の値を、確かめずに使い回さないため）
   setVal("#i-moto", mt.ok ? (c.motoNBySaku||{})[String(mt.saku)] : "");
   const sakuList = Object.keys(c.motoNBySaku || {})
@@ -1454,9 +1558,14 @@ function render(){
      濃度 ＝ 10 × n100 ÷ 倍率 で、日射も回数も流量も式から消える。
      日射が少ない日に同じN量を入れると濃くなるので、見えるように並べて出す。 */
   const ppm = T0>0 ? 10*f.n100/T0*1000 : 0;
+  // 給液ECはめやすアプリから定数を受け取った日だけ出す（2026-12-13）
+  const ecTile = kyuekiEC(f, d.ecJogen, T0);
   $("#v-bai").innerHTML = T0>0
     ? `${fmt(T0,0)}<small>倍</small>`
       + `<br><small>水の中のN ${fmt(ppm,1)} ppm</small>`
+      + (ecTile !== null
+          ? `<br><small>給液EC ${fmt(ecTile,2)}（上限 ${fmt(num(d.ecJogen.max),2)}）</small>`
+          : "")
     : "—";
   $("#v-jikan").innerHTML = r.asaByo>0 ? hms(r.asaByo) : "—";
 
@@ -1686,6 +1795,8 @@ function drawRecs(){
      coef / film  めやすアプリ側の設定（ずれていないかの照合用）
      pct_中央 / pct_東    そのハウスの潅水を何％にするか（2026-11-07 追加）
      nday_中央 / nday_東  そのハウスの1日のN量 [kg/10a]（同上）
+     ecmax / ecw / eck    その月の給液ECの上限・原水のEC [dS/m]・肥料 1 g/L あたりのEC
+                          （2026-12-13 追加。超えたら倍率を止める。asaNoN を見ること）
 
    ★中央と東の**両方**に入れる。どれも面積あたりの値なので、
      ハウスが違っても同じ数字でよい。URL の house はどちらのタブを
@@ -1698,6 +1809,10 @@ function drawRecs(){
      ちょうど割合になり、表の量 × (1+上乗せ) × 割合 の水が出る。
      （基準まで割合を掛けると比が 1 に戻り、水が減らないので注意）
      N量はめやすアプリ側でECの帯を見直した値が来るので、そのまま入れる。
+     ★2026-12-13：ただし、めやすアプリの帯の判定は画面の気温のままの水で
+       計算しているので、暗い日はレシピの水より多めの水で見ている。
+       そこでレシピ側でも、実際に流す水で給液ECを出し、上限で止める。
+       日射予測を手で変えたら、N量も同じ割合で動かす（nisshaNoHi）。
 
    ★すでに記録してある日は勝手に上書きしない。
      記録を書きかえるのは取り返しがつかないので、押したときだけ入れる。
@@ -1738,9 +1853,22 @@ function paramsWoYomu(){
     }
     per[h] = yoi ? { pct: pct, nday: nday } : null;
   }
+  /* 給液ECの上限・原水のEC・肥料のEC係数（2026-12-13 追加）。3つ1組で使う。
+     古いリンクには無いので null（上限で止めない）。
+     一部だけ・範囲外のときは使わずに、受け取りの欄で知らせる。 */
+  const ecmax = toNum("ecmax"), ecw = toNum("ecw"), eck = toNum("eck");
+  const ecAri = q.has("ecmax") || q.has("ecw") || q.has("eck");
+  const ecYoi = ecmax !== null && ecw !== null && eck !== null
+             && ecmax >= 0 && ecw >= 0 && eck > 0;
+  const ecHen = (ecAri && !ecYoi)
+    ? `上限「${q.get("ecmax") ?? "なし"}」・原水「${q.get("ecw") ?? "なし"}」・`
+      + `係数「${q.get("eck") ?? "なし"}」`
+    : "";
   return {
     per: per,
     hen: hen,
+    ec: ecYoi ? { max: ecmax, w: ecw, k: eck } : null,
+    ecHen: ecHen,
     house: HOUSES.includes(house) ? house : null,
     date:  /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
     need:  toNum("need"),  eday: toNum("eday"), leach: toNum("leach"),
@@ -1799,7 +1927,11 @@ function atehameru(p){
       d.nday = nday; d.nLinkRaw = nday; d.nFromLink = true;
       d.nsaku = p.nsaku;
       d.master = p.master || "n";
+      // 受け取ったN量はこの日射予測のときの値。手で日射予測を変えたら、この比でN量を動かす
+      d.edayLink = p.eday;
     }
+    // 給液ECの上限（2026-12-13）。どの月の値かも控える（次の日へ引き継ぐのは同じ月だけ）
+    d.ecJogen = p.ec ? Object.assign({}, p.ec, { tsuki: String(date).slice(0,7) }) : null;
   }
   // 開いていないほうのハウスも、元肥を引いたN量と倍率をここで出しておく
   for(const h of HOUSES) asaNoN(h, date);
@@ -1839,6 +1971,9 @@ function atehameru(p){
                         + `（快晴が7日つづいた場合）` : "")
     + (p.curve ? `　／　立て直し用の表 <b>${p.curve.length}</b> 点` : "")
     + motoGyo(p, date)
+    + (p.ec ? `<br>今月の給液ECの上限 <b>${fmt(p.ec.max,2)}</b> dS/m`
+              + `（超えるときは倍率をそこで止めます）` : "")
+    + (p.ecHen ? `<br><b>給液ECの上限が読めなかったので、上限で止めません</b>：${p.ecHen}` : "")
     + hen;
 
   /* 設定のずれを知らせる。
@@ -1882,9 +2017,13 @@ function asaNoN(house, date){
   const d = dayOf(house, date, true);
   const mt = motoNo(c, date);
   const wari = motoWari(c, d, date);
-  if(d.nFromLink && has(d.nLinkRaw)) d.nday = num(d.nLinkRaw) * wari;
+  // 受け取ったN量は、元肥の比と日射予測の比を掛けて毎回出し直す（2026-12-13 に日射の比を足した）
+  const linkN = d.nFromLink && has(d.nLinkRaw);
+  const hi = linkN ? nisshaNoHi(d) : 1;
+  if(linkN) d.nday = num(d.nLinkRaw) * wari * hi;
   if(has(d.nweekRaw)) d.nweek = num(d.nweekRaw) * wari;
 
+  let tome = null;     // ECの上限で止めたときの、止める前の値（止めなければ null）
   if(d.master === "nweek" && has(d.nweek)){
     d.nday = num(d.nweek)/7;
     d.bai  = baiFromN(c, f, d, num(d.eday), num(d.nday));
@@ -1893,9 +2032,20 @@ function asaNoN(house, date){
     if(!d.nweekFixed) d.nweek = num(d.nday)*7;
   }else{
     d.bai   = baiFromN(c, f, d, num(d.eday), num(d.nday));
+    /* ECの上限で止める（2026-12-13、ユーザー依頼）。めやすアプリから来たN量のときだけ。
+       実際に流す水（表の量）で給液ECを出し、上限を超えたら上限ちょうどの倍率まで薄め、
+       N量はその倍率から出し直す。めやすアプリの割合ボタンと同じ考え方
+       （上限に収まる限りN量はそのまま、上限に当たったら上限で止めてN量のほうを減らす）。
+       手で打ったN量・倍率・前回の実績は止めない（render で注意だけ出す）。 */
+    const baiMin = linkN ? jogenNoBai(f, d.ecJogen) : null;
+    if(baiMin !== null && num(d.bai) > 0 && num(d.bai) < baiMin){
+      tome = { nday: num(d.nday), bai: num(d.bai), ec: kyuekiEC(f, d.ecJogen, num(d.bai)) };
+      d.bai  = baiMin;
+      d.nday = nFromBai(c, f, d, num(d.eday), baiMin);
+    }
     if(!d.nweekFixed) d.nweek = num(d.nday)*7;
   }
-  return { mt: mt, wari: wari };
+  return { mt: mt, wari: wari, hi: hi, tome: tome };
 }
 
 /** 受け取りの知らせに足す1行：元肥を引いて、液肥で入れる1日N量はいくつになったか */
