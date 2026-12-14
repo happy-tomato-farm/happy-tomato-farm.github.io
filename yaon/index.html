@@ -711,7 +711,8 @@ const wxLabel = key => WX.find(w => w.key === key).label;
 const CURTAIN = {
   url: "https://www.jma.go.jp/bosai/jmatile/data/wdist/VPFD/090010.json",  // 気象庁 地域時系列予報（栃木県南部）
   point: "宇都宮",                          // この地点の気温を使う
-  cacheKey: "htf_yaon_fc", cacheMin: 60,   // 読んだ予報を覚えておく時間（気象庁に負担をかけないため）
+  cacheKey: "htf_yaon_fc", cacheMin: 60,   // 読んだ予報を覚えておく時間（気象庁に負担をかけないため）。開いたままでも、これを過ぎたら読み直す
+  retryMin: 10,                            // 予報を読めなかったとき、読み直すまでの時間（電波が戻ったら読めるように）
   stepMin: 5,                              // 外気が下がる時刻を探すきざみ
   luxousK: 5, tempaK: 8,                   // いまのルール：設定温度−5℃でラクソス、−8℃でテンパ
   // 暖房が入り切りを始めた瞬間の（外気・鹿沼 − 設定温度）の95%点 [℃]。2024〜2026年度の10〜4月、1,032夜から。
@@ -2130,7 +2131,7 @@ function nearDay(d) {
 /* ④・⑤で使う予報。今日・明日なら読み始め、読めていればそのデータ。まだ・読めない・ほかの日は null */
 function forecastFor(g) {
   if (!g.date || !nearDay(g.date)) return null;
-  if (FC.state === "idle") loadForecast();
+  if (fcStale(FC, Date.now())) loadForecast();
   return FC.state === "ok" ? FC.data : null;
 }
 
@@ -2345,8 +2346,16 @@ function renderResult(g) {
   return r;
 }
 
-/* ---- 予報の読み込み（画面を開いて1回だけ。1時間はこの端末に覚えた分を使う） ---- */
-let FC = { state: "idle" };   // idle → loading → ok / error
+/* ---- 予報の読み込み（1時間はこの端末に覚えた分を使う） ---- */
+let FC = { state: "idle" };   // idle → loading → ok / error（ok と error は読んだ時刻 at を持つ）
+/* 予報を読み直すか：まだ読んでいない・読んでから1時間たった・読めなかってから10分たった。
+   2026-12-14 から。それまでは開いたときの1回だけで、開いたまま次の日になった画面が前の日の予報を使い続け、
+   その夜の朝まで予報が届かず「まだ出せません」と出ることがあった（12-13 15:30、ユーザー指摘） */
+function fcStale(fc, now) {
+  if (fc.state === "idle") return true;
+  if (fc.state === "loading") return false;
+  return now - fc.at >= (fc.state === "ok" ? CURTAIN.cacheMin : CURTAIN.retryMin) * 60000;
+}
 function loadForecast() {
   FC = { state: "loading" };
   try {
@@ -2363,7 +2372,13 @@ function loadForecast() {
       try { localStorage.setItem(CURTAIN.cacheKey, JSON.stringify({ at: Date.now(), json })); } catch (e) { /* 覚えられない端末では毎回読む */ }
       FC = { state: "ok", data, at: Date.now() };
     })
-    .catch(e => { FC = { state: "error", error: e.message || String(e) }; })
+    .catch(e => {
+      const m = e.message || String(e);
+      // 電波が無いときはブラウザの英語の知らせ（Failed to fetch・Load failed）だけになるので、何をしようとしたかと読み直し方を足す
+      const error = /^(気象庁|予報)/.test(m) ? m
+        : "気象庁の予報を読めませんでした（" + m + "）。電波の届くところで、" + CURTAIN.retryMin + "分たってから画面に戻るか日付を変えると、読み直します";
+      FC = { state: "error", error, at: Date.now() };
+    })
     .then(render);
 }
 
@@ -2372,7 +2387,7 @@ function renderCurtain(g, r) {
   const near = g.date && nearDay(g.date);   // 今日・明日（0時〜正午は前の日の夜も）
   if (!r) { box.innerHTML = '<p class="hint">④の設定が出ると、ここに目安が出ます。</p>'; return null; }
   if (!near) { box.innerHTML = '<p class="hint">気象庁の予報があるのは今日と明日だけです。日付を今日か明日にすると、目安が出ます。</p>'; return null; }
-  if (FC.state === "idle") loadForecast();
+  if (fcStale(FC, Date.now())) loadForecast();
   if (FC.state === "loading") { box.innerHTML = '<p class="hint">気象庁の予報を読んでいます…</p>'; return null; }
   if (FC.state === "error") {
     box.innerHTML = '<p class="err">' + esc(FC.error) + "</p>" +
@@ -3216,6 +3231,10 @@ $("wxBtns").addEventListener("click", e => {
 });
 ["date", "target", "dayavg"].forEach(id => $(id).addEventListener("input", render));
 $("date").addEventListener("change", render);
+/* 開いたまま別の画面へ行き、戻ってきたとき：予報が古ければ読み直す（2026-12-14〜。日付を変えたときは render の中で同じことをする） */
+const backToPage = () => { if (document.visibilityState === "visible" && fcStale(FC, Date.now())) render(); };
+document.addEventListener("visibilitychange", backToPage);
+window.addEventListener("pageshow", e => { if (e.persisted) backToPage(); });   // 戻るボタンで、閉じずに残っていたページが出たとき
 /* ② 日射を書き換えたら、目標の欄を空にして日射から決め直す（ユーザー決定：日射を変えたら目標も合わせて設定し直す） */
 $("rad").addEventListener("input", () => { $("target").value = ""; render(); });
 /* ② 日射の値の種類（外・ハウス内）。端末に覚えさせる。日射の欄に値があれば、目標も決め直す */
