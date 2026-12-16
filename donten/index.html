@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2A4A6B">
+<title>曇天日の換気と暖房｜ハッピートマトファーム</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='38' r='22' fill='%23EE5340'/%3E%3Cpath d='M32 20 L22 10 M32 20 L42 10 M32 20 L32 6' stroke='%234E9A5A' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   色の設定。夜温設定・日中平均の計算と同じ色をそろえている。
+   ============================================================ */
+:root{
+  --ground:#F2F6F0; --card:#FFFFFF; --card-sub:#F7FAF6;
+  --ink:#24291F; --muted:#6D7768; --line:#DFE7DB; --line-soft:#EDF2EA;
+  --tomato:#EE5340; --leaf:#4E9A5A; --leaf-soft:#E5F2E6; --night:#2A4A6B; --night-soft:#E6EDF5;
+  --sun:#B7791F; --sun-soft:#FBF1DE;
+  --warn:#B8461F; --warn-soft:#FBEAE2;
+  --shadow:0 1px 0 rgba(36,41,31,.04), 0 6px 18px -10px rgba(36,41,31,.28);
+  --r-card:22px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#191D18; --card:#232821; --card-sub:#1E231D;
+    --ink:#EDF1E9; --muted:#9BA694; --line:#343B31; --line-soft:#2B3128;
+    --tomato:#FF6E5B; --leaf:#6FBB7B; --leaf-soft:#23331F; --night:#8FB4DE; --night-soft:#25303B;
+    --sun:#E8B860; --sun-soft:#36301F;
+    --warn:#FF9A73; --warn-soft:#3A2820;
+    --shadow:0 1px 0 rgba(0,0,0,.28), 0 6px 18px -10px rgba(0,0,0,.7);
+  }
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}   /* display を指定した要素でも hidden で隠れるように */
+html,body{margin:0;padding:0}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN W4","Zen Maru Gothic",
+              "Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;
+  font-size:16px; line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 70px}
+.num{font-variant-numeric:tabular-nums}
+
+header{padding:24px 0 6px;text-align:center}
+h1{font-size:25px;font-weight:800;margin:0;letter-spacing:.02em}
+.farm{display:block;margin-top:4px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.1em}
+
+.card{
+  background:var(--card); border:2px solid var(--line); border-radius:var(--r-card);
+  padding:16px; margin-top:16px; box-shadow:var(--shadow);
+}
+.card h2{font-size:14px;font-weight:800;color:var(--muted);margin:0 0 10px;letter-spacing:.08em}
+
+/* ===== 入力欄 ===== */
+.field + .field{margin-top:14px}
+.field label{display:block;font-size:15px;font-weight:800;margin-bottom:6px}
+.row{display:flex;gap:8px;align-items:center}
+.row .unit{flex:none;font-size:16px;font-weight:800;color:var(--muted);min-width:52px}
+input{
+  flex:1; min-width:0; min-height:54px;
+  font:inherit; font-size:24px; font-weight:800; padding:6px 14px;
+  border:2px solid var(--line); border-radius:14px;
+  background:var(--card-sub); color:var(--ink);
+}
+input::placeholder{color:var(--muted);opacity:.6;font-size:16px}
+input:focus{outline:3px solid var(--night);outline-offset:1px;border-color:var(--night)}
+input.bad{border-color:var(--warn)}
+.hint{font-size:13.5px;color:var(--muted);margin:6px 2px 0;line-height:1.6}
+.hint b{color:var(--ink)}
+.err{font-size:14px;color:var(--warn);font-weight:800;margin:6px 2px 0}
+
+/* ===== 自動で読んだ値（入力欄ではない） ===== */
+.kvs{margin-top:14px;display:grid;gap:8px}
+.kv{background:var(--card-sub);border-radius:14px;padding:9px 14px}
+.kv .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.kv .k{font-size:14px;color:var(--muted);font-weight:800}
+.kv .v{font-size:18px;font-weight:800;text-align:right}
+.kv .src{font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.5;margin-top:1px}
+.kv .src.warn{color:var(--warn)}
+.btn{
+  width:100%; min-height:48px; border-radius:14px; cursor:pointer; margin-top:10px;
+  border:2px solid var(--line); background:var(--card); color:var(--ink);
+  font:inherit; font-size:15px; font-weight:800;
+}
+.btn:active{transform:scale(.98)}
+
+/* ===== おすすめ ===== */
+.answer{text-align:center;padding:4px 0 2px}
+.answer .k{font-size:14px;font-weight:800;color:var(--muted)}
+.answer .v{font-size:38px;font-weight:800;line-height:1.25;color:var(--night);margin:2px 0 4px}
+.answer .v.ng{color:var(--warn)}
+.answer .sub{font-size:16px;font-weight:800;line-height:1.6}
+.answer .sub small{display:block;font-size:13.5px;color:var(--muted);font-weight:700}
+.status{font-size:15px;font-weight:700;color:var(--muted);text-align:center;margin:6px 0;line-height:1.6}
+.note{margin-top:12px;background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:12px 14px;
+      font-weight:800;font-size:14.5px;line-height:1.6}
+.note small{display:block;font-weight:700;font-size:13px}
+.note.calm{background:var(--night-soft);color:var(--night)}
+
+/* ===== 開け方ごとの予想 ===== */
+.sc{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px}
+.sc:first-of-type{margin-top:0}
+.sc.pick{border-color:var(--leaf);background:var(--leaf-soft)}
+.sc-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px}
+.sc-h b{font-size:18px;white-space:nowrap}
+.sc-h span{font-size:13px;color:var(--muted);font-weight:800}
+.sc-rh{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.sc-rh .big{font-size:34px;font-weight:800;line-height:1.2}
+.sc-rh .tag{font-size:14px;font-weight:800;border-radius:999px;padding:1px 10px}
+.tag.ok{background:var(--leaf);color:#fff}
+.tag.ng{background:var(--warn);color:#fff}
+@media (prefers-color-scheme: dark){ .tag.ok,.tag.ng{color:#191D18} }
+.sc-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:6px}
+.sc-g div{font-size:13px;color:var(--muted);font-weight:700;line-height:1.35}
+.sc-g div b{display:block;font-size:17px;color:var(--ink)}
+.base{font-size:13.5px;color:var(--muted);font-weight:700;margin:12px 2px 0;line-height:1.6}
+.cav{margin:12px 0 0;padding-left:1.2em;font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.6}
+.cav li + li{margin-top:2px}
+
+details{margin-top:16px}
+summary{
+  cursor:pointer;list-style:none;font-weight:800;font-size:15px;
+  background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;
+}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋ ";color:var(--muted)}
+details[open] summary::before{content:"− "}
+.doc{font-size:14px;line-height:1.8;padding:4px 6px}
+.doc h3{font-size:15px;margin:16px 0 4px}
+.doc p{margin:6px 0}
+.doc ul{margin:6px 0;padding-left:1.3em}
+.doc .eq{background:var(--card-sub);border-radius:12px;padding:10px 12px;font-weight:800;margin:8px 0}
+.mtbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.mtbl th,.mtbl td{padding:5px 4px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.mtbl th{font-size:12.5px;color:var(--muted)}
+.mtbl td:nth-child(-n+2),.mtbl th:nth-child(-n+2){white-space:nowrap}
+.mtbl td:nth-child(2){font-weight:800}
+footer{margin-top:26px;text-align:center;font-size:13px;color:var(--muted);display:grid;gap:10px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>曇天日の換気と暖房</h1>
+  <span class="farm">ハッピートマトファーム</span>
+</header>
+
+<!-- ============ 入れる値と、自動で読む値 ============ -->
+<section class="card" aria-label="いまの条件">
+  <div class="field">
+    <label for="sol">ハウス内の日射</label>
+    <div class="row">
+      <input id="sol" type="text" inputmode="decimal" autocomplete="off" placeholder="例 50">
+      <span class="unit">W/m²</span>
+    </div>
+    <p class="hint">アグリネットの、いまのハウス内の日射。くもり・雨の日はおよそ 0〜200 です。</p>
+    <p class="err" id="solErr" hidden></p>
+  </div>
+  <div class="field">
+    <label for="sp">暖房の設定（室温）</label>
+    <div class="row">
+      <input id="sp" type="text" inputmode="decimal" autocomplete="off" placeholder="18">
+      <span class="unit">℃</span>
+    </div>
+    <p class="hint">室温はこの設定どおりとして計算します。空欄なら 18℃。この端末が覚えます。</p>
+    <p class="err" id="spErr" hidden></p>
+  </div>
+  <div class="kvs" id="obs" aria-live="polite"></div>
+  <button type="button" class="btn" id="reload">外気と風を読み直す</button>
+</section>
+
+<!-- ============ おすすめ ============ -->
+<section class="card" aria-live="polite">
+  <h2>おすすめ（目標は湿度 85% 以下）</h2>
+  <div id="answer"></div>
+</section>
+
+<!-- ============ 開け方ごとの予想 ============ -->
+<section class="card" id="scCard" hidden>
+  <h2>開け方ごとの予想</h2>
+  <div id="scs"></div>
+  <p class="base" id="base"></p>
+  <ul class="cav" id="cav"></ul>
+</section>
+
+<details>
+  <summary>計算の考え方と、どれくらい当たるか</summary>
+  <div class="doc">
+    <h3>湿度の決まり方</h3>
+    <p>天窓を閉めた曇天の日中、ハウスの中の水は「葉から出る」と「屋根で結露する」「天窓から外へ出る」のつり合いで決まります。つり合う湿度を、開け方ごとに探しています。</p>
+    <div class="eq">蒸散 ＝ 屋根の結露 ＋ 天窓から出る水</div>
+    <ul>
+      <li><b>蒸散</b> … 潅水アプリの群落の式（葉を20層に分け、光・気温・湿度・CO₂ から気孔の開きと葉の温度を解く）で前もって計算した表を、間を直線でつないで使います（表と式のずれは 95% の点で 1.2% 以内）。葉面積指数は作業計画の今週の葉の枚数 × 葉1枚 0.18 m²（潅水アプリと同じ）</li>
+      <li><b>CO₂ は 450 ppm で固定</b>しています。式の上では CO₂ が上がると気孔が閉じて蒸散が減りますが、閉め切りで濃度が上がっても蒸散を減らさない（湿度を高めに見る）側に倒しています</li>
+      <li><b>屋根の結露</b> … 屋根の内側の温度での飽和水蒸気量より、室内の水蒸気量が多い分だけ結露します</li>
+    </ul>
+    <div class="eq">結露 ＝ 11.1 m/時 ×（室内の水蒸気量 − 屋根の内側の温度での飽和水蒸気量）</div>
+    <ul>
+      <li>11.1 ＝ 10.8 m/時（屋根の面への水蒸気の運ばれやすさ）× 屋根 1,931 m² ÷ 床 1,885 m²</li>
+    </ul>
+    <div class="eq">屋根の内側の温度 ＝ 外気 ＋ f ×（室温 − 外気）<br>f ＝ 9.5 ÷（9.5 ＋ 5.8 ＋ 3.9 × 風速）</div>
+    <ul>
+      <li><b>f</b> … 屋根の内側の温度が、外気と室温のどちらに近いかの割合。風 1.5 m/s で 0.45。風が強いと屋根の外側が冷やされて f が小さくなり、結露が増えて湿度が下がります</li>
+      <li>9.5 は屋根の内側、5.8 ＋ 3.9 × 風速 は外側の熱の伝わりやすさ（W/m²K）。9.5 は暗い時間の記録に合うように決めた値です</li>
+    </ul>
+    <div class="eq">天窓から出る水 ＝ 換気回数 × 平均の高さ 5 m ×（室内 − 外の水蒸気量）</div>
+
+    <h3>換気回数</h3>
+    <table class="mtbl">
+      <tr><th>開け方</th><th>回/時</th><th>出どころ</th></tr>
+      <tr><td>閉め切り</td><td>0.12</td><td>12/7 に天窓を開ける前の CO₂ の上がり方（すき間だけ）</td></tr>
+      <tr><td>15%</td><td>0.5</td><td>決めた値。15% は実際にはかなり閉まるので、開け幅に比例させていません。実測の日はまだありません</td></tr>
+      <tr><td>20%</td><td>1.1</td><td>12/7 の CO₂ の下がり方では 1.1〜1.4（室温が上がると 1.8）。低いほうを使い、湿度を高めに見ています</td></tr>
+    </table>
+    <p>換気回数は CO₂ の収支（呼吸で増える分 − 換気で外へ出る分）から出しました。呼吸は夜の CO₂ の上がり方から 13.5℃ で 45 ppm/時です。</p>
+
+    <h3>どれくらい当たるか</h3>
+    <ul>
+      <li>グロウを動かしていない暗い時間（11/17・12/7、30分ずつ8か所）で、予想 − 実測は平均 −1.0 ポイント、多くは ±3 ポイント以内でした（いちばん外れたのは −4.1）</li>
+      <li><b>閉め切りの昼は記録がありません</b>（いつも天窓を開けているため）。閉め切りの欄は、式をそのまま延ばした見込みです</li>
+      <li>確かめた風は 0.5〜1.6 m/s です。3 m/s より強い風は 3 m/s として計算します</li>
+      <li>湿度は中央の乾球・湿球（温度1・温度3）から出した値に合わせてあります。湿球が低めに出ている疑いがあり、ほんとうの湿度はこれより少し高いかもしれません</li>
+      <li>中央ハウスの記録で合わせました。東は確かめていません</li>
+    </ul>
+
+    <h3>重油</h3>
+    <p>天窓を開けると、閉め切りより2つの熱が増えます。</p>
+    <div class="eq">空気の入れかえ ＝（換気回数の差）× 5 m × 1,200 J/m³K ×（室温 − 外気）</div>
+    <div class="eq">水蒸気が持ち出す熱 ＝ 2,450 J/g ×（蒸散 − f × 結露）の差</div>
+    <ul>
+      <li>葉から水が出るときに使った熱は、天窓から出た水の分はそのまま外へ逃げ、屋根で結露した水の分は f だけハウスに戻ります。開けると結露が減って天窓から出る水が増えるので、その分だけ熱が増えます</li>
+      <li>重油 1 L ＝ 33 MJ、床 1,885 m²（1棟）として L/時に直しています</li>
+      <li>天窓で増える分は、CO₂ で測った換気回数から出しているので割り引いていません</li>
+      <li><b>閉め切りの暖房の目安</b> ＝ 資料の式（屋根・側面・すき間から逃げる熱 − 日射 × 0.55 − 床の熱 3.9 W/m²）× 0.48。資料の式は、重油の記録（11/17〜12/5 の3期間）の約2倍（0.45〜0.51 倍）に出るためです。空は雲量 0.95（くもり・雨）としています</li>
+      <li>室温は暖房の設定どおりとしています。日射で設定より暖まっている時間は、増える重油はこれより少なくなります</li>
+    </ul>
+
+    <h3>前提</h3>
+    <ul>
+      <li>くもり・雨の日の日中（温度で天窓が開かない日）のためのページです</li>
+      <li>外気は外気温の観測器のいまの値（30分以内）、無ければ鹿沼アメダスの気温と湿度（1時間以内）。風は鹿沼アメダスの10分ごとの風速（1時間以内。無ければ 1.5 m/s とみなし、画面にそう出します）</li>
+      <li>いまの外気・風・日射が15時まで続くとして、15時までの重油を出しています</li>
+    </ul>
+    <h3>出典</h3>
+    <p>気象データ：気象庁ホームページ（アメダス）を加工して作成。外気：外気温の観測器。葉の枚数：作業計画。蒸散：潅水アプリの群落の式。検証：2026-12-15・16（4週記録の CO₂・乾湿球と重油の記録）。</p>
+    <p class="hint" id="built"></p>
+  </div>
+</details>
+
+<footer>
+  <a href="../">アプリ一覧へもどる</a>
+</footer>
+</div>
+
+<script src="../keikaku/keikaku_data.js"></script>
+<script src="donten_jousan.js"></script>
+<script>
+"use strict";
+
+/* =========================================================================
+   1. 決まりごと（数値はすべてここに集める）
+   ========================================================================= */
+const RULE = {
+  targetRh: 85,             // 目標の湿度 [%]（ユーザー決定 2026-12-15。18℃なら飽差 2.3 g/m³ 以上）
+  nearPt: 3,                // 予想の幅 [ポイント]。目標まで これ以内なら「境目に近い」と出す
+  heightM: 5.0,             // 平均の高さ [m]（容積 ÷ 床）。換気回数 × 高さ ＝ 床1 m²あたりの空気の入れかえ量
+  condMh: 10.8,             // 屋根の面への水蒸気の運ばれやすさ [m/時]
+  hiW: 9.5,                 // 屋根の内側の熱の伝わりやすさ [W/m²K]（風 1.5 m/s で f＝0.45 になるように決めた）
+  hoW: [5.8, 3.9],          // 屋根の外側の熱の伝わりやすさ ＝ 5.8 ＋ 3.9 × 風速 [W/m²K]
+  windMax: 3,               // f に使う風の上限 [m/s]（確かめたのは 0.5〜1.6 m/s）
+  windAssume: 1.5,          // 風が読めないときにみなす値 [m/s]
+  leafAreaM2: 0.18,         // 葉1枚の面積 [m²]（潅水アプリと同じ）
+  airJm3K: 1200,            // 空気の熱容量 [J/m³K]
+  lambdaJg: 2450,           // 水の蒸発熱 [J/g]
+  fuelMJ: 33,               // 重油 1 L の熱 [MJ]（重油の記録で合わせた値）
+  fuelRatio: 0.48,          // 資料の式 → 実際の重油（記録では 0.45〜0.51 倍）
+  solarAir: 0.55,           // 日射のうち空気を温める割合（夜温設定の朝の式と同じ）
+  floorW: 3.9,              // 床から出てくる熱 [W/m²]（資料どおり）
+  cloud: 0.95,              // 空の雲量（くもり・雨）
+  endHour: 15,              // 「15時まで」の重油
+  startHour: 6,             // これより早い時刻は「15時まで」を出さない
+  solMax: 400, spMin: 10, spMax: 25,
+  gkFreshMin: 30,           // 外気温の観測器の値がこれより古ければ鹿沼アメダスにする
+  amdFreshMin: 60,          // アメダスの値がこれより古ければ使わない
+  reloadMin: 10,            // 開いたまま10分たったら読み直す
+  vents: [                  // 開け方と換気回数 [回/時]
+    { key: "closed", name: "閉め切り", n: 0.12, from: "12/7 の実測" },
+    { key: "p15", name: "15%すかす", n: 0.5, from: "決めた値" },
+    { key: "p20", name: "20%すかす", n: 1.1, from: "12/7 の実測" },
+  ],
+};
+/* ハウスの寸法（夜温設定と同じ。間口9 m × 3.5連棟） */
+const HOUSE = (() => {
+  const floor = 1884.8, span = 9, nSpan = 3.5, eave = 4.5, ridge = 5.5;
+  const width = span * nSpan, length = floor / width, rise = ridge - eave;
+  const roof = floor * Math.hypot(span / 2, rise) / (span / 2);                     // 屋根の面積 [m²]
+  const side = 2 * (width + length) * eave + 2 * nSpan * span * rise / 2;         // 側面・妻面の面積 [m²]
+  return { floor, roof, side, hRoof: 6.4, hSide: 3.2, hVent: 0.4, epsFilm: 0.8, epsGround: 0.97 };
+})();
+const GM = RULE.condMh * HOUSE.roof / HOUSE.floor;     // 結露の速さ [m/時]（床1 m²あたり）
+
+const REC_API = "https://script.google.com/macros/s/AKfycbzYkVlVngoC6CXf9HKPlfnFbJHs5lrarw2J9dLjdqaqvdVQFIN15aMr5EyNSA8tj1UU/exec";
+const AMD_BASE = "https://www.jma.go.jp/bosai/amedas/data/";
+const AMD_PT = "41271";                                 // 鹿沼
+const LS_KEY = "htf_donten_v1";
+const PLAN = typeof PLAN_DATA === "object" ? PLAN_DATA : null;
+const TAB = typeof DONTEN_JOUSAN === "object" ? DONTEN_JOUSAN : null;
+const WIND16 = ["静穏", "北北東", "北東", "東北東", "東", "東南東", "南東", "南南東", "南",
+                "南南西", "南西", "西南西", "西", "西北西", "北西", "北北西", "北"];
+
+/* =========================================================================
+   2. 計算（入力 → 値だけ。画面には触らない）
+   ========================================================================= */
+const es = t => 0.611 * Math.exp(17.502 * t / (t + 240.97));          // 飽和水蒸気圧 [kPa]
+const chiSat = t => 2166.8 * es(t) / (t + 273.15);                     // 飽和水蒸気量 [g/m³]
+const fRoof = w => RULE.hiW / (RULE.hiW + RULE.hoW[0] + RULE.hoW[1] * Math.min(w, RULE.windMax));
+
+/* 表の1つの軸で、x がどの区間の何割の位置か（端の外は端に止める） */
+function seg(ax, x) {
+  const v = Math.min(Math.max(x, ax[0]), ax[ax.length - 1]);
+  let i = 0;
+  while (i < ax.length - 2 && v >= ax[i + 1]) i++;
+  return [i, (v - ax[i]) / (ax[i + 1] - ax[i])];
+}
+/* 蒸散 [g/m²/時]。室温 t [℃]・飽差 d [kPa]・日射 s [W/m²]・葉面積指数 lai の4つの軸で、表の間を直線でつなぐ */
+function transp(t, d, s, lai) {
+  const A = TAB.axes, AX = [A.t, A.d, A.s, A.lai], n = AX.map(a => a.length), x = [t, d, s, lai];
+  const idx = AX.map((ax, k) => seg(ax, x[k]));
+  let v = 0;
+  for (let k = 0; k < 16; k++) {               // 16 ＝ 4つの軸それぞれの「下の点・上の点」の組み合わせ
+    let w = 1;
+    const ii = [];
+    for (let a = 0; a < 4; a++) {
+      const b = (k >> (3 - a)) & 1, [i, f] = idx[a];
+      w *= b ? f : 1 - f;
+      ii.push(i + b);
+    }
+    if (w) v += w * TAB.e[((ii[0] * n[1] + ii[1]) * n[2] + ii[2]) * n[3] + ii[3]];
+  }
+  return v;
+}
+
+/* つり合う湿度。c は条件 { ti, to, chio, sol, lai, f }、n は換気回数 [回/時]。
+   室内の水蒸気量 chi [g/m³] を二分法で探し、蒸散 E − 結露 Cd − 換気 V ＝ 0 になるところを返す（どれも g/m²/時） */
+function balance(c, n) {
+  const sat = chiSat(c.ti), satRoof = chiSat(c.to + c.f * (c.ti - c.to));
+  const parts = chi => {
+    const ea = chi * (c.ti + 273.15) / 2166.8;                           // 水蒸気圧 [kPa]
+    const E = transp(c.ti, Math.max(0, es(c.ti) - ea), c.sol, c.lai);
+    const Cd = GM * Math.max(0, chi - satRoof);
+    const V = n * RULE.heightM * (chi - c.chio);
+    return { E, Cd, V };
+  };
+  const top = parts(sat);
+  if (top.E - top.Cd - top.V > 0) return { rh: 100, hd: 0, ...top, wet: true };   // 飽和しても蒸散が勝つ＝結露する
+  let lo = Math.min(c.chio, sat), hi = sat;
+  for (let k = 0; k < 40; k++) {
+    const m = (lo + hi) / 2, p = parts(m);
+    if (p.E - p.Cd - p.V > 0) lo = m; else hi = m;
+  }
+  const chi = (lo + hi) / 2;
+  return { rh: chi / sat * 100, hd: sat - chi, ...parts(chi), wet: false };
+}
+
+/* 放射で外気が下がったとみなす量 [K]（夜温設定の eqShiftK と同じ。fa は空を見る割合：屋根1・側面0.5） */
+function eqShift(to, cloud, wind, fa) {
+  const T = to + 273.15;
+  const eSky = (1 - 0.84 * cloud) * 9.2e-6 * T * T + 0.84 * cloud;      // 空の放射率（生物環境物理学 式10.11・10.12）
+  const tEnv = Math.pow(fa * eSky + (1 - fa) * HOUSE.epsGround, 0.25) * T;
+  const hr = 4 * HOUSE.epsFilm * 5.67e-8 * T * T * T;
+  const ho = RULE.hoW[0] + RULE.hoW[1] * wind;
+  return hr / (ho + hr) * (T - tEnv);
+}
+/* 閉め切りの暖房の目安 [L/時]：資料の式（逃げる熱 − 日射 − 床の熱）× 0.48 */
+function baseFuel(ti, to, sol, wind) {
+  const dT = ti - to, H = HOUSE;
+  const q = H.roof * H.hRoof * (dT + eqShift(to, RULE.cloud, wind, 1))
+          + H.side * H.hSide * (dT + eqShift(to, RULE.cloud, wind, 0.5))
+          + (H.roof + H.side) * H.hVent * dT
+          - sol * RULE.solarAir * H.floor - RULE.floorW * H.floor;             // [W]
+  return Math.max(0, q) * RULE.fuelRatio * 3600 / (RULE.fuelMJ * 1e6);
+}
+const wToLph = w => w * HOUSE.floor * 3600 / (RULE.fuelMJ * 1e6);           // W/m² → L/時（1棟）
+
+/* 室温 ti のときの3通りの開け方。閉め切りとの差で、増える熱を出す */
+function scenarios(c) {
+  const rs = RULE.vents.map(v => ({ ...v, ...balance(c, v.n) }));
+  const r0 = rs[0];
+  return rs.map(r => {
+    const air = (r.n - r0.n) * RULE.heightM * RULE.airJm3K * (c.ti - c.to) / 3600;                    // W/m²
+    const vap = RULE.lambdaJg * ((r.E - c.f * r.Cd) - (r0.E - c.f * r0.Cd)) / 3600;                  // W/m²
+    return { ...r, airW: air, vapW: vap, extraL: wToLph(air + vap) };
+  });
+}
+
+/* 全部まとめて（入力 → 値だけ） */
+function compute(inp) {
+  const { sol, sp, out, wind, lai, nowH } = inp;
+  const f = fRoof(wind.v);
+  const c = { ti: sp, to: out.t, chio: out.rh / 100 * chiSat(out.t), sol, lai: lai.v, f };
+  const rs = scenarios(c);
+  const pick = rs.find(r => r.rh <= RULE.targetRh) || null;
+  const base = baseFuel(sp, out.t, sol, wind.v);
+  // どの開け方でも目標を超えるときだけ、暖房を1℃上げた場合を見る
+  let up = null;
+  if (!pick) {
+    const c1 = { ...c, ti: sp + 1 };
+    const rs1 = scenarios(c1);
+    const p1 = rs1.find(r => r.rh <= RULE.targetRh) || rs1[rs1.length - 1];
+    const base1 = baseFuel(sp + 1, out.t, sol, wind.v);
+    up = { ti: sp + 1, r: p1, ok: p1.rh <= RULE.targetRh, extraL: base1 - base + p1.extraL };
+  }
+  const hours = nowH >= RULE.startHour && nowH < RULE.endHour ? RULE.endHour - nowH : null;
+  return { f, c, rs, pick, base, up, hours, hdTarget: chiSat(sp) * (1 - RULE.targetRh / 100) };
+}
+
+/* =========================================================================
+   3. 入力と、外から読む値
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const clockOf = ms => { const d = new Date(ms); return d.getHours() + ":" + pad(d.getMinutes()); };
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const f0 = x => String(Math.round(x));
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+/* 数字を読む（全角も受け付ける）。空なら null、数字でなければ NaN */
+function parseNum(text) {
+  const s = String(text || "").trim()
+    .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/[．。､，]/g, ".").replace(/,/g, "");
+  if (s === "") return null;
+  return /^\d+(\.\d*)?$|^\.\d+$/.test(s) ? Number(s) : NaN;
+}
+function readInputs() {
+  const err = {};
+  const sol = parseNum($("sol").value);
+  if (sol === null) err.sol = "";                                         // 空：まだ入っていない（赤くしない）
+  else if (Number.isNaN(sol) || sol < 0 || sol > RULE.solMax) err.sol = "0〜" + RULE.solMax + " の数字で入れてください（晴れて温度で天窓が開く日は、このページの外です）";
+  let sp = parseNum($("sp").value);
+  if (sp === null) sp = 18;
+  else if (Number.isNaN(sp) || sp < RULE.spMin || sp > RULE.spMax) err.sp = RULE.spMin + "〜" + RULE.spMax + " ℃の数字で入れてください";
+  return { sol, sp, err };
+}
+
+/* 作業計画の今週（8月始まりの作期。週の初日から7日間） */
+const seasonStartYear = d => d.getMonth() + 1 >= 8 ? d.getFullYear() : d.getFullYear() - 1;
+function planWeekOf(date, plan) {
+  if (!plan || !Array.isArray(plan.weeks)) return null;
+  const y0 = seasonStartYear(date);
+  for (const w of plan.weeks) {
+    const m = /^(\d{1,2})\/(\d{1,2})$/.exec(String(w.date || ""));
+    if (!m) continue;
+    const mon = Number(m[1]);
+    const start = new Date(mon >= 8 ? y0 : y0 + 1, mon - 1, Number(m[2]));
+    const diff = Math.round((date - start) / 86400000);
+    if (diff >= 0 && diff < 7) return { week: w, start };
+  }
+  return null;
+}
+function laiNow(date) {
+  const pw = planWeekOf(date, PLAN);
+  if (!PLAN) return { v: null, why: "作業計画（keikaku_data.js）を読めませんでした" };
+  if (!pw || typeof pw.week.leaf_m2 !== "number") return { v: null, why: "作業計画に今週の葉の枚数（枚/m²）がありません" };
+  const v = pw.week.leaf_m2 * RULE.leafAreaM2;
+  const A = TAB.axes.lai;
+  return { v, leaves: pw.week.leaf_m2, start: pw.start,
+           why: v < A[0] || v > A[A.length - 1] ? "表の範囲（" + A[0] + "〜" + A[A.length - 1] + "）の外なので端の値で計算" : "" };
+}
+
+/* 外気温の観測器（共通の Apps Script。いまの値 now { t, rh, at }） */
+let GK = { state: "idle", now: null, at: 0, error: "" };
+function loadGaiki() {
+  GK = { ...GK, state: "loading" };
+  return fetch(REC_API + "?want=gaiki&days=1")
+    .then(res => { if (!res.ok) throw new Error("外気温の観測器の値を読めませんでした（応答 " + res.status + "）"); return res.json(); })
+    .then(j => {
+      const n = j && j.now;
+      if (!j.ok || !n || typeof n.t !== "number" || typeof n.rh !== "number" || typeof n.at !== "number")
+        throw new Error("外気温の観測器の、いまの気温・湿度がありません");
+      GK = { state: "ok", now: { t: n.t, rh: n.rh, at: n.at }, at: Date.now(), error: "" };
+    })
+    .catch(e => { GK = { state: "error", now: null, at: Date.now(), error: e.message || String(e) }; });
+}
+
+/* 鹿沼アメダス（10分ごと）。3時間区切りのファイルを2つ読み、欄ごとにいままでで一番新しい値を取る */
+function amdFile(ms) {
+  const d = new Date(ms);
+  return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "_" + pad(Math.floor(d.getHours() / 3) * 3) + ".json";
+}
+function amdLatest(jsonList, field, nowMs) {
+  let best = null;
+  for (const j of jsonList) {
+    if (!j || typeof j !== "object") throw new Error("アメダスのデータの形が想定と違います");
+    for (const [key, row] of Object.entries(j)) {
+      const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(key);
+      if (!m) throw new Error("アメダスの時刻「" + key + "」が読めません");
+      const at = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+      const x = row && row[field];
+      if (Array.isArray(x) && typeof x[0] === "number" && at <= nowMs && (!best || at > best.at)) best = { v: x[0], row, at };
+    }
+  }
+  return best;
+}
+let AMO = { state: "idle", temp: null, rh: null, wind: null, at: 0, error: "" };
+function loadAmedas() {
+  AMO = { ...AMO, state: "loading" };
+  const get = f => fetch(AMD_BASE + "point/" + AMD_PT + "/" + f, { cache: "no-cache" })
+    .then(res => {
+      if (res.status === 404) return {};               // まだ置かれていない区切り
+      if (!res.ok) throw new Error("鹿沼アメダス（" + f + "）を読めませんでした（応答 " + res.status + "）");
+      return res.json();
+    });
+  return fetch(AMD_BASE + "latest_time.txt", { cache: "no-cache" })
+    .then(res => { if (!res.ok) throw new Error("アメダスの最新時刻を読めませんでした（応答 " + res.status + "）"); return res.text(); })
+    .then(txt => {
+      const latest = Date.parse(txt.trim());
+      if (!Number.isFinite(latest)) throw new Error("アメダスの最新時刻「" + txt.trim().slice(0, 40) + "」が読めません");
+      const now = Date.now(), base = Math.min(now, latest);
+      return Promise.all([amdFile(base - 3 * 3600000), amdFile(base)].map(get)).then(js => {
+        const t = amdLatest(js, "temp", now), h = amdLatest(js, "humidity", now), w = amdLatest(js, "wind", now);
+        const dir = w && Array.isArray(w.row.windDirection) ? w.row.windDirection[0] : null;
+        return { temp: t && { v: t.v, at: t.at }, rh: h && { v: h.v, at: h.at }, wind: w && { v: w.v, dir, at: w.at } };
+      });
+    })
+    .then(r => { AMO = { state: "ok", ...r, at: Date.now(), error: "" }; })
+    .catch(e => { AMO = { state: "error", temp: null, rh: null, wind: null, at: Date.now(), error: e.message || String(e) }; });
+}
+function loadAll() {
+  Promise.all([loadGaiki(), loadAmedas()]).then(render);
+  render();
+}
+
+/* 外気：観測器（30分以内）→ 鹿沼アメダス（1時間以内）。どちらも無ければ null と、そのわけ */
+function outsideNow(nowMs) {
+  const age = at => (nowMs - at) / 60000;
+  if (GK.state === "loading" || AMO.state === "loading" || GK.state === "idle") return { loading: true };
+  const g = GK.now;
+  if (g && age(g.at) <= RULE.gkFreshMin) return { t: g.t, rh: g.rh, src: "外気温の観測器・" + clockOf(g.at), why: "" };
+  const gWhy = g ? "観測器の値が" + Math.round(age(g.at)) + "分前と古い" : "観測器を読めない（" + GK.error + "）";
+  const a = AMO;
+  if (a.temp && a.rh && age(a.temp.at) <= RULE.amdFreshMin && age(a.rh.at) <= RULE.amdFreshMin)
+    return { t: a.temp.v, rh: a.rh.v, src: "鹿沼アメダス・" + clockOf(Math.min(a.temp.at, a.rh.at)), why: gWhy };
+  const aWhy = AMO.state === "error" ? "鹿沼アメダスも読めない（" + AMO.error + "）" : "鹿沼アメダスの値も1時間より古い";
+  return { t: null, why: gWhy + "。" + aWhy };
+}
+function windNow(nowMs) {
+  const w = AMO.wind;
+  if (AMO.state === "loading" || AMO.state === "idle") return { loading: true };
+  if (w && (nowMs - w.at) / 60000 <= RULE.amdFreshMin)
+    return { v: w.v, text: (WIND16[w.dir] && w.dir > 0 ? WIND16[w.dir] + " " : "") + f1(w.v) + " m/s", src: "鹿沼アメダス・" + clockOf(w.at), why: "" };
+  const why = AMO.state === "error" ? "鹿沼アメダスを読めない" : w ? "鹿沼の風が" + Math.round((nowMs - w.at) / 60000) + "分前と古い" : "鹿沼の風が無い";
+  return { v: RULE.windAssume, text: f1(RULE.windAssume) + " m/s とみなす", src: "", why };
+}
+
+/* =========================================================================
+   4. 画面
+   ========================================================================= */
+function kv(k, v, src, warn) {
+  return '<div class="kv"><div class="top"><span class="k">' + k + '</span><span class="v num">' + v + "</span></div>" +
+    (src ? '<div class="src' + (warn ? " warn" : "") + '">' + src + "</div>" : "") + "</div>";
+}
+function showErr(id, msg) {
+  const el = $(id + "Err");
+  el.hidden = !msg; el.textContent = msg || "";
+  $(id).classList.toggle("bad", !!msg);
+}
+const rhText = r => r.wet ? "100%" : f0(r.rh) + "%";
+
+function render() {
+  const nowMs = Date.now(), now = new Date(nowMs);
+  const nowH = now.getHours() + now.getMinutes() / 60;
+  const inp = readInputs();
+  showErr("sol", inp.err.sol);
+  showErr("sp", inp.err.sp);
+
+  // 自動で読んだ値（入力欄ではない。出どころを書く）
+  const out = outsideNow(nowMs), wind = windNow(nowMs), lai = TAB ? laiNow(now) : { v: null, why: "" };
+  const obs = [];
+  if (out.loading) obs.push(kv("外気", "…", "外気温の観測器と鹿沼アメダスを読んでいます"));
+  else if (out.t === null) obs.push(kv("外気", "—", esc(out.why), true));
+  else obs.push(kv("外気", f1(out.t) + "℃・湿度 " + f0(out.rh) + "%", esc(out.src) + (out.why ? "（" + esc(out.why) + "）" : ""), !!out.why));
+  if (wind.loading) obs.push(kv("風", "…", "鹿沼アメダスを読んでいます"));
+  else {
+    const fNote = "屋根の内側の温度の割合 f＝" + fRoof(wind.v).toFixed(2) + (wind.v > RULE.windMax ? "（" + RULE.windMax + " m/s として計算）" : "");
+    obs.push(kv("風", esc(wind.text), (wind.why ? esc(wind.why) + "。" : esc(wind.src) + "。") + fNote, !!wind.why || wind.v > 2));
+  }
+  if (lai.v === null) obs.push(kv("葉面積指数", "—", esc(lai.why), true));
+  else obs.push(kv("葉面積指数", lai.v.toFixed(2), "作業計画の今週（" + (lai.start.getMonth() + 1) + "/" + lai.start.getDate() + "〜）" +
+    lai.leaves + " 枚/m² × 葉1枚 " + RULE.leafAreaM2 + " m²" + (lai.why ? "。" + esc(lai.why) : ""), !!lai.why));
+  $("obs").innerHTML = obs.join("");
+
+  // 計算できるか
+  const ans = $("answer"), card = $("scCard");
+  const stop = (html, cls) => { ans.innerHTML = '<p class="' + (cls || "status") + '">' + html + "</p>"; card.hidden = true; };
+  if (!TAB) return stop("蒸散の表（donten_jousan.js）を読めませんでした。ページを開き直してください。", "note");
+  if (out.loading || wind.loading) return stop("外気と風を読んでいます…");
+  if (out.t === null) return stop("外気が分からないので計算できません。下の「外気と風を読み直す」を押してください。", "note");
+  if (lai.v === null) return stop(esc(lai.why) + "。計算できません。", "note");
+  if (inp.err.sp) return stop("暖房の設定を直してください。", "note");
+  if (inp.sol === null) return stop("<b>ハウス内の日射</b>を入れると、おすすめを出します。");
+  if (inp.err.sol) return stop("ハウス内の日射を直してください。", "note");
+  if (out.t >= inp.sp - 1) return stop("外気（" + f1(out.t) + "℃）が暖房の設定に近いか高いので、このページの計算の外です。温度で天窓を開ける日の管理にしてください。", "note");
+
+  const R = compute({ sol: inp.sol, sp: inp.sp, out, wind, lai, nowH });
+  const hrsText = L => R.hours === null ? "" : "（15時まで約 " + f0(L * R.hours) + " L）";
+  const spText = s => (Math.round(s * 10) / 10) + "℃";
+
+  // おすすめ
+  let h = '<div class="answer"><div class="k">' + clockOf(nowMs) + " の外気・風と、日射 " + f0(inp.sol) + " W/m²・暖房 " + spText(inp.sp) + " で</div>";
+  if (R.pick) {
+    const p = R.pick;
+    h += '<div class="v">' + (p.key === "closed" ? "閉め切りでよい" : p.name) + "</div>" +
+      '<div class="sub">予想の湿度 ' + rhText(p) + "・飽差 " + f1(p.hd) + " g/m³" +
+      (p.key === "closed" ? "" : "<br>重油 閉め切りより +" + f1(p.extraL) + " L/時" + hrsText(p.extraL)) +
+      "<small>目標 85% 以下（" + spText(inp.sp) + " で飽差 " + f1(R.hdTarget) + " g/m³ 以上）</small></div></div>";
+    if (p.rh > RULE.targetRh - RULE.nearPt) {
+      const next = R.rs[R.rs.indexOf(p) + 1];
+      h += '<div class="note">目標まで ' + RULE.nearPt + " ポイント以内です。予想には ±" + RULE.nearPt + " ポイントの幅があるので、湿度計が 85% を超えたら" +
+        (next ? "「" + next.name + "」（予想 " + rhText(next) + "・+" + f1(next.extraL) + " L/時）にしてください。" : "暖房を上げることも考えてください。") + "</div>";
+    }
+  } else {
+    const last = R.rs[R.rs.length - 1], u = R.up;
+    h += '<div class="v ng">20%でも 85% を超える</div>' +
+      '<div class="sub">20%すかしても予想 ' + rhText(last) + "・重油 +" + f1(last.extraL) + " L/時</div></div>" +
+      '<div class="note calm">暖房を ' + spText(u.ti) + " に上げて「" + u.r.name + "」にすると、予想 " + rhText(u.r) +
+      (u.ok ? "（目標以下）" : "（まだ目標を超える）") + "。重油は閉め切り・" + spText(inp.sp) + " より +" + f1(u.extraL) + " L/時" + hrsText(u.extraL) + "。" +
+      (u.ok ? "" : "<small>20% より大きい開け幅は記録が無いので出していません。</small>") + "</div>";
+  }
+  ans.innerHTML = h;
+
+  // 開け方ごとの予想
+  card.hidden = false;
+  $("scs").innerHTML = R.rs.map(r => {
+    const ok = r.rh <= RULE.targetRh;
+    return '<div class="sc' + (r === R.pick ? " pick" : "") + '">' +
+      '<div class="sc-h"><b>' + r.name + "</b><span>換気 " + r.n + " 回/時（" + r.from + "）</span></div>" +
+      '<div class="sc-rh"><span class="big num">' + rhText(r) + '</span><span class="tag ' + (ok ? "ok" : "ng") + '">' + (ok ? "目標以下" : "目標を超える") + "</span></div>" +
+      '<div class="sc-g">' +
+      "<div>飽差<b class=\"num\">" + f1(r.hd) + " g/m³</b></div>" +
+      "<div>蒸散<b class=\"num\">" + f0(r.E) + " g/m²/時</b></div>" +
+      "<div>屋根の結露<b class=\"num\">" + f0(r.Cd) + " g/m²/時</b></div>" +
+      "<div>重油（閉め切りより）<b class=\"num\">" + (r.key === "closed" ? "—" : "+" + f1(r.extraL) + " L/時") + "</b>" +
+      (r.key === "closed" || R.hours === null ? "" : "15時まで約 +" + f0(r.extraL * R.hours) + " L") + "</div>" +
+      "</div></div>";
+  }).join("");
+  $("base").textContent = "閉め切りでも暖房に 約 " + f1(R.base) + " L/時（1棟。資料の式 × " + RULE.fuelRatio + " の目安）" +
+    (R.base < 0.5 ? "。日射で暖まり、暖房はほとんど動かない見込みです（そのときは増える重油もこれより少ない）" : "") + "。";
+  const cav = [
+    "予想の湿度には ±3 ポイントの幅があります（グロウの無い暗い時間8か所で確かめた）",
+    "閉め切りの昼は記録が無く、式から出した見込みです",
+    "15% は決めた値（0.5 回/時）で、実測はまだありません",
+  ];
+  if (wind.v > 2) cav.push("風が " + f1(wind.v) + " m/s と強めです。確かめたのは 0.5〜1.6 m/s までです");
+  $("cav").innerHTML = cav.map(s => "<li>" + esc(s) + "</li>").join("");
+}
+
+/* =========================================================================
+   5. 動かす
+   ========================================================================= */
+try {
+  const saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {};
+  if (typeof saved.sp === "string") $("sp").value = saved.sp;
+} catch (e) { /* 覚えられない端末では毎回 18℃ から */ }
+
+$("sol").addEventListener("input", render);
+$("sp").addEventListener("input", () => {
+  const v = $("sp").value;
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ sp: v })); } catch (e) { /* 覚えられなくても計算は続ける */ }
+  render();
+});
+$("reload").addEventListener("click", loadAll);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  const old = Math.min(GK.at || 0, AMO.at || 0);
+  if (Date.now() - old > RULE.reloadMin * 60000 && GK.state !== "loading" && AMO.state !== "loading") loadAll();
+  else render();
+});
+if (TAB) $("built").textContent = "蒸散の表：" + TAB.built_at + " 作成（潅水アプリ " + TAB.kansui + "、CO₂ " + TAB.co2_ppm + " ppm、" + TAB.e.length + " 点）";
+loadAll();
+</script>
+</body>
+</html>
