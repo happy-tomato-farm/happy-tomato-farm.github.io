@@ -119,6 +119,21 @@ input.bad{border-color:var(--warn)}
 .cav{margin:12px 0 0;padding-left:1.2em;font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.6}
 .cav li + li{margin-top:2px}
 
+/* ===== このあとの見込み ===== */
+.ol{width:100%;border-collapse:collapse;margin-top:2px}
+.ol th{font-size:12px;color:var(--muted);font-weight:800;text-align:right;padding:0 4px 6px;line-height:1.3;vertical-align:bottom}
+.ol th small{display:block;font-size:11px}
+.ol td{padding:7px 4px;border-top:1px solid var(--line-soft);text-align:right;font-size:16px;font-weight:800;
+       vertical-align:top;line-height:1.3;white-space:nowrap}
+.ol th:first-child,.ol td:first-child{text-align:left}
+.ol td small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.ol tr.chg td{border-top:2px solid var(--leaf)}
+.ol td.near small{color:var(--sun)}
+.ol td.over,.ol td.over small{color:var(--warn)}
+.ol tr.out td{color:var(--muted)}
+.olsum{margin-top:10px;background:var(--leaf-soft);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:800;line-height:1.6}
+.olsum small{display:block;font-size:13px;color:var(--muted);font-weight:700}
+
 details{margin-top:16px}
 summary{
   cursor:pointer;list-style:none;font-weight:800;font-size:15px;
@@ -170,13 +185,19 @@ footer a{color:var(--muted)}
     <p class="err" id="spErr" hidden></p>
   </div>
   <div class="kvs" id="obs" aria-live="polite"></div>
-  <button type="button" class="btn" id="reload">外気と風を読み直す</button>
+  <button type="button" class="btn" id="reload">外気・風・予報を読み直す</button>
 </section>
 
 <!-- ============ おすすめ ============ -->
 <section class="card" aria-live="polite">
   <h2>おすすめ（目標は湿度 85% 以下）</h2>
   <div id="answer"></div>
+</section>
+
+<!-- ============ このあとの見込み ============ -->
+<section class="card" id="olCard" hidden>
+  <h2>このあとの見込み（15時まで）</h2>
+  <div id="ol"></div>
 </section>
 
 <!-- ============ 開け方ごとの予想 ============ -->
@@ -239,14 +260,40 @@ footer a{color:var(--muted)}
       <li>室温は暖房の設定どおりとしています。日射で設定より暖まっている時間は、増える重油はこれより少なくなります</li>
     </ul>
 
+    <h3>このあとの見込み（15時まで）</h3>
+    <p>いま〜15時を1時間ずつに区切り、区切りの真ん中の時刻の条件で、上と同じ計算をします。15時までの重油は、区切りごとの値に長さを掛けて足したものです。</p>
+    <ul>
+      <li><b>外気</b> … 気象庁の地域時系列予報（宇都宮。3時間ごとの値の間を直線でつなぐ）に、ずれを足します。ずれは、いまの「実測 − 予報」から始めて、くもり・雨の日の日中のふだんの差（鹿沼 − 宇都宮 ＝ −0.4℃）へ3時間ほどで戻します。朝は前の夜の冷え込みが残って低めで、昼にかけて差が縮むためです</li>
+      <li><b>外の水蒸気の量</b> … いまの量（g/m³）のままとします。くもりの日は、湿度をそのまま持つより当たりました。気温が下がって飽和を超える分は飽和で止めます</li>
+      <li><b>日射</b> … このあとは「快晴の計算値 × k」とみなします</li>
+    </ul>
+    <div class="eq">k ＝（いまの外の日射 ＋ 0.25 × 150）÷（いまの快晴の計算値 ＋ 150）</div>
+    <ul>
+      <li>外の日射 ＝ 入れたハウス内の日射 ÷ ハウスの透過率（約 0.68、潅水アプリと同じ）。快晴の計算値も潅水アプリと同じ式です</li>
+      <li>0.25 は、くもり・雨の日の「実際 ÷ 快晴」のふだんの値（宇都宮の9〜15時の中央値）。150 は混ぜる重みで、日が低い朝（快晴でも 150 W/m² ほど）はふだんの値に寄り、昼に開くほど、いまの雲の厚さで決まります</li>
+      <li>風と室温（暖房の設定）は、いまのままとします</li>
+    </ul>
+    <p>過去の記録で確かめました（2023〜2026年の11〜3月で、宇都宮の天気が8〜15時ずっと晴れなしの66日）。</p>
+    <table class="mtbl">
+      <tr><th>見込むもの</th><th>外れ（平均）</th><th>くらべ</th></tr>
+      <tr><td>外気</td><td>約 0.4℃</td><td>8時に開いたとき 0.46℃（ずれをそのまま持つと 0.74、ずれを足さないと 0.52）。宇都宮の実測を予報の代わりにした試し</td></tr>
+      <tr><td>外の水蒸気</td><td>0.5〜0.7 g/m³</td><td>湿度をそのまま持つと 0.6〜1.0。午後のほうが少し多めに出ます</td></tr>
+      <tr><td>日射</td><td>約 45 W/m²</td><td>ハウス内に直した値。いまの値のままだと 50〜80（朝は昼の日射を少なく見すぎる）。見込みはやや少なめ（湿度を高めに見る側）</td></tr>
+    </table>
+    <ul>
+      <li>湿度にすると、日射の外れ 45 W/m² で ±1.5〜2.6 ポイント、外気 0.4℃ で ±0.5、外の水蒸気 0.6 g/m³ で ±0.1〜0.8 ポイントです。見込みの湿度は、いまの予想の幅（±3）にさらに ±3 ほど足して見てください</li>
+      <li><b>予報そのものの外れは確かめていません</b>（過去の予報が残っていないため）。朝の実測とのずれで直せるのは、そのうちの一部です</li>
+      <li>晴れの予報の時間は、日射がこの見込みより多くなります（温度で天窓が開けば、このページの計算の外です）</li>
+    </ul>
+
     <h3>前提</h3>
     <ul>
       <li>くもり・雨の日の日中（温度で天窓が開かない日）のためのページです</li>
       <li>外気は外気温の観測器のいまの値（30分以内）、無ければ鹿沼アメダスの気温と湿度（1時間以内）。風は鹿沼アメダスの10分ごとの風速（1時間以内。無ければ 1.5 m/s とみなし、画面にそう出します）</li>
-      <li>いまの外気・風・日射が15時まで続くとして、15時までの重油を出しています</li>
+      <li>予報は端末に1時間覚え、開いたままでも1時間たつと読み直します。予報を読めないときは、いまの外気・風・日射が15時まで続くとして15時までの重油を出します</li>
     </ul>
     <h3>出典</h3>
-    <p>気象データ：気象庁ホームページ（アメダス）を加工して作成。外気：外気温の観測器。葉の枚数：作業計画。蒸散：潅水アプリの群落の式。検証：2026-12-15・16（4週記録の CO₂・乾湿球と重油の記録）。</p>
+    <p>気象データ：気象庁ホームページ（アメダス・地域時系列予報）を加工して作成。外気：外気温の観測器。葉の枚数：作業計画。蒸散：潅水アプリの群落の式。検証：2026-12-15・16（4週記録の CO₂・乾湿球と重油の記録、鹿沼・宇都宮の毎時の記録）。</p>
     <p class="hint" id="built"></p>
   </div>
 </details>
@@ -292,6 +339,31 @@ const RULE = {
     { key: "p15", name: "15%すかす", n: 0.5, from: "決めた値" },
     { key: "p20", name: "20%すかす", n: 1.1, from: "12/7 の実測" },
   ],
+  // ---- このあとの見込み（2026-12-16〜、ユーザー依頼「予報温度を取り込んで、その後の見込みも」）----
+  // 検証は C:\claude一時\検証\1216\dfc_verify.py・dfc_final.py（2023〜2026年の11〜3月、宇都宮の天気が8〜15時ずっと晴れなしの66日）
+  fc: {
+    url: "https://www.jma.go.jp/bosai/jmatile/data/wdist/VPFD/090010.json",   // 気象庁 地域時系列予報（栃木県南部。夜温設定と同じ）
+    point: "宇都宮",                // この地点の気温を使う
+    cacheKey: "htf_donten_fc",      // 読んだ予報を端末に覚える（気象庁に負担をかけないため）
+    cacheMin: 60,                   // 覚えておく時間 [分]。開いたままでも、これを過ぎたら読み直す
+    retryMin: 10,                   // 読めなかったとき、読み直すまでの時間 [分]
+    // くもり・雨の日の日中（8〜15時）の 鹿沼 − 宇都宮 の平均 [℃]（528時間。月ごとに分けても当たりは同じだった）
+    offsetC: -0.4,
+    // いまのずれ（実測 − 予報）が上の差へ戻る速さ（時定数）[時]。宇都宮の実測を予報の代わりにした試しでは、
+    // 8時に開いたときの9〜15時の外れが平均0.46℃（ずれをそのまま持つと0.74、足さないと0.52）。
+    // 2時間がわずかに良かった（差0.03℃以内）が、予報そのものの外れも朝の実測で直したいので3時間にした
+    backH: 3,
+  },
+  // 快晴の日射の式（潅水アプリ core/solar.py・夜温設定と同じ）と、ハウスの透過率（潅水アプリ・夜温設定と同じ）
+  sun: { latDeg: 36.52327, lonDeg: 139.762022, stdMeridianDeg: 135,
+         tauMean: 0.7185, tauCos: 0.1429, tauSin: 0.0400, diffuse: 0.3, altM: 150, solarConstW: 1360,
+         coverTau: 0.678, coverCos: -0.0390, coverSin: 0.0475 },
+  // このあとの日射 ＝ 快晴の計算値 × k。k ＝（いまの外の日射 ＋ typK × mixW）÷（いまの快晴の計算値 ＋ mixW）、1 で止める。
+  // いまの雲の厚さ（いまの日射 ÷ 快晴）と、くもり・雨の日のふだんの割合を、快晴の日射の大きさで混ぜる（日が低い朝ほどふだんの割合に寄る）。
+  // 宇都宮の毎時の日射で、昼〜15時の外れは平均61〜69 W/m²（ハウス内で約42〜47）。いまの値のままだと73〜117、雲の厚さだけだと65〜76
+  solarTypK: 0.25,          // くもり・雨の日の「実際 ÷ 快晴」の中央値（9〜15時。25〜75% は 0.15〜0.39）
+  solarMixW: 150,           // 混ぜる重み [W/m²、快晴の外の日射]（100〜200 で当たりはほぼ同じ）
+  olRhPt: 3,                // 見込みの湿度が、日射と予報の外れでさらに動く幅 [ポイント]（日射の外れ45 W/m² で1.5〜2.6、外気0.4℃で0.5）
 };
 /* ハウスの寸法（夜温設定と同じ。間口9 m × 3.5連棟） */
 const HOUSE = (() => {
@@ -418,6 +490,118 @@ function compute(inp) {
   return { f, c, rs, pick, base, up, hours, hdTarget: chiSat(sp) * (1 - RULE.targetRh / 100) };
 }
 
+/* ---- このあとの見込み（2026-12-16〜） ---- */
+const D2R = Math.PI / 180;
+const dayOfYear = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 0)) / 86400000);
+
+/* 太陽の位置（夜温設定と同じ式）。J：1月1日からの日数、t0：南中時刻 [時]、dec：赤緯 [rad] */
+function sunGeometry(date) {
+  const K = RULE.sun, J = dayOfYear(date);
+  const LC = (K.lonDeg - K.stdMeridianDeg) / 15;                       // 経度の補正 [時]
+  const f = (279.575 + 0.9856 * J) * D2R;
+  const ET = (-104.7 * Math.sin(f) + 596.2 * Math.sin(2 * f) + 4.3 * Math.sin(3 * f)
+             - 12.7 * Math.sin(4 * f) - 429.3 * Math.cos(f) - 2 * Math.cos(2 * f)
+             + 19.3 * Math.cos(3 * f)) / 3600;                          // 均時差 [時]
+  const sinDec = 0.39785 * Math.sin((278.97 + 0.9856 * J + 1.9165 * Math.sin((356.6 + 0.9856 * J) * D2R)) * D2R);
+  return { J, t0: 12 - LC - ET, dec: Math.asin(sinDec) };
+}
+/* 快晴の外の日射 [W/m²]。h はその日の時刻 [時]（潅水アプリの daily_radiation_mj と同じ式の、その時刻の値） */
+function clearSkyW(date, h) {
+  const K = RULE.sun, g = sunGeometry(date), a = 2 * Math.PI * g.J / 365;
+  const tau = K.tauMean + K.tauCos * Math.cos(a) + K.tauSin * Math.sin(a);   // 快晴の大気の透過率（冬ほど高い）
+  const pa = 101.3 * Math.pow(1 - 2.25577e-5 * K.altM, 5.25588);            // 気圧 [kPa]
+  const cosZ = Math.sin(K.latDeg * D2R) * Math.sin(g.dec)
+             + Math.cos(K.latDeg * D2R) * Math.cos(g.dec) * Math.cos(15 * (h - g.t0) * D2R);   // 太陽の高さの sin
+  if (cosZ <= 0) return 0;
+  const tm = Math.pow(tau, pa / (101.3 * cosZ));                            // 直達光が大気を通り抜ける割合
+  return K.solarConstW * tm * cosZ + K.diffuse * (1 - tm) * K.solarConstW * cosZ;   // 直達 ＋ 散乱
+}
+/* ハウスの透過率（季節で少し変わる。潅水アプリと同じ） */
+function coverTauOf(date) {
+  const K = RULE.sun, a = 2 * Math.PI * dayOfYear(date) / 365;
+  return K.coverTau * Math.exp(K.coverCos * Math.cos(a) + K.coverSin * Math.sin(a));
+}
+/* このあとの日射に使う k（快晴の計算値に掛ける割合）。sol はいまのハウス内の日射 [W/m²]、h はいまの時刻 [時] */
+function solarK(sol, date, h) {
+  const out = sol / coverTauOf(date);                                       // ハウスの外に直した日射
+  return Math.min(1, (out + RULE.solarTypK * RULE.solarMixW) / (clearSkyW(date, h) + RULE.solarMixW));
+}
+
+/* 気象庁の予報（JSON）→ { issued, temps:[{t, c}], weather:[{t0, t1, w}] }。形が違えばエラーにする（夜温設定と同じ読み方） */
+function parseForecast(json) {
+  const d = Array.isArray(json) ? json[0] : json;
+  const p = d && d.pointTimeSeries, a = d && d.areaTimeSeries;
+  if (!p || !Array.isArray(p.timeDefines) || !Array.isArray(p.temperature))
+    throw new Error("予報のデータの形が想定と違います（気温の欄が見つかりません）");
+  if (p.pointNameJP !== RULE.fc.point)
+    throw new Error("予報の地点が「" + RULE.fc.point + "」ではありません（" + p.pointNameJP + "）");
+  // 空欄（""）の時刻は飛ばす。Number("") は 0 になってしまうので、先に空欄を除く
+  const temps = p.timeDefines.map((t, i) => ({ t: Date.parse(t.dateTime), raw: p.temperature[i] }))
+    .filter(x => Number.isFinite(x.t) && x.raw !== "" && x.raw !== null && Number.isFinite(Number(x.raw)))
+    .map(x => ({ t: x.t, c: Number(x.raw) }));
+  if (temps.length < 2) throw new Error("予報に気温が2つ以上ありません");
+  const weather = a && Array.isArray(a.timeDefines) && Array.isArray(a.weather)
+    ? a.timeDefines.map((t, i) => ({ t0: Date.parse(t.dateTime), t1: Date.parse(t.dateTime) + 3 * 3600000, w: String(a.weather[i] || "") }))
+    : [];
+  return { issued: Date.parse(d.reportDateTime), temps, weather };
+}
+/* 時刻 ms の予報の気温（前後を直線でつなぐ）。最初の時刻より前は最初の値（発表から最初の時刻までの1時間だけ）、最後より後は null */
+function fcTempAt(fc, ms) {
+  const T = fc.temps;
+  if (ms <= T[0].t) return T[0].c;
+  for (let i = 0; i < T.length - 1; i++) {
+    if (T[i].t <= ms && ms <= T[i + 1].t) return T[i].c + (T[i + 1].c - T[i].c) * (ms - T[i].t) / (T[i + 1].t - T[i].t);
+  }
+  return null;
+}
+/* 時刻 ms の予報の天気（3時間ごと）。気温と同じく、最初の時刻より前は最初の値 */
+function fcWeatherAt(fc, ms) {
+  const W = fc.weather;
+  if (W.length && ms < W[0].t0) return W[0].w;
+  const b = W.find(x => x.t0 <= ms && ms < x.t1);
+  return b ? b.w : "";
+}
+/* 時刻 ms の外気の見込み：予報 ＋ ずれ。ずれは いまの（実測 − 予報）から、くもりの日のふだんの差へ backH 時間で戻る */
+function outsideAt(fc, ms, nowMs, obsT) {
+  const f = fcTempAt(fc, ms), f0 = fcTempAt(fc, nowMs);
+  if (f === null || f0 === null) return null;
+  const m = RULE.fc.offsetC;
+  return f + m + (obsT - f0 - m) * Math.exp(-(ms - nowMs) / 3600000 / RULE.fc.backH);
+}
+
+/* いま〜15時を1時間ずつ（はじめは次の正時まで）に区切り、区切りの真ん中の条件で3通りの開け方を計算する。
+   重油は区切りの長さを掛けて足す。6時より前・15時より後は null */
+function outlook(inp, fc) {
+  const { sol, sp, out, wind, lai, nowMs } = inp;
+  const now = new Date(nowMs), nowH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  if (nowH < RULE.startHour || nowH >= RULE.endHour) return null;
+  const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const k = solarK(sol, now, nowH), f = fRoof(wind.v), tau = coverTauOf(now);
+  const chioNow = out.rh / 100 * chiSat(out.t);                             // いまの外の水蒸気の量 [g/m³]
+  const rows = [];
+  for (let h0 = nowH; h0 < RULE.endHour - 1e-9;) {
+    const h1 = Math.min(Math.floor(h0 + 1e-9) + 1, RULE.endHour), hm = (h0 + h1) / 2, ms = day0 + hm * 3600000;
+    const to = outsideAt(fc, ms, nowMs, out.t);
+    if (to === null) { rows.push({ h0, h1, missing: true }); h0 = h1; continue; }
+    const s = k * clearSkyW(now, hm) * tau;                                 // ハウス内の日射の見込み [W/m²]
+    // 外の水蒸気の量はいまのまま（気温が下がって飽和を超える分は飽和で止める）。風と室温もいまのまま
+    const c = { ti: sp, to, chio: Math.min(chioNow, chiSat(to)), sol: s, lai: lai.v, f };
+    const rs = scenarios(c), w = fcWeatherAt(fc, ms);
+    rows.push({ h0, h1, hm, partial: h0 > Math.floor(h0 + 1e-9) + 1e-6, to, sol: s, w, sunny: w.includes("晴"), hot: to >= sp - 1,
+                rs, pick: rs.find(r => r.rh <= RULE.targetRh) || null, base: baseFuel(sp, to, s, wind.v) });
+    h0 = h1;
+  }
+  const ok = rows.filter(r => !r.missing), len = r => r.h1 - r.h0;
+  const sum = fn => ok.reduce((a, r) => a + fn(r) * len(r), 0);
+  return {
+    rows, k, offsetNow: out.t - fcTempAt(fc, nowMs), issued: fc.issued, complete: ok.length === rows.length,
+    pickL: sum(r => (r.pick || r.rs[r.rs.length - 1]).extraL),                // すすめどおりに開け閉めしたとき（超える時間は20%で数える）
+    keepL: Object.fromEntries(RULE.vents.map((v, i) => [v.key, sum(r => r.rs[i].extraL)])),   // その開け方のまま15時まで
+    baseL: sum(r => r.base),                                                // 閉め切りの暖房
+    anyOver: ok.some(r => !r.pick), sunnyRows: ok.filter(r => r.sunny), hotRows: ok.filter(r => r.hot),
+  };
+}
+
 /* =========================================================================
    3. 入力と、外から読む値
    ========================================================================= */
@@ -530,7 +714,41 @@ function loadAmedas() {
     .then(r => { AMO = { state: "ok", ...r, at: Date.now(), error: "" }; })
     .catch(e => { AMO = { state: "error", temp: null, rh: null, wind: null, at: Date.now(), error: e.message || String(e) }; });
 }
-function loadAll() {
+/* 気象庁の予報。端末に1時間覚え、開いたままでも1時間たてば読み直す（夜温設定と同じ決まり） */
+let FC = { state: "idle" };   // idle → loading → ok / error（ok と error は読んだ時刻 at を持つ）
+function fcStale(fc, now) {
+  if (fc.state === "idle") return true;
+  if (fc.state === "loading") return false;
+  return now - fc.at >= (fc.state === "ok" ? RULE.fc.cacheMin : RULE.fc.retryMin) * 60000;
+}
+function loadForecast(force) {
+  FC = { state: "loading" };
+  if (!force) {
+    try {
+      const c = JSON.parse(localStorage.getItem(RULE.fc.cacheKey) || "null");
+      if (c && Date.now() - c.at < RULE.fc.cacheMin * 60000) {
+        FC = { state: "ok", data: parseForecast(c.json), at: c.at };
+        return Promise.resolve().then(render);
+      }
+    } catch (e) { /* 覚えた分が読めなければ、読み直す */ }
+  }
+  return fetch(RULE.fc.url, { cache: "no-cache" })
+    .then(res => { if (!res.ok) throw new Error("気象庁の予報を読めませんでした（応答 " + res.status + "）"); return res.json(); })
+    .then(json => {
+      const data = parseForecast(json);
+      try { localStorage.setItem(RULE.fc.cacheKey, JSON.stringify({ at: Date.now(), json })); } catch (e) { /* 覚えられない端末では毎回読む */ }
+      FC = { state: "ok", data, at: Date.now() };
+    })
+    .catch(e => {
+      const m = e.message || String(e);
+      // 電波が無いときはブラウザの英語の知らせ（Failed to fetch など）だけになるので、何をしようとしたかを足す
+      FC = { state: "error", at: Date.now(),
+             error: /^(気象庁|予報)/.test(m) ? m : "気象庁の予報を読めませんでした（" + m + "）。電波の届くところで「外気・風・予報を読み直す」を押してください" };
+    })
+    .then(render);
+}
+function loadAll(force) {
+  if (force === true || fcStale(FC, Date.now())) loadForecast(force === true);
   Promise.all([loadGaiki(), loadAmedas()]).then(render);
   render();
 }
@@ -571,6 +789,66 @@ function showErr(id, msg) {
 }
 const rhText = r => r.wet ? "100%" : f0(r.rh) + "%";
 
+/* ---- このあとの見込み（画面） ---- */
+const VNAME = { closed: "閉め切り", p15: "15%すかす", p20: "20%すかす", over: "20%でも超える" };
+const VSHORT = { closed: "閉め切り", p15: "15%", p20: "20%" };
+const olKey = r => r.pick ? r.pick.key : "over";
+const olLabel = r => r.partial ? "いま" : r.h0 + "時台";
+const sgn1 = x => (x >= 0 ? "+" : "−") + f1(Math.abs(x));
+
+/* おすすめの下に出す一言：開け方が変わる時刻と、15時までに増える重油 */
+function olHeadline(R, OL) {
+  const rows = OL.rows.filter(r => !r.missing && !r.hot);
+  let cur = R.pick ? R.pick.key : "over";
+  const ch = [];
+  for (const r of rows) { const k = olKey(r); if (k !== cur) { ch.push({ r, k }); cur = k; } }
+  const s = !rows.length ? ""
+    : !ch.length ? "予報では、15時まで" + (R.pick ? "この開け方でよい見込みです。" : "20%でも 85% を超える見込みです。")
+    : "予報では、" + ch.slice(0, 3).map(c => (c.r.partial ? "まもなく" : c.r.h0 + "時台から") + "「" + VNAME[c.k] + "」").join("、") + "の見込みです。";
+  return '<div class="note calm">' + s + "<small>15時までに増える重油は 約 " + f0(OL.pickL) +
+    " L（すすめどおりに開け閉めしたとき。下の「このあとの見込み」）</small></div>";
+}
+
+/* 「このあとの見込み」の欄 */
+function renderOutlook(OL, wind, nowH) {
+  const box = $("ol");
+  $("olCard").hidden = false;
+  if (nowH < RULE.startHour || nowH >= RULE.endHour) {
+    box.innerHTML = '<p class="hint">見込みは ' + RULE.startHour + "時〜" + RULE.endHour + "時に開いたときに出します。</p>"; return;
+  }
+  if (FC.state === "error") {
+    box.innerHTML = '<p class="err">' + esc(FC.error) + '</p><p class="hint">上の「いま」の計算はそのまま使えます。15時までの重油は、いまの条件が続くとして出しています。</p>'; return;
+  }
+  if (!OL) { box.innerHTML = '<p class="hint">気象庁の予報を読んでいます…</p>'; return; }
+  const head = "<tr><th>時刻</th><th>外気<small>℃</small></th><th>日射<small>W/m²</small></th><th>開け方<small>湿度</small></th><th>重油<small>L/時</small></th></tr>";
+  const body = OL.rows.map((r, i) => {
+    const lab = olLabel(r);
+    if (r.missing) return '<tr class="out"><td>' + lab + '</td><td colspan="4">予報が届いていません</td></tr>';
+    const p = r.pick, sh = p || r.rs[r.rs.length - 1], prev = i > 0 ? OL.rows[i - 1] : null;
+    const cls = [r.hot || r.sunny ? "out" : "", prev && !prev.missing && olKey(prev) !== olKey(r) ? "chg" : ""].filter(Boolean).join(" ");
+    const vent = r.hot ? "<td>計算の外<small>外気が高い</small></td>"
+      : '<td class="' + (!p ? "over" : p.rh > RULE.targetRh - RULE.nearPt ? "near" : "") + '">' + (p ? VSHORT[p.key] : "20%") +
+        "<small>" + rhText(sh) + (p ? "" : " 超え") + "</small></td>";
+    const fuel = r.hot || sh.key === "closed" ? "—" : "+" + f1(sh.extraL);
+    return "<tr" + (cls ? ' class="' + cls + '"' : "") + "><td>" + lab + "<small>" + (r.w ? esc(r.w) : "—") + "</small></td><td>" +
+      f1(r.to) + "</td><td>" + f0(r.sol) + "</td>" + vent + "<td>" + fuel + "</td></tr>";
+  }).join("");
+  const sum = '<div class="olsum">15時までに増える重油 約 ' + f0(OL.pickL) + " L" +
+    "<small>すすめどおりに開け閉めしたとき" + (OL.anyOver ? "（20%でも超える時間は20%で数え、暖房を上げる分は入れていない）" : "") +
+    "。閉め切りでも暖房に 約 " + f0(OL.baseL) + " L（1棟）</small></div>";
+  const cav = [
+    "外気：気象庁の予報（宇都宮・" + new Date(OL.issued).getHours() + "時発表）に、いまの実測とのずれ（" + sgn1(OL.offsetNow) +
+      "℃）を足した値。ずれは3時間ほどで、くもりの日のふだんの差（" + sgn1(RULE.fc.offsetC) + "℃）へ戻します",
+    "日射：いまの日射と、くもり・雨の日のふだんの明るさから、このあとは快晴の計算値の " + f0(OL.k * 100) + "% とみなしました",
+    "風（" + f1(wind.v) + " m/s）と外の水蒸気の量はいまのまま、室温は暖房の設定どおりです",
+    "見込みの湿度は、日射と予報の外れで、いまの予想の幅（±3）よりさらに ±" + RULE.olRhPt + " ポイントほど動きます。時間がたったら開き直すと、そのときの値で出し直します",
+  ];
+  if (OL.sunnyRows.length) cav.push("晴れの予報の時間（" + OL.sunnyRows.map(olLabel).join("・") + "）は、日射がこの見込みより多く、湿度は下がる側です。温度で天窓が開けば、このページの計算の外です");
+  if (OL.hotRows.length) cav.push("外気が暖房の設定に近い時間（" + OL.hotRows.map(olLabel).join("・") + "）は、このページの計算の外です");
+  if (!OL.complete) cav.push("予報が届いていない時間があり、重油の合計に入れていません");
+  box.innerHTML = '<table class="ol">' + head + body + "</table>" + sum + '<ul class="cav">' + cav.map(s => "<li>" + esc(s) + "</li>").join("") + "</ul>";
+}
+
 function render() {
   const nowMs = Date.now(), now = new Date(nowMs);
   const nowH = now.getHours() + now.getMinutes() / 60;
@@ -596,7 +874,7 @@ function render() {
 
   // 計算できるか
   const ans = $("answer"), card = $("scCard");
-  const stop = (html, cls) => { ans.innerHTML = '<p class="' + (cls || "status") + '">' + html + "</p>"; card.hidden = true; };
+  const stop = (html, cls) => { ans.innerHTML = '<p class="' + (cls || "status") + '">' + html + "</p>"; card.hidden = true; $("olCard").hidden = true; };
   if (!TAB) return stop("蒸散の表（donten_jousan.js）を読めませんでした。ページを開き直してください。", "note");
   if (out.loading || wind.loading) return stop("外気と風を読んでいます…");
   if (out.t === null) return stop("外気が分からないので計算できません。下の「外気と風を読み直す」を押してください。", "note");
@@ -607,7 +885,10 @@ function render() {
   if (out.t >= inp.sp - 1) return stop("外気（" + f1(out.t) + "℃）が暖房の設定に近いか高いので、このページの計算の外です。温度で天窓を開ける日の管理にしてください。", "note");
 
   const R = compute({ sol: inp.sol, sp: inp.sp, out, wind, lai, nowH });
-  const hrsText = L => R.hours === null ? "" : "（15時まで約 " + f0(L * R.hours) + " L）";
+  // このあとの見込み（予報があるとき）。無ければ15時までの重油は、いまの条件が続くとして出す
+  const OL = FC.state === "ok" ? outlook({ sol: inp.sol, sp: inp.sp, out, wind, lai, nowMs }, FC.data) : null;
+  const hrsConst = L => R.hours === null ? "" : "（いまの条件が続くとして15時まで約 " + f0(L * R.hours) + " L）";
+  const hrsText = L => OL ? "" : hrsConst(L);
   const spText = s => (Math.round(s * 10) / 10) + "℃";
 
   // おすすめ
@@ -628,10 +909,12 @@ function render() {
     h += '<div class="v ng">20%でも 85% を超える</div>' +
       '<div class="sub">20%すかしても予想 ' + rhText(last) + "・重油 +" + f1(last.extraL) + " L/時</div></div>" +
       '<div class="note calm">暖房を ' + spText(u.ti) + " に上げて「" + u.r.name + "」にすると、予想 " + rhText(u.r) +
-      (u.ok ? "（目標以下）" : "（まだ目標を超える）") + "。重油は閉め切り・" + spText(inp.sp) + " より +" + f1(u.extraL) + " L/時" + hrsText(u.extraL) + "。" +
+      (u.ok ? "（目標以下）" : "（まだ目標を超える）") + "。重油は閉め切り・" + spText(inp.sp) + " より +" + f1(u.extraL) + " L/時" + hrsConst(u.extraL) + "。" +
       (u.ok ? "" : "<small>20% より大きい開け幅は記録が無いので出していません。</small>") + "</div>";
   }
+  if (OL) h += olHeadline(R, OL);
   ans.innerHTML = h;
+  renderOutlook(OL, wind, nowH);
 
   // 開け方ごとの予想
   card.hidden = false;
@@ -645,7 +928,8 @@ function render() {
       "<div>蒸散<b class=\"num\">" + f0(r.E) + " g/m²/時</b></div>" +
       "<div>屋根の結露<b class=\"num\">" + f0(r.Cd) + " g/m²/時</b></div>" +
       "<div>重油（閉め切りより）<b class=\"num\">" + (r.key === "closed" ? "—" : "+" + f1(r.extraL) + " L/時") + "</b>" +
-      (r.key === "closed" || R.hours === null ? "" : "15時まで約 +" + f0(r.extraL * R.hours) + " L") + "</div>" +
+      (r.key === "closed" ? "" : OL ? "このまま15時まで約 +" + f0(OL.keepL[r.key]) + " L"
+        : R.hours === null ? "" : "15時まで約 +" + f0(r.extraL * R.hours) + " L") + "</div>" +
       "</div></div>";
   }).join("");
   $("base").textContent = "閉め切りでも暖房に 約 " + f1(R.base) + " L/時（1棟。資料の式 × " + RULE.fuelRatio + " の目安）" +
@@ -673,11 +957,12 @@ $("sp").addEventListener("input", () => {
   try { localStorage.setItem(LS_KEY, JSON.stringify({ sp: v })); } catch (e) { /* 覚えられなくても計算は続ける */ }
   render();
 });
-$("reload").addEventListener("click", loadAll);
+$("reload").addEventListener("click", () => loadAll(true));   // ボタンは予報も覚えた分を使わずに読み直す
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   const old = Math.min(GK.at || 0, AMO.at || 0);
   if (Date.now() - old > RULE.reloadMin * 60000 && GK.state !== "loading" && AMO.state !== "loading") loadAll();
+  else if (fcStale(FC, Date.now())) loadForecast(false);
   else render();
 });
 if (TAB) $("built").textContent = "蒸散の表：" + TAB.built_at + " 作成（潅水アプリ " + TAB.kansui + "、CO₂ " + TAB.co2_ppm + " ppm、" + TAB.e.length + " 点）";
