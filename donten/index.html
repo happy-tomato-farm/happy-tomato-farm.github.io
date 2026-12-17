@@ -71,6 +71,12 @@ input.bad{border-color:var(--warn)}
 .hint b{color:var(--ink)}
 .err{font-size:14px;color:var(--warn);font-weight:800;margin:6px 2px 0}
 
+/* ===== 選ぶボタン（いまの天窓） ===== */
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg3 button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card-sub);color:var(--ink);
+             font:inherit;font-size:16px;font-weight:800;cursor:pointer;padding:4px}
+.seg3 button[aria-pressed="true"]{border-color:var(--night);background:var(--night-soft);color:var(--night)}
+
 /* ===== 自動で読んだ値（入力欄ではない） ===== */
 .kvs{margin-top:14px;display:grid;gap:8px}
 .kv{background:var(--card-sub);border-radius:14px;padding:9px 14px}
@@ -91,6 +97,7 @@ input.bad{border-color:var(--warn)}
 .answer .k{font-size:14px;font-weight:800;color:var(--muted)}
 .answer .v{font-size:38px;font-weight:800;line-height:1.25;color:var(--night);margin:2px 0 4px}
 .answer .v.ng{color:var(--warn)}
+.answer .v.sm{font-size:25px;line-height:1.4}
 .answer .sub{font-size:16px;font-weight:800;line-height:1.6}
 .answer .sub small{display:block;font-size:13.5px;color:var(--muted);font-weight:700}
 .status{font-size:15px;font-weight:700;color:var(--muted);text-align:center;margin:6px 0;line-height:1.6}
@@ -176,12 +183,26 @@ footer a{color:var(--muted)}
     <p class="err" id="solErr" hidden></p>
   </div>
   <div class="field">
-    <label for="sp">暖房の設定（室温）</label>
+    <label for="ti">いまの室温</label>
+    <div class="row">
+      <input id="ti" type="text" inputmode="decimal" autocomplete="off" placeholder="設定どおり">
+      <span class="unit">℃</span>
+    </div>
+    <p class="hint">アグリネットの、いまのハウス内の気温。空欄なら、暖房の設定どおりとして計算します。設定まで上がらない日は入れてください。</p>
+    <p class="err" id="tiErr" hidden></p>
+  </div>
+  <div class="field" id="ventField" hidden>
+    <label id="ventLab">いまの天窓</label>
+    <div class="seg3" id="ventNow" role="group" aria-labelledby="ventLab"></div>
+    <p class="hint">室温が設定より低いので、開け方ごとの室温も見込みます。いまの開け方で答えが大きく変わります。</p>
+  </div>
+  <div class="field">
+    <label for="sp">暖房の設定</label>
     <div class="row">
       <input id="sp" type="text" inputmode="decimal" autocomplete="off" placeholder="18">
       <span class="unit">℃</span>
     </div>
-    <p class="hint">室温はこの設定どおりとして計算します。空欄なら 18℃。この端末が覚えます。</p>
+    <p class="hint">空欄なら 18℃。この端末が覚えます。</p>
     <p class="err" id="spErr" hidden></p>
   </div>
   <div class="kvs" id="obs" aria-live="polite"></div>
@@ -257,7 +278,19 @@ footer a{color:var(--muted)}
       <li>重油 1 L ＝ 33 MJ、床 1,885 m²（1棟）として L/時に直しています</li>
       <li>天窓で増える分は、CO₂ で測った換気回数から出しているので割り引いていません</li>
       <li><b>閉め切りの暖房の目安</b> ＝ 資料の式（屋根・側面・すき間から逃げる熱 − 日射 × 0.55 − 床の熱 3.9 W/m²）× 0.48。資料の式は、重油の記録（11/17〜12/5 の3期間）の約2倍（0.45〜0.51 倍）に出るためです。空は雲量 0.95（くもり・雨）としています</li>
-      <li>室温は暖房の設定どおりとしています。日射で設定より暖まっている時間は、増える重油はこれより少なくなります</li>
+      <li>室温は「いまの室温」のままとしています（空欄なら暖房の設定どおり）。日射で設定より暖まっている時間は、増える重油はこれより少なくなります</li>
+    </ul>
+
+    <h3>室温が設定に届かないとき</h3>
+    <p>「いまの室温」が設定より 1℃ 以上低いときは、<b>暖房機が止まらずに動いていて、これ以上は熱を出せない</b>とみなします。このときに天窓を開けると、重油が増えるかわりに室温が下がります。</p>
+    <div class="eq">暖房機の熱（18 L/時）＝ κ × 資料の式の熱 ＋ 天窓で増える熱</div>
+    <ul>
+      <li><b>18 L/時</b> … 中央の重油の記録（11月後半の3週）で、使った量 ÷ 暖房機の稼働時間が 17〜19 L/時だったため。15〜19 のどれで計算しても、室温の見込みの差は多くが 0.5℃ 以内です</li>
+      <li><b>κ</b> … 資料の式に掛ける倍率。いまの室温・いまの天窓・外気・日射で上の式が合うように、その日の熱の逃げ方から決めます（雨で屋根がぬれて熱が逃げやすい日は大きくなります）</li>
+      <li>決めた κ で、ほかの開け方にしたときに同じ熱でつり合う室温を探し、その室温で湿度を計算します。設定の温度より上には行かないものとします</li>
+      <li>出しているのは<b>落ち着いたときの値</b>です。開け閉めしてから落ち着くまで、1〜2時間かかる見込みです。朝の温まる途中に入れると、実際より低めに出ます</li>
+      <li>冷たい空気は水蒸気を少ししか持てないので、湿度だけを見ると、室温が下がった分だけ換気の効きが消されます</li>
+      <li><b>開けて室温が何℃下がるかは、記録で確かめていません</b>。昼の室温と開け方がそろった日ができたら確かめます</li>
     </ul>
 
     <h3>このあとの見込み（15時まで）</h3>
@@ -271,7 +304,7 @@ footer a{color:var(--muted)}
     <ul>
       <li>外の日射 ＝ 入れたハウス内の日射 ÷ ハウスの透過率（約 0.68、潅水アプリと同じ）。快晴の計算値も潅水アプリと同じ式です</li>
       <li>0.25 は、くもり・雨の日の「実際 ÷ 快晴」のふだんの値（宇都宮の9〜15時の中央値）。150 は混ぜる重みで、日が低い朝（快晴でも 150 W/m² ほど）はふだんの値に寄り、昼に開くほど、いまの雲の厚さで決まります</li>
-      <li>風と室温（暖房の設定）は、いまのままとします</li>
+      <li>風と室温は、いまのままとします。暖房が追いついていないときは、室温も1時間ごとに計算し直します（外気と日射が上がれば室温も上がる）</li>
     </ul>
     <p>過去の記録で確かめました（2023〜2026年の11〜3月で、宇都宮の天気が8〜15時ずっと晴れなしの66日）。</p>
     <table class="mtbl">
@@ -331,6 +364,11 @@ const RULE = {
   endHour: 15,              // 「15時まで」の重油
   startHour: 6,             // これより早い時刻は「15時まで」を出さない
   solMax: 400, spMin: 10, spMax: 25,
+  // ---- 室温が設定に届かないとき（2026-12-17〜、ユーザー「18℃設定にしても15℃くらいまでしか上がらない」）----
+  tiMin: 8, tiMax: 28,      // いまの室温の欄の範囲 [℃]
+  behindC: 1,               // 設定よりこれ以上低ければ「暖房が追いついていない」とみなす [℃]
+  heaterLph: 18,            // 暖房機が止まらずに動いたときの重油 [L/時]（中央の記録 11/16〜12/1 の3週で 17.2・19.2・17.8）
+  kapMax: 2.5,              // 資料の式の倍率 κ がこれより大きければ、暖房機が動き続けているとは考えにくい
   gkFreshMin: 30,           // 外気温の観測器の値がこれより古ければ鹿沼アメダスにする
   amdFreshMin: 60,          // アメダスの値がこれより古ければ使わない
   reloadMin: 10,            // 開いたまま10分たったら読み直す
@@ -447,47 +485,86 @@ function eqShift(to, cloud, wind, fa) {
   const ho = RULE.hoW[0] + RULE.hoW[1] * wind;
   return hr / (ho + hr) * (T - tEnv);
 }
-/* 閉め切りの暖房の目安 [L/時]：資料の式（逃げる熱 − 日射 − 床の熱）× 0.48 */
-function baseFuel(ti, to, sol, wind) {
+/* 室温 ti を保つのに要る暖房 [L/時]：資料の式のまま（逃げる熱 − 日射 − 床の熱。閉め切り） */
+function heatNeed(ti, to, sol, wind) {
   const dT = ti - to, H = HOUSE;
   const q = H.roof * H.hRoof * (dT + eqShift(to, RULE.cloud, wind, 1))
           + H.side * H.hSide * (dT + eqShift(to, RULE.cloud, wind, 0.5))
           + (H.roof + H.side) * H.hVent * dT
           - sol * RULE.solarAir * H.floor - RULE.floorW * H.floor;             // [W]
-  return Math.max(0, q) * RULE.fuelRatio * 3600 / (RULE.fuelMJ * 1e6);
+  return Math.max(0, q) * 3600 / (RULE.fuelMJ * 1e6);
 }
+/* 閉め切りの暖房の目安 [L/時]：資料の式 × 0.48 */
+const baseFuel = (ti, to, sol, wind) => heatNeed(ti, to, sol, wind) * RULE.fuelRatio;
 const wToLph = w => w * HOUSE.floor * 3600 / (RULE.fuelMJ * 1e6);           // W/m² → L/時（1棟）
 
+/* 開けたとき（r）に、閉め切り（r0）より増える熱。空気の入れかえと、水蒸気が持ち出す分。r・r0 は balance の答えに換気回数 n を足したもの */
+function extraHeat(c, r, r0) {
+  const air = (r.n - r0.n) * RULE.heightM * RULE.airJm3K * (c.ti - c.to) / 3600;                    // W/m²
+  const vap = RULE.lambdaJg * ((r.E - c.f * r.Cd) - (r0.E - c.f * r0.Cd)) / 3600;                  // W/m²
+  return { airW: air, vapW: vap, extraL: wToLph(air + vap) };
+}
 /* 室温 ti のときの3通りの開け方。閉め切りとの差で、増える熱を出す */
 function scenarios(c) {
   const rs = RULE.vents.map(v => ({ ...v, ...balance(c, v.n) }));
-  const r0 = rs[0];
-  return rs.map(r => {
-    const air = (r.n - r0.n) * RULE.heightM * RULE.airJm3K * (c.ti - c.to) / 3600;                    // W/m²
-    const vap = RULE.lambdaJg * ((r.E - c.f * r.Cd) - (r0.E - c.f * r0.Cd)) / 3600;                  // W/m²
-    return { ...r, airW: air, vapW: vap, extraL: wToLph(air + vap) };
+  return rs.map(r => ({ ...r, ...extraHeat(c, r, rs[0]) }));
+}
+
+/* ---- 室温が設定に届かないとき（暖房機は止まらずに動き、熱はこれ以上増えないとみなす） ---- */
+/* 条件 c で換気回数 n のとき、閉め切りより増える熱 [L/時] */
+function extraLOf(c, n) {
+  const n0 = RULE.vents[0].n;
+  if (n === n0) return 0;
+  return extraHeat(c, { n, ...balance(c, n) }, { n: n0, ...balance(c, n0) }).extraL;
+}
+/* いまの室温 c.ti・いまの換気回数 nNow で、暖房機の熱 ＝ κ × 資料の式 ＋ 天窓の分 になる κ。決められなければ null */
+function kappaOf(c, wind, nNow) {
+  const need = heatNeed(c.ti, c.to, c.sol, wind);
+  const kap = need > 0 ? (RULE.heaterLph - extraLOf(c, nNow)) / need : Infinity;
+  return kap > 0 && kap <= RULE.kapMax ? kap : null;
+}
+/* 暖房機が動き続けたとき、換気回数 n で落ち着く室温 [℃]（設定 sp で止まる） */
+function settleTi(c, sp, kap, wind, n) {
+  const spare = t => RULE.heaterLph - kap * heatNeed(t, c.to, c.sol, wind) - extraLOf({ ...c, ti: t }, n);   // 熱の余り [L/時]
+  if (c.to >= sp || spare(sp) >= 0) return sp;
+  let lo = c.to, hi = sp;
+  for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (spare(m) >= 0) lo = m; else hi = m; }          // 14回で 0.002℃ まで
+  return (lo + hi) / 2;
+}
+/* 3通りの開け方の、落ち着く室温と湿度 */
+function behindScenarios(c, sp, kap, wind) {
+  return RULE.vents.map(v => {
+    const ti = settleTi(c, sp, kap, wind, v.n);
+    return { ...v, ti, reach: ti >= sp, ...balance({ ...c, ti }, v.n) };
   });
 }
 
 /* 全部まとめて（入力 → 値だけ） */
 function compute(inp) {
-  const { sol, sp, out, wind, lai, nowH } = inp;
+  const { sol, sp, ti, ventN, out, wind, lai, nowH } = inp;
   const f = fRoof(wind.v);
-  const c = { ti: sp, to: out.t, chio: out.rh / 100 * chiSat(out.t), sol, lai: lai.v, f };
+  const c = { ti, to: out.t, chio: out.rh / 100 * chiSat(out.t), sol, lai: lai.v, f };
+  const isBehind = ti <= sp - RULE.behindC, kap = isBehind ? kappaOf(c, wind.v, ventN) : null;
+  // 資料の式のまま（重油の記録の約2倍）で見ても、いまの開け方で設定に届くはずか
+  const should = isBehind && heatNeed(sp, out.t, sol, wind.v) + extraLOf({ ...c, ti: sp }, ventN) <= RULE.heaterLph;
+  if (kap !== null) {
+    const bs = behindScenarios(c, sp, kap, wind.v);
+    return { f, c, isBehind, kap, should, rs: bs, pick: bs.find(r => r.rh <= RULE.targetRh) || null };
+  }
   const rs = scenarios(c);
   const pick = rs.find(r => r.rh <= RULE.targetRh) || null;
-  const base = baseFuel(sp, out.t, sol, wind.v);
+  const base = baseFuel(ti, out.t, sol, wind.v);
   // どの開け方でも目標を超えるときだけ、暖房を1℃上げた場合を見る
   let up = null;
   if (!pick) {
-    const c1 = { ...c, ti: sp + 1 };
+    const c1 = { ...c, ti: ti + 1 };
     const rs1 = scenarios(c1);
     const p1 = rs1.find(r => r.rh <= RULE.targetRh) || rs1[rs1.length - 1];
-    const base1 = baseFuel(sp + 1, out.t, sol, wind.v);
-    up = { ti: sp + 1, r: p1, ok: p1.rh <= RULE.targetRh, extraL: base1 - base + p1.extraL };
+    const base1 = baseFuel(ti + 1, out.t, sol, wind.v);
+    up = { sp: sp + 1, r: p1, ok: p1.rh <= RULE.targetRh, extraL: base1 - base + p1.extraL };
   }
   const hours = nowH >= RULE.startHour && nowH < RULE.endHour ? RULE.endHour - nowH : null;
-  return { f, c, rs, pick, base, up, hours, hdTarget: chiSat(sp) * (1 - RULE.targetRh / 100) };
+  return { f, c, isBehind, kap, should, rs, pick, base, up, hours, hdTarget: chiSat(ti) * (1 - RULE.targetRh / 100) };
 }
 
 /* ---- このあとの見込み（2026-12-16〜） ---- */
@@ -570,9 +647,10 @@ function outsideAt(fc, ms, nowMs, obsT) {
 }
 
 /* いま〜15時を1時間ずつ（はじめは次の正時まで）に区切り、区切りの真ん中の条件で3通りの開け方を計算する。
-   重油は区切りの長さを掛けて足す。6時より前・15時より後は null */
-function outlook(inp, fc) {
-  const { sol, sp, out, wind, lai, nowMs } = inp;
+   重油は区切りの長さを掛けて足す。6時より前・15時より後は null。
+   kap（暖房が追いついていないときの κ）があれば、重油のかわりに、開け方ごとの室温を区切りごとに出す */
+function outlook(inp, fc, kap) {
+  const { sol, sp, ti, out, wind, lai, nowMs } = inp;
   const now = new Date(nowMs), nowH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
   if (nowH < RULE.startHour || nowH >= RULE.endHour) return null;
   const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -585,20 +663,22 @@ function outlook(inp, fc) {
     if (to === null) { rows.push({ h0, h1, missing: true }); h0 = h1; continue; }
     const s = k * clearSkyW(now, hm) * tau;                                 // ハウス内の日射の見込み [W/m²]
     // 外の水蒸気の量はいまのまま（気温が下がって飽和を超える分は飽和で止める）。風と室温もいまのまま
-    const c = { ti: sp, to, chio: Math.min(chioNow, chiSat(to)), sol: s, lai: lai.v, f };
-    const rs = scenarios(c), w = fcWeatherAt(fc, ms);
-    rows.push({ h0, h1, hm, partial: h0 > Math.floor(h0 + 1e-9) + 1e-6, to, sol: s, w, sunny: w.includes("晴"), hot: to >= sp - 1,
-                rs, pick: rs.find(r => r.rh <= RULE.targetRh) || null, base: baseFuel(sp, to, s, wind.v) });
+    const c = { ti, to, chio: Math.min(chioNow, chiSat(to)), sol: s, lai: lai.v, f };
+    const rs = kap ? behindScenarios(c, sp, kap, wind.v) : scenarios(c), w = fcWeatherAt(fc, ms);
+    rows.push({ h0, h1, hm, partial: h0 > Math.floor(h0 + 1e-9) + 1e-6, to, sol: s, w, sunny: w.includes("晴"), hot: to >= (kap ? sp : ti) - 1,
+                rs, pick: rs.find(r => r.rh <= RULE.targetRh) || null, base: kap ? null : baseFuel(ti, to, s, wind.v) });
     h0 = h1;
   }
   const ok = rows.filter(r => !r.missing), len = r => r.h1 - r.h0;
   const sum = fn => ok.reduce((a, r) => a + fn(r) * len(r), 0);
+  const common = { rows, k, offsetNow: out.t - fcTempAt(fc, nowMs), issued: fc.issued, complete: ok.length === rows.length,
+                   anyOver: ok.some(r => !r.pick), sunnyRows: ok.filter(r => r.sunny), hotRows: ok.filter(r => r.hot) };
+  if (kap) return common;
   return {
-    rows, k, offsetNow: out.t - fcTempAt(fc, nowMs), issued: fc.issued, complete: ok.length === rows.length,
+    ...common,
     pickL: sum(r => (r.pick || r.rs[r.rs.length - 1]).extraL),                // すすめどおりに開け閉めしたとき（超える時間は20%で数える）
     keepL: Object.fromEntries(RULE.vents.map((v, i) => [v.key, sum(r => r.rs[i].extraL)])),   // その開け方のまま15時まで
     baseL: sum(r => r.base),                                                // 閉め切りの暖房
-    anyOver: ok.some(r => !r.pick), sunnyRows: ok.filter(r => r.sunny), hotRows: ok.filter(r => r.hot),
   };
 }
 
@@ -628,8 +708,12 @@ function readInputs() {
   let sp = parseNum($("sp").value);
   if (sp === null) sp = 18;
   else if (Number.isNaN(sp) || sp < RULE.spMin || sp > RULE.spMax) err.sp = RULE.spMin + "〜" + RULE.spMax + " ℃の数字で入れてください";
-  return { sol, sp, err };
+  const tiRaw = parseNum($("ti").value);                                  // 空欄なら設定どおり
+  if (tiRaw !== null && (Number.isNaN(tiRaw) || tiRaw < RULE.tiMin || tiRaw > RULE.tiMax)) err.ti = RULE.tiMin + "〜" + RULE.tiMax + " ℃の数字で入れてください";
+  return { sol, sp, ti: tiRaw === null ? sp : tiRaw, tiGiven: tiRaw !== null, ventN: RULE.vents.find(v => v.key === ventNowKey).n, err };
 }
+/* いまの天窓（暖房が追いついていないときだけ選ぶ。開き直すと閉め切りにもどる） */
+let ventNowKey = "closed";
 
 /* 作業計画の今週（8月始まりの作期。週の初日から7日間） */
 const seasonStartYear = d => d.getMonth() + 1 >= 8 ? d.getFullYear() : d.getFullYear() - 1;
@@ -787,7 +871,8 @@ function showErr(id, msg) {
   el.hidden = !msg; el.textContent = msg || "";
   $(id).classList.toggle("bad", !!msg);
 }
-const rhText = r => r.wet ? "100%" : f0(r.rh) + "%";
+// 四捨五入すると目標ちょうどに見えるのに超えているときは、小数まで出す（85.4% を「85%」と赤で出さない）
+const rhText = r => r.wet ? "100%" : (r.rh > RULE.targetRh && Math.round(r.rh) === RULE.targetRh ? f1(r.rh) : f0(r.rh)) + "%";
 
 /* ---- このあとの見込み（画面） ---- */
 const VNAME = { closed: "閉め切り", p15: "15%すかす", p20: "20%すかす", over: "20%でも超える" };
@@ -795,6 +880,7 @@ const VSHORT = { closed: "閉め切り", p15: "15%", p20: "20%" };
 const olKey = r => r.pick ? r.pick.key : "over";
 const olLabel = r => r.partial ? "いま" : r.h0 + "時台";
 const sgn1 = x => (x >= 0 ? "+" : "−") + f1(Math.abs(x));
+const spText = s => (Math.round(s * 10) / 10) + "℃";
 
 /* おすすめの下に出す一言：開け方が変わる時刻と、15時までに増える重油 */
 function olHeadline(R, OL) {
@@ -809,17 +895,63 @@ function olHeadline(R, OL) {
     " L（すすめどおりに開け閉めしたとき。下の「このあとの見込み」）</small></div>";
 }
 
+/* 追いついていないとき：閉め切りの室温が、設定に届く時刻 */
+function olHeadlineBehind(OL, sp) {
+  const rows = OL.rows.filter(r => !r.missing && !r.hot);
+  if (!rows.length) return "";
+  const hit = rows.find(r => r.rs[0].reach), top = rows.reduce((a, r) => r.rs[0].ti > a.rs[0].ti ? r : a);
+  const s = hit ? (hit.partial ? "閉め切りなら、1〜2時間ほどで" : "予報では、閉め切りなら " + hit.h0 + "時台に") + "設定の " + spText(sp) + " に届く見込みです。"
+    : "予報では、閉め切りでも15時まで設定の " + spText(sp) + " に届かない見込みです（いちばん高くて " + olLabel(top) + "の " + f1(top.rs[0].ti) + "℃）。";
+  return '<div class="note calm">' + s + "<small>時間ごとの室温と湿度は、下の「このあとの見込み」</small></div>";
+}
+/* 「このあとの見込み」に添える、外気・日射の出どころ（どちらの表でも同じ） */
+function olSources(OL) {
+  return [
+    "外気：気象庁の予報（宇都宮・" + new Date(OL.issued).getHours() + "時発表）に、いまの実測とのずれ（" + sgn1(OL.offsetNow) +
+      "℃）を足した値。ずれは3時間ほどで、くもりの日のふだんの差（" + sgn1(RULE.fc.offsetC) + "℃）へ戻します",
+    "日射：いまの日射と、くもり・雨の日のふだんの明るさから、このあとは快晴の計算値の " + f0(OL.k * 100) + "% とみなしました",
+  ];
+}
+/* 追いついていないときの表：開け方ごとの湿度と室温 */
+function outlookBehindHtml(OL, wind, sp) {
+  const head = "<tr><th>時刻</th><th>外気<small>日射</small></th>" + RULE.vents.map(v => "<th>" + VSHORT[v.key] + "<small>室温</small></th>").join("") + "</tr>";
+  const body = OL.rows.map(r => {
+    if (r.missing) return '<tr class="out"><td>' + olLabel(r) + '</td><td colspan="4">予報が届いていません</td></tr>';
+    return "<tr" + (r.hot || r.sunny ? ' class="out"' : "") + "><td>" + olLabel(r) + "<small>" + (r.w ? esc(r.w) : "—") + "</small></td><td>" +
+      f1(r.to) + "℃<small>" + f0(r.sol) + "</small></td>" +
+      (r.hot ? '<td colspan="3">計算の外<small>外気が高い</small></td>'
+        : r.rs.map(x => '<td class="' + (x.rh > RULE.targetRh ? "over" : "") + '">' + rhText(x) + "<small>" + f1(x.ti) + "℃</small></td>").join("")) + "</tr>";
+  }).join("");
+  const cav = [
+    "数字は、その開け方にして落ち着いたときの湿度（上）と室温（下）。赤は目標の " + RULE.targetRh + "% を超えるところです。設定の " + spText(sp) + " に届いたら、そこで止まるものとしています",
+    "暖房機は止まらずに動き、熱はこれ以上増えないとして計算しました",
+    ...olSources(OL),
+    "風（" + f1(wind.v) + " m/s）と外の水蒸気の量はいまのままです",
+    "見込みの湿度は、日射と予報の外れで、いまの予想の幅（±3）よりさらに ±" + RULE.olRhPt + " ポイントほど動きます。時間がたったら、室温を入れ直してください",
+  ];
+  return '<table class="ol">' + head + body + "</table>" + cavHtml(OL, cav, sp);
+}
+/* 注意書きの並び。晴れ・外気が高い・予報が届かない時間があれば足す */
+function cavHtml(OL, cav, ti) {
+  const add = [];
+  if (OL.sunnyRows.length) add.push("晴れの予報の時間（" + OL.sunnyRows.map(olLabel).join("・") + "）は、日射がこの見込みより多く、湿度は下がる側です。温度で天窓が開けば、このページの計算の外です");
+  if (OL.hotRows.length) add.push("外気が " + spText(ti) + " に近い時間（" + OL.hotRows.map(olLabel).join("・") + "）は、このページの計算の外です");
+  if (!OL.complete) add.push(OL.pickL === undefined ? "予報が届いていない時間があります" : "予報が届いていない時間があり、重油の合計に入れていません");
+  return '<ul class="cav">' + [...cav, ...add].map(s => "<li>" + esc(s) + "</li>").join("") + "</ul>";
+}
+
 /* 「このあとの見込み」の欄 */
-function renderOutlook(OL, wind, nowH) {
+function renderOutlook(OL, wind, nowH, inp, kap) {
   const box = $("ol");
   $("olCard").hidden = false;
   if (nowH < RULE.startHour || nowH >= RULE.endHour) {
     box.innerHTML = '<p class="hint">見込みは ' + RULE.startHour + "時〜" + RULE.endHour + "時に開いたときに出します。</p>"; return;
   }
   if (FC.state === "error") {
-    box.innerHTML = '<p class="err">' + esc(FC.error) + '</p><p class="hint">上の「いま」の計算はそのまま使えます。15時までの重油は、いまの条件が続くとして出しています。</p>'; return;
+    box.innerHTML = '<p class="err">' + esc(FC.error) + '</p><p class="hint">上の「いま」の計算はそのまま使えます。' + (kap ? "" : "15時までの重油は、いまの条件が続くとして出しています。") + "</p>"; return;
   }
   if (!OL) { box.innerHTML = '<p class="hint">気象庁の予報を読んでいます…</p>'; return; }
+  if (kap) { box.innerHTML = outlookBehindHtml(OL, wind, inp.sp); return; }
   const head = "<tr><th>時刻</th><th>外気<small>℃</small></th><th>日射<small>W/m²</small></th><th>開け方<small>湿度</small></th><th>重油<small>L/時</small></th></tr>";
   const body = OL.rows.map((r, i) => {
     const lab = olLabel(r);
@@ -837,16 +969,11 @@ function renderOutlook(OL, wind, nowH) {
     "<small>すすめどおりに開け閉めしたとき" + (OL.anyOver ? "（20%でも超える時間は20%で数え、暖房を上げる分は入れていない）" : "") +
     "。閉め切りでも暖房に 約 " + f0(OL.baseL) + " L（1棟）</small></div>";
   const cav = [
-    "外気：気象庁の予報（宇都宮・" + new Date(OL.issued).getHours() + "時発表）に、いまの実測とのずれ（" + sgn1(OL.offsetNow) +
-      "℃）を足した値。ずれは3時間ほどで、くもりの日のふだんの差（" + sgn1(RULE.fc.offsetC) + "℃）へ戻します",
-    "日射：いまの日射と、くもり・雨の日のふだんの明るさから、このあとは快晴の計算値の " + f0(OL.k * 100) + "% とみなしました",
-    "風（" + f1(wind.v) + " m/s）と外の水蒸気の量はいまのまま、室温は暖房の設定どおりです",
+    ...olSources(OL),
+    "風（" + f1(wind.v) + " m/s）と外の水蒸気の量はいまのまま、室温は" + (inp.tiGiven ? "いまの " + spText(inp.ti) + " のまま" : "暖房の設定どおり") + "です",
     "見込みの湿度は、日射と予報の外れで、いまの予想の幅（±3）よりさらに ±" + RULE.olRhPt + " ポイントほど動きます。時間がたったら開き直すと、そのときの値で出し直します",
   ];
-  if (OL.sunnyRows.length) cav.push("晴れの予報の時間（" + OL.sunnyRows.map(olLabel).join("・") + "）は、日射がこの見込みより多く、湿度は下がる側です。温度で天窓が開けば、このページの計算の外です");
-  if (OL.hotRows.length) cav.push("外気が暖房の設定に近い時間（" + OL.hotRows.map(olLabel).join("・") + "）は、このページの計算の外です");
-  if (!OL.complete) cav.push("予報が届いていない時間があり、重油の合計に入れていません");
-  box.innerHTML = '<table class="ol">' + head + body + "</table>" + sum + '<ul class="cav">' + cav.map(s => "<li>" + esc(s) + "</li>").join("") + "</ul>";
+  box.innerHTML = '<table class="ol">' + head + body + "</table>" + sum + cavHtml(OL, cav, inp.ti);
 }
 
 function render() {
@@ -855,6 +982,10 @@ function render() {
   const inp = readInputs();
   showErr("sol", inp.err.sol);
   showErr("sp", inp.err.sp);
+  showErr("ti", inp.err.ti);
+  // いまの天窓は、室温が設定より低いときだけ聞く
+  $("ventField").hidden = !(!inp.err.sp && !inp.err.ti && inp.ti <= inp.sp - RULE.behindC);
+  $("ventNow").innerHTML = RULE.vents.map(v => '<button type="button" data-k="' + v.key + '" aria-pressed="' + (v.key === ventNowKey) + '">' + VSHORT[v.key] + "</button>").join("");
 
   // 自動で読んだ値（入力欄ではない。出どころを書く）
   const out = outsideNow(nowMs), wind = windNow(nowMs), lai = TAB ? laiNow(now) : { v: null, why: "" };
@@ -877,28 +1008,30 @@ function render() {
   const stop = (html, cls) => { ans.innerHTML = '<p class="' + (cls || "status") + '">' + html + "</p>"; card.hidden = true; $("olCard").hidden = true; };
   if (!TAB) return stop("蒸散の表（donten_jousan.js）を読めませんでした。ページを開き直してください。", "note");
   if (out.loading || wind.loading) return stop("外気と風を読んでいます…");
-  if (out.t === null) return stop("外気が分からないので計算できません。下の「外気と風を読み直す」を押してください。", "note");
+  if (out.t === null) return stop("外気が分からないので計算できません。上の「外気・風・予報を読み直す」を押してください。", "note");
   if (lai.v === null) return stop(esc(lai.why) + "。計算できません。", "note");
+  if (inp.err.ti) return stop("いまの室温を直してください。", "note");
   if (inp.err.sp) return stop("暖房の設定を直してください。", "note");
   if (inp.sol === null) return stop("<b>ハウス内の日射</b>を入れると、おすすめを出します。");
   if (inp.err.sol) return stop("ハウス内の日射を直してください。", "note");
-  if (out.t >= inp.sp - 1) return stop("外気（" + f1(out.t) + "℃）が暖房の設定に近いか高いので、このページの計算の外です。温度で天窓を開ける日の管理にしてください。", "note");
+  if (out.t >= Math.min(inp.sp, inp.ti) - 1) return stop("外気（" + f1(out.t) + "℃）が" + (inp.ti < inp.sp ? "いまの室温" : "暖房の設定") + "に近いか高いので、このページの計算の外です。温度で天窓を開ける日の管理にしてください。", "note");
 
-  const R = compute({ sol: inp.sol, sp: inp.sp, out, wind, lai, nowH });
+  const cond = { sol: inp.sol, sp: inp.sp, ti: inp.ti, ventN: inp.ventN, out, wind, lai };
+  const R = compute({ ...cond, nowH });
   // このあとの見込み（予報があるとき）。無ければ15時までの重油は、いまの条件が続くとして出す
-  const OL = FC.state === "ok" ? outlook({ sol: inp.sol, sp: inp.sp, out, wind, lai, nowMs }, FC.data) : null;
+  const OL = FC.state === "ok" ? outlook({ ...cond, nowMs }, FC.data, R.kap) : null;
+  if (R.kap) { renderBehind(R, OL, inp, wind, nowMs, nowH); return; }
   const hrsConst = L => R.hours === null ? "" : "（いまの条件が続くとして15時まで約 " + f0(L * R.hours) + " L）";
   const hrsText = L => OL ? "" : hrsConst(L);
-  const spText = s => (Math.round(s * 10) / 10) + "℃";
 
   // おすすめ
-  let h = '<div class="answer"><div class="k">' + clockOf(nowMs) + " の外気・風と、日射 " + f0(inp.sol) + " W/m²・暖房 " + spText(inp.sp) + " で</div>";
+  let h = '<div class="answer"><div class="k">' + clockOf(nowMs) + " の外気・風と、日射 " + f0(inp.sol) + " W/m²・" + (inp.tiGiven ? "室温 " + spText(inp.ti) : "暖房 " + spText(inp.sp)) + " で</div>";
   if (R.pick) {
     const p = R.pick;
     h += '<div class="v">' + (p.key === "closed" ? "閉め切りでよい" : p.name) + "</div>" +
       '<div class="sub">予想の湿度 ' + rhText(p) + "・飽差 " + f1(p.hd) + " g/m³" +
       (p.key === "closed" ? "" : "<br>重油 閉め切りより +" + f1(p.extraL) + " L/時" + hrsText(p.extraL)) +
-      "<small>目標 85% 以下（" + spText(inp.sp) + " で飽差 " + f1(R.hdTarget) + " g/m³ 以上）</small></div></div>";
+      "<small>目標 85% 以下（" + spText(inp.ti) + " で飽差 " + f1(R.hdTarget) + " g/m³ 以上）</small></div></div>";
     if (p.rh > RULE.targetRh - RULE.nearPt) {
       const next = R.rs[R.rs.indexOf(p) + 1];
       h += '<div class="note">目標まで ' + RULE.nearPt + " ポイント以内です。予想には ±" + RULE.nearPt + " ポイントの幅があるので、湿度計が 85% を超えたら" +
@@ -908,13 +1041,15 @@ function render() {
     const last = R.rs[R.rs.length - 1], u = R.up;
     h += '<div class="v ng">20%でも 85% を超える</div>' +
       '<div class="sub">20%すかしても予想 ' + rhText(last) + "・重油 +" + f1(last.extraL) + " L/時</div></div>" +
-      '<div class="note calm">暖房を ' + spText(u.ti) + " に上げて「" + u.r.name + "」にすると、予想 " + rhText(u.r) +
-      (u.ok ? "（目標以下）" : "（まだ目標を超える）") + "。重油は閉め切り・" + spText(inp.sp) + " より +" + f1(u.extraL) + " L/時" + hrsConst(u.extraL) + "。" +
-      (u.ok ? "" : "<small>20% より大きい開け幅は記録が無いので出していません。</small>") + "</div>";
+      (R.isBehind ? "" : '<div class="note calm">暖房を ' + spText(u.sp) + " に上げて「" + u.r.name + "」にすると、予想 " + rhText(u.r) +
+      (u.ok ? "（目標以下）" : "（まだ目標を超える）") + "。重油は閉め切り・いまの設定より +" + f1(u.extraL) + " L/時" + hrsConst(u.extraL) + "。" +
+      (u.ok ? "" : "<small>20% より大きい開け幅は記録が無いので出していません。</small>") + "</div>");
   }
   if (OL) h += olHeadline(R, OL);
+  if (R.isBehind) h += '<div class="note">室温が設定より ' + f1(inp.sp - inp.ti) + "℃ 低いですが、いまの外気と日射なら、暖房機が動き続けていればもっと暖まるはずです。止まっていないか確かめてください。" +
+    "<small>上の数字は、室温が " + spText(inp.ti) + " のまま変わらないとしたものです</small></div>";
   ans.innerHTML = h;
-  renderOutlook(OL, wind, nowH);
+  renderOutlook(OL, wind, nowH, inp, null);
 
   // 開け方ごとの予想
   card.hidden = false;
@@ -939,7 +1074,58 @@ function render() {
     "閉め切りの昼は記録が無く、式から出した見込みです",
     "15% は決めた値（0.5 回/時）で、実測はまだありません",
   ];
-  if (wind.v > 2) cav.push("風が " + f1(wind.v) + " m/s と強めです。確かめたのは 0.5〜1.6 m/s までです");
+  if (inp.ti >= inp.sp + 1) cav.push("室温が設定より " + f1(inp.ti - inp.sp) + "℃ 高いので、暖房はほとんど動いていないはずです。開けて増える重油は上の数字より少なく、かわりに室温が下がります");
+  if (wind.v > 2) cav.push(windNote(wind));
+  $("cav").innerHTML = cav.map(s => "<li>" + esc(s) + "</li>").join("");
+}
+
+const windNote = wind => "風が " + f1(wind.v) + " m/s と強めです。確かめたのは 0.5〜1.6 m/s までです";
+
+/* 暖房が追いついていないときの画面：重油のかわりに、開け方ごとの室温と湿度を並べる */
+function renderBehind(R, OL, inp, wind, nowMs, nowH) {
+  const r0 = R.rs[0], best = R.pick || R.rs[R.rs.length - 1], now = R.rs.find(r => r.key === ventNowKey);
+  const drop = r0.rh - best.rh, cool = r0.ti - best.ti, T = RULE.targetRh + "%";
+  const closedOk = R.pick === r0;
+  let h = '<div class="answer"><div class="k">' + clockOf(nowMs) + " の外気・風と、日射 " + f0(inp.sol) + " W/m²・室温 " + spText(inp.ti) + "（設定 " + spText(inp.sp) + "）・天窓 " + VSHORT[now.key] + " で</div>" +
+    (closedOk ? '<div class="v">閉め切りでよい</div>' : '<div class="v ng sm">暖房が追いついていない</div>') +
+    '<div class="sub">閉め切りで 湿度 ' + rhText(r0) + "・室温 " + f1(r0.ti) + "℃" +
+    "<small>目標 " + T + " 以下。暖房機は止まらずに動いているものとして計算</small></div></div>";
+  if (now !== r0) h += '<div class="note calm">いまの ' + VSHORT[now.key] + " から閉め切りにすると、室温は " + f1(now.ti) + " → " + f1(r0.ti) + "℃ に上がる見込みです（湿度 " + rhText(now) + " → " + rhText(r0) + "）。</div>";
+  if (closedOk) {
+    if (r0.rh > RULE.targetRh - RULE.nearPt) h += '<div class="note">目標まで ' + RULE.nearPt + " ポイント以内です。湿度計が " + T + " を超えても、開けると室温が下がるので、下の「開け方ごとの予想」で室温と見くらべてください。</div>";
+  } else {
+    h += '<div class="note">「' + best.name + "」と、湿度 " + rhText(r0) + " → " + rhText(best) + (R.pick ? "" : "（まだ目標を超える）") + "、室温 " + f1(r0.ti) + " → " + f1(best.ti) + "℃。<br>" +
+      (drop < RULE.nearPt
+        ? "下がる湿度は約 " + f1(drop) + " ポイントで、予想の幅（±" + RULE.nearPt + "）より小さいです。室温が " + f1(cool) + "℃ 下がるわりに効かないので、閉め切りのままをすすめます。"
+        : "湿度は約 " + f1(drop) + " ポイント下がりますが、室温も " + f1(cool) + "℃ 下がります。") + "</div>";
+  }
+  if (OL) h += olHeadlineBehind(OL, inp.sp);
+  if (R.should) h += '<div class="note">いまの外気と日射なら、暖房機が動き続けていれば ' + spText(inp.sp) + " に届くはずです。暖房機が止まっていないか、天窓がもっと開いていないか確かめてください。" +
+    "<small>朝の温まる途中なら、しばらくして室温を入れ直してください</small></div>";
+  $("answer").innerHTML = h;
+  renderOutlook(OL, wind, nowH, inp, R.kap);
+
+  $("scCard").hidden = false;
+  $("scs").innerHTML = R.rs.map(r => {
+    const ok = r.rh <= RULE.targetRh;
+    return '<div class="sc' + (closedOk && r === r0 ? " pick" : "") + '">' +
+      '<div class="sc-h"><b>' + r.name + (r === now ? "（いま）" : "") + "</b><span>換気 " + r.n + " 回/時（" + r.from + "）</span></div>" +
+      '<div class="sc-rh"><span class="big num">' + rhText(r) + '</span><span class="tag ' + (ok ? "ok" : "ng") + '">' + (ok ? "目標以下" : "目標を超える") + "</span></div>" +
+      '<div class="sc-g">' +
+      '<div>室温<b class="num">' + f1(r.ti) + "℃</b>" + (r === r0 ? "" : "閉め切りより " + sgn1(r.ti - r0.ti) + "℃") + "</div>" +
+      '<div>飽差<b class="num">' + f1(r.hd) + " g/m³</b></div>" +
+      '<div>蒸散<b class="num">' + f0(r.E) + " g/m²/時</b></div>" +
+      '<div>屋根の結露<b class="num">' + f0(r.Cd) + " g/m²/時</b></div>" +
+      "</div></div>";
+  }).join("");
+  $("base").textContent = "暖房機は止まらずに動いて 約 " + RULE.heaterLph + " L/時（中央の記録 17〜19 L/時）。追いついていない間は、開けても重油は増えず、室温が下がります。";
+  const cav = [
+    "暖房機が入り切りしているとき（止まっている時間があるとき）は、力が余っているので、開けると室温は下がらずに重油が増えます。「暖房の設定」の欄をいまの室温と同じにすると、その計算になります（端末が覚えるので、あとで戻してください）",
+    "落ち着いたときの値です。開け閉めしてから1〜2時間かかる見込みです",
+    "予想の湿度には ±3 ポイントの幅があります。開けて室温が何℃下がるかは、記録で確かめていません",
+    "15% は決めた値（0.5 回/時）で、実測はまだありません",
+  ];
+  if (wind.v > 2) cav.push(windNote(wind));
   $("cav").innerHTML = cav.map(s => "<li>" + esc(s) + "</li>").join("");
 }
 
@@ -952,6 +1138,11 @@ try {
 } catch (e) { /* 覚えられない端末では毎回 18℃ から */ }
 
 $("sol").addEventListener("input", render);
+$("ti").addEventListener("input", render);                      // いまの室温は覚えない（日射と同じく、そのときの値）
+$("ventNow").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) { ventNowKey = b.dataset.k; render(); }
+});
 $("sp").addEventListener("input", () => {
   const v = $("sp").value;
   try { localStorage.setItem(LS_KEY, JSON.stringify({ sp: v })); } catch (e) { /* 覚えられなくても計算は続ける */ }
