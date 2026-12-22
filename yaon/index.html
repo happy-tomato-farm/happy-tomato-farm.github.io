@@ -551,6 +551,9 @@ footer a{color:var(--muted)}
 
     <h3>カーテンを閉める時刻（⑤）</h3>
     <p>決まりは2つです：①カーテンは暖房機が動き出してから閉める、②閉めたあとも少なくとも決めた間隔（30分・1時間・1時間半から選ぶ。既定は30分）に1回は暖房が動く。既定を30分にしているのは、間隔を延ばして減る重油（過去3冬で5〜8%）の8割以上が、葉の結露が長く病気の出やすい10〜11月と3〜4月に出るためです。千葉県・岐阜県の試験でも、疫病や灰色かび病を抑えたのは、葉がぬれている間20〜45分おきに暖房を燃やすやり方でした。①は、下の「暖房が動き出す見込み」の遅め（同じ条件の夜の4夜に3夜は、それより前に動き出した時刻）より前には閉めないことで守ります。止まっている時間の見込みは暖房が入り切りしている状態が前提なので、昼の熱が残る日没直後には使えないためです。暖房がほとんど動かない見込みの夜は閉めません。</p>
+    <p><b>冷える夕方は待ちません</b>（2026年12月22日から）。日没の外気（鹿沼めやす）が1段目の設定より10℃以上低い夕方は、カーテンを開けたままでは暖房機が追いつかないので、暖房の動き出しを待たずに閉める時刻を出します。日没から閉めてよい見込みなら、ラクソスは日没を15分に切り捨てた時刻です。閉めたあとの止まりの判定（②）はそのままなので、閉めると暖房が止まりすぎる夜は、これまでどおり遅らせるか閉めません。画面には「室温が設定を割りはじめたら、時刻より前でもすぐ閉める」と出します。
+      きっかけは2026年12月21日（晴れ、日没16:23の鹿沼は約0.5℃、1段目15℃）です。目安は16:45でしたが、昼すぎまでくもりで日射が少なく（ハウス内4.4 MJ/m²）外も冷えていたため、暖房は日没の6分前に点きました。開けたままでは暖房が動いても1分に約0.07℃下がり、16:30には13.0℃（設定−2℃）まで落ちました。16:25に閉めると1分に約0.15℃上がって戻り、閉めたあとも朝まで25〜35分おきに暖房が動きました。
+      10℃は、カーテンを閉めていた夜の入り切りから見た暖房機の力（室温を1分に0.18〜0.19℃上げる分。設定15・13・11℃の3区間でそろった）と、12月21日の開けたままの逃げる熱（その約1.4倍）から、晴れの夕方に開けたまま保てる差を9〜10℃と見積もった値です。開けたままの記録は1夕方だけで、くもりの夕方は確かめていません。過去3冬では、日没の鹿沼が5℃以下（1段目15℃で差10℃以上）の夕方が12月14%・1月34%・2月35%・3月12%ありました。</p>
     <p>そこで、予報の5分ごとに「そのカーテンを閉めた状態で、暖房が消えてから次に点くまでの時間（止まっている時間）」を見込みます。暖房の設定の段を下げた直後は、室温が「前の設定＋1℃」から「新しい設定−1℃」まで下がるあいだ暖房が止まり続けるので、この<b>下げた直後の止まり</b>も、同じ式で室温を1分ずつ追って見込みます。過去2冬（2024〜2026年度、中央・東）に夜中に設定を下げた422回では、下げた直後の止まりは「下げた後のふだんの止まり ×（下げ幅＋2℃）÷ 2℃」とよく合いました（実際÷見込みの中央値0.97）。止まりの中央値は45分、90%は90分以内でした（1時間を超えることは珍しくありません）。ただ、2026年11月の閉めた時刻の記録（中央26回）では、実際が見込みの中央値1.5倍と長めで、1時間を超えたのが18回ありました。そこで<b>くもり・雨のときだけ、下げた直後は熱容量を1.5倍にして追います</b>（2026年12月16日から）。段を下げたあとは地面の表面なども一緒に冷えて、室温が下がるのに時間がかかるためです。くもり・雨の閉めた夜の4回は、実際が85〜175分、直す前の見込みは45〜73分でした。晴れの夜は、閉める時刻がおおむね合っているので直していません（閉めた夜の11回のうち5回は1時間を超えていて、下げた直後の見込みは短めに出ることがあります）。</p>
     <ul>
       <li><b>ラクソス</b>：一度閉めたら朝まで開けません（開けるとカーテンの上の冷気が下りてくるため）。ラクソスだけ閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと条件を満たす</b>最初の時刻を出します。条件は、ふだんは選んだ間隔に1回、<b>一番低い段（1段目より下げた段のうち、いちばん低い温度の段）の間と、段を下げた直後の1回は1時間に1回</b>暖房が動くことです（選んだ間隔のほうが長いときは選んだ間隔）。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
@@ -719,6 +722,12 @@ const CURTAIN = {
   // 月ごとに晴れ・曇雨の高いほう。外気（鹿沼のめやす）が一晩じゅう「設定＋この値」より高い予報なら、暖房はほとんど動かないとみなす
   heaterMargin: { 10: 0.2, 11: -1.0, 12: -3.5, 1: -4.8, 2: -3.3, 3: -2.4, 4: 0.0 },
   heaterMarginOther: 0.2,                  // 5〜9月（記録を取っていない月）は10月と同じ
+  // 冷える夕方（2026-12-22 から。ユーザー指摘：12/21 に目安が 16:45 と出たが、16:15 に15℃にしても開けたままでは13℃を保てず 16:25 に閉めた）。
+  // 日没の（1段目の設定 − 外気・鹿沼めやす）がこの値以上なら、開けたままでは暖房機が追いつかないとみなし、暖房の動き出し（遅め）を待たない。
+  // 日没から閉めてよい答えなら、ラクソスは日没を15分に切り捨てた時刻にする（閉めたあとの止まりの判定はそのまま効く）。
+  // 10℃の出どころ：閉めていた夜（12/18・12/21）の入り切りから、暖房機の力は室温を1分に0.18〜0.19℃上げる分。12/21 の開けたままは
+  // 暖房が点いていても1分に0.07℃下がった（逃げる熱がその約1.4倍）→ 晴れの夕方に開けたまま保てるのは差およそ9〜10℃まで。くもりの夕方は未確認で同じ値
+  coldDT: 10,
   humidMonths: [2, 3],                     // 晴れた日の夜に湿度がたまりやすい月
 
   // ---- 閉めたあとに暖房が止まっている時間の見込み（2026-11 の検証。画面下「計算の考え方」）----
@@ -1196,7 +1205,7 @@ const floor15 = h => Math.floor(h * 4 + 1e-9) / 4;   // 15分単位に切り捨�
 /* カーテンのタイマーは15分単位なので、時刻を15分にそろえる（2026-11-07 ユーザー決定）。
    ラクソスは切り上げ（遅め＝暖房が動く側、厳しめ）。テンパは閉める時刻を切り捨て
    （閉めている時間が長くなる側＝甘め）。テンパはラクソスより先には閉められないので、前になるときはラクソスと同じ時刻にする */
-const tempa15 = (luxH, h) => Math.max(floor15(h), ceil15(luxH));
+const tempa15 = (luxShown, h) => Math.max(floor15(h), luxShown);   // luxShown は画面に出すラクソスの時刻（15分にそろえたあと）
 
 /* ---- 閉めたあとに暖房が止まっている時間の見込み ----
    state は "open"（開けたまま）/ "lux"（ラクソスだけ）/ "both"（2層とも） */
@@ -1484,7 +1493,7 @@ function luxFrom(tab, predMin, predLong, minH, i) {
    （段を下げた直後の1回は1時間以内）になる最初の時刻（朝まで閉めるので、いちばん早い時刻が閉めて減る熱もいちばん大きい）。
    { h, worst（閉めてからのふだんの止まりの最長）, drop（閉めてから段を下げた直後の止まりのいちばん長いもの）}／
    閉めない { h: null, why: "never", worst, worstH, allOff } */
-function tempaPlan(tab, luxH, predMin, predLong) {
+function tempaPlan(tab, luxH, predMin, predLong, luxShown = ceil15(luxH)) {
   const P = tab.pts, k0 = idxAt(tab, luxH);
   let i = P.length;
   while (i > k0 && !tempaBad(tab, P[i - 1], predMin, predLong)) i--;
@@ -1496,7 +1505,7 @@ function tempaPlan(tab, luxH, predMin, predLong) {
   const pts = P.slice(i);
   const wst = maxOf(pts.filter(p => !dropsOn(tab, p, y => y.gap.both).length), p => p.m.both);
   const dr = maxOf(tab.drops.filter(y => y.d >= pts[0].h - 1e-9), y => y.gap.both);
-  return { h: tempa15(luxH, Math.max(P[i].h, luxH)), worst: wst ? wst.m.both : null,
+  return { h: tempa15(luxShown, Math.max(P[i].h, luxH)), worst: wst ? wst.m.both : null,
            drop: dr ? { d: dr.d, stage: dr.stage, min: dr.gap.both } : null };
 }
 
@@ -1683,7 +1692,9 @@ function closeSetup(date, r, fc) {
   const startT = start ? ceil5(start.p75 !== null ? start.p75 : start.p50) : null;
   const noStart = late || start ? null
     : startWhy.why === "range" ? { h: null, why: "range", lastH: startWhy.lastH } : { h: null, why: "noheat" };
-  return { fromH, late, o, sky, dT, margin, start, startWhy, startT, noStart };
+  // 冷える夕方：開けたままでは暖房が追いつかないので、動き出しを待たない（CURTAIN.coldDT。日没の予報があるときだけ）
+  const cold = !late && dT >= CURTAIN.coldDT;
+  return { fromH, late, o, sky, dT, margin, start, startWhy, startT, noStart, cold };
 }
 
 /* 閉める時刻（式 vkey）：{ luxous, tempa }。su は closeSetup の結果、predMin は選んだ間隔の見込みの上限 */
@@ -1692,14 +1703,16 @@ function closePlan(date, r, fc, predMin, vkey, su) {
   if (su.noStart) return { luxous: su.noStart, tempa: su.noStart };
   const tab = nightTable(fc, date, r, vkey, su.fromH);
   if (tab.range) { const x = { h: null, why: "range", lastH: tab.lastH }; return { luxous: x, tempa: x }; }
-  const lux = luxousPlan(tab, predMin, predLong, su.late ? -Infinity : su.startT);
+  const lux = luxousPlan(tab, predMin, predLong, su.late || su.cold ? -Infinity : su.startT);
   // 時刻は15分に切り上げる（rawH は切り上げる前。テンパと段を上げる計算に使う）
   const held = lux.held ? { ...lux.held, rawH: lux.held.h, h: ceil15(lux.held.h) } : null;
   if (lux.h === null) return { luxous: { ...lux, held }, tempa: { h: null, why: "lux" } };
-  const h = ceil15(lux.h);
+  // 冷える夕方で、日没から閉めてよい答えなら、日没を15分に切り捨てた時刻（12/21 は暖房が日没の6分前に点いた）
+  const early = su.cold && lux.h <= su.fromH + 1e-9;
+  const h = early ? floor15(su.fromH) : ceil15(lux.h);
   // 15分に切り上げると待つ前と同じ時刻になるなら、待つことにはならないので held は外す
-  return { luxous: { ...lux, rawH: lux.h, h, held: held && held.h < h - 1e-9 ? held : null },
-           tempa: tempaPlan(tab, lux.h, predMin, predLong) };
+  return { luxous: { ...lux, rawH: lux.h, h, early, held: held && held.h < h - 1e-9 ? held : null },
+           tempa: tempaPlan(tab, lux.h, predMin, predLong, h) };
 }
 
 /* カーテンの目安をまとめて出す。wxClear は③で快晴を選んでいるか（日中の予報が無いときの代わり）、
@@ -1724,7 +1737,7 @@ function curtainPlan(date, r, fc, wxClear, predMin) {
   const day = fc.weather.filter(x => x.t0 >= msAt(date, 9) && x.t0 < msAt(date, 15));
   const sunnyDay = day.length ? day.some(x => x.w.includes("晴")) : wxClear;
   return { fromH: su.fromH, late: su.late, o: su.o, sky: su.sky, dT: su.dT, margin: su.margin, start: su.start, startWhy: su.startWhy,
-           luxous, tempa, ref, raise, predMin, c5, c8,
+           cold: su.cold, luxous, tempa, ref, raise, predMin, c5, c8,
            caution: CURTAIN.humidMonths.includes(month) && sunnyDay };
 }
 
@@ -2438,7 +2451,8 @@ function renderCurtain(g, r) {
   const lowStages = lowWindow(r).map(x => stg(x.i)).join("・");
   const subLux = x => {
     if (x.h === null) return subNone(x);
-    const s = [(x.held ? "一番低い段も" + L.label + "以内に収まるまで待つ（下の枠）。" : x.waited ? "暖房が動き出す見込み（遅め）まで待つ。" : "") +
+    const s = [(x.held ? "一番低い段も" + L.label + "以内に収まるまで待つ（下の枠）。" : x.early ? "冷える夕方なので、暖房の動き出しを待たずに日没ごろ閉める（下の枠）。"
+      : x.waited ? "暖房が動き出す見込み（遅め）まで待つ。" : "") +
       (x.worst !== null ? "閉めてから朝まで、暖房が止まるのは長くて" + min(x.worst) + "の見込み" : "閉めてから朝までの見込み")];
     x.drops.forEach(d => s.push(hhmm(d.d) + " に" + stg(d.stage) + "へ下げた直後は" + min(d.min)));
     if (x.low && x.low.min > p.predMin) s.push(lowStages + "の間は長くて" + min(x.low.min) + "（" + L.label + "以内ならよい段）");
@@ -2458,6 +2472,14 @@ function renderCurtain(g, r) {
     return '<button type="button" data-raise="' + T + '" data-idx="' + rz.idx.join(",") + '">' + rz.idx.map(stg).join("・") + "を " + c1(T) + "℃ にする" +
       "<small>" + what + "・日平均の見込み +" + c1(up) + "℃</small></button>";
   };
+  // 冷える夕方（2026-12-22 から）：開けたままでは暖房が追いつかないので、動き出しを待たずに閉める
+  const coldBox = !p.cold ? "" :
+    '<div class="short">開けたままでは暖房が追いつかない夕方です' +
+    "<small>日没の外気（鹿沼めやす）が1段目の設定より" + c1(p.dT) + "℃低い見込みです。" + CURTAIN.coldDT +
+      "℃以上低いと、カーテンを開けたままでは暖房が動いても室温が下がり続けます（2026年12月21日は、暖房が点いてからも16:20〜16:30に13.7→13.0℃）。" +
+      "そこで、暖房が動き出すのを待たずに閉める時刻にしています" +
+      (p.luxous.early ? "（ラクソスは日没 " + hhmm(r.sunset) + " を15分に切り捨てた時刻）" : "") + "。" +
+      "室温が設定を割りはじめたら、この時刻より前でもすぐ閉めてください。</small></div>";
   // 一番低い段のためにラクソスを待つ・閉めない夜（2026-12-09 から。それまではここで赤い時刻と「閉めないか、設定を上げて」の注意を出していた）：
   // 早く閉めるとどうなるか、閉めなければどうか、早く閉めたいときに段を何℃にすればよいか
   const hd = p.luxous.held;
@@ -2512,7 +2534,7 @@ function renderCurtain(g, r) {
       row("1層目 ラクソス", subLux(p.luxous), t(p.luxous)) +
       row("2層目 テンパ", subTem(p.tempa), t(p.tempa)) +
     "</ul>" +
-    heldBox + strictBox +
+    coldBox + heldBox + strictBox +
     '<p class="hint">閉めたあとも暖房が' + F.label + "は動く（" + CURTAIN.variants[CURTAIN.variantMain].label + "で、止まっている時間の見込みが" +
       F.predMin + "分以内）と見込める、いちばん早い時刻です。ラクソスもテンパも、閉めたら朝まで開けません。" +
       (L.predMin > F.predMin
