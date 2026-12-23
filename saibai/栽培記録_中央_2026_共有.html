@@ -316,6 +316,12 @@ a.mini:hover { background: var(--panel-sunk); }
 .corr span { font-size: 12px; color: var(--ink-soft); }
 .corr .weak b { color: var(--ink-faint); }
 
+/* シーズンの合計などの数字の並び。幅に合わせて横に詰め、狭い画面では折り返します */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px 20px; }
+.stat { border-left: 2px solid var(--line); padding-left: 12px; }
+.stat b { display: block; font-family: var(--mono); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.stat span { font-size: 12px; color: var(--ink-soft); }
+
 /* ---------- 前年比 ---------- */
 .dlt {
   display: block;
@@ -3430,7 +3436,7 @@ HK
 <section class="panel">
   <h2>この書き出しについて</h2>
   <div class="meta">
-    <span><b>作成</b> 2026年12月22日 10:26</span>
+    <span><b>作成</b> 2026年12月23日 15:29</span>
     <span><b>作業記録</b> 作業記録/2027作業記録.xlsx</span><span><b>センサーCSV</b> 16ファイル（4週記録中央_202507.csv 〜 4週記録中央_202612.csv）</span><span><b>日の出日の入</b> 日の出日の入 シート</span><span><b>収量記録</b> 作業記録/2027収量記録.xlsx</span>
   </div>
   <p class="printhint" style="margin-top:10px">このファイルは単独で開けます。Dropbox に置けばスマホからそのまま閲覧できます。</p>
