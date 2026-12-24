@@ -540,7 +540,7 @@ footer a{color:var(--muted)}
 
     <h3>カーテンを開けたままでも暖房が止まりがちな夜（④）</h3>
     <ul>
-      <li>予報がある今日・明日は、<b>カーテンを開けたまま</b>での「暖房が止まってから次に点くまで」を、⑤と同じ式で夜じゅう5分ごとに見込みます。上限も⑤と同じで、ふだんは選んだ間隔（30分など）、一番低い段の間と段を下げた直後の1回は1時間です</li>
+      <li>予報がある今日・明日は、<b>カーテンを開けたまま</b>での「暖房が止まってから次に点くまで」を、⑤と同じ式で夜じゅう5分ごとに見込みます。上限も⑤と同じで、ふだんは選んだ間隔（30分など）、一番低い段の間は1時間、段を下げた直後の1回は2時間です（2026年12月24日から。それまでは1時間。1時間を超えて2時間までの下げは、⑤の注意で知らせます）</li>
       <li>見るのは、暖房が動き出す見込みの遅め（⑤の下に出ている時刻）から日の出1時間前までです。外れる時間帯があれば、④の4段の下に黄色の枠で出し、外れる段ごとに「何℃にすれば開けたままで収まるか」をボタンで出します（0.5℃ずつ16℃まで試す）。外気が一晩じゅう暖房の動き出す目安より高い夜は、「一晩じゅうほとんど動かない」と出します</li>
       <li>設定を上げるかわりに、換気を薄く開けて暖房が動くようにする手もあります。ただ、換気をどれだけ開ければよいかは、天窓の開きと換気の量の記録が無いので、アプリでは見込めません</li>
       <li>開けたままの止まりの見込みは、11月の記録と晴れ1.1倍・くもり0.95倍で合っていて、閉めた状態より当てになります。ただし段を下げた直後の止まりは、カーテンを閉めた夜の記録で実際のほうが長めでした。くもり・雨の分は長く見込むように直しましたが（2026年12月16日から。⑤の説明）、晴れの夜は直していないので、短めに見込んでいるおそれがあります（警告が出にくい側）</li>
@@ -556,13 +556,15 @@ footer a{color:var(--muted)}
       境目は、カーテンを閉めていた夜の入り切りから見た暖房機の力（室温を1分に0.18〜0.19℃上げる分。設定15・13・11℃の3区間でそろった）と、12月21日の開けたままの逃げる熱（その約1.4倍）から、晴れの夕方に開けたまま保てる差を9〜10℃と見積もった値です。はじめは10℃にしましたが、12月23日に9℃へ下げました。12月22日（晴れ、1段目16℃）は見込みの差が9.9℃でわずかに届かず目安は17:00でしたが、16:30に閉めても暖房は20〜30分おきに動き、室温は15.6℃を割りませんでした。日没ごろの鹿沼は見込みより約2.5℃低く（宇都宮より4.5℃低い。晴れの12月の平均は16時−0.8℃・17時−2.8℃）、実際の差は約12.7℃でした。9℃に下げて新たに入る11月29日（見込み9.3℃）も、開けたままでは設定15.5℃に対して15.2〜15.6℃とぎりぎりでした。開けたままの記録は少なく、くもりの夕方は確かめていません。過去3冬では、日没の鹿沼が5℃以下（1段目15℃で差10℃以上）の夕方が12月14%・1月34%・2月35%・3月12%ありました。</p>
     <p>そこで、予報の5分ごとに「そのカーテンを閉めた状態で、暖房が消えてから次に点くまでの時間（止まっている時間）」を見込みます。暖房の設定の段を下げた直後は、室温が「前の設定＋1℃」から「新しい設定−1℃」まで下がるあいだ暖房が止まり続けるので、この<b>下げた直後の止まり</b>も、同じ式で室温を1分ずつ追って見込みます。過去2冬（2024〜2026年度、中央・東）に夜中に設定を下げた422回では、下げた直後の止まりは「下げた後のふだんの止まり ×（下げ幅＋2℃）÷ 2℃」とよく合いました（実際÷見込みの中央値0.97）。止まりの中央値は45分、90%は90分以内でした（1時間を超えることは珍しくありません）。ただ、2026年11月の閉めた時刻の記録（中央26回）では、実際が見込みの中央値1.5倍と長めで、1時間を超えたのが18回ありました。そこで<b>くもり・雨のときだけ、下げた直後は熱容量を1.5倍にして追います</b>（2026年12月16日から）。段を下げたあとは地面の表面なども一緒に冷えて、室温が下がるのに時間がかかるためです。くもり・雨の閉めた夜の4回は、実際が85〜175分、直す前の見込みは45〜73分でした。晴れの夜は、閉める時刻がおおむね合っているので直していません（閉めた夜の11回のうち5回は1時間を超えていて、下げた直後の見込みは短めに出ることがあります）。</p>
     <ul>
-      <li><b>ラクソス</b>：一度閉めたら朝まで開けません（開けるとカーテンの上の冷気が下りてくるため）。ラクソスだけ閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと条件を満たす</b>最初の時刻を出します。条件は、ふだんは選んだ間隔に1回、<b>一番低い段（1段目より下げた段のうち、いちばん低い温度の段）の間と、段を下げた直後の1回は1時間に1回</b>暖房が動くことです（選んだ間隔のほうが長いときは選んだ間隔）。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
+      <li><b>ラクソス</b>：一度閉めたら朝まで開けません（開けるとカーテンの上の冷気が下りてくるため）。ラクソスだけ閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと条件を満たす</b>最初の時刻を出します。条件は、ふだんは選んだ間隔に1回、<b>一番低い段（1段目より下げた段のうち、いちばん低い温度の段）の間は1時間に1回、段を下げた直後の1回は2時間以内</b>に暖房が動くことです（選んだ間隔のほうが長いときは選んだ間隔）。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
+      <li><b>段を下げた直後は2時間まで</b>（2026年12月24日から。それまでは一番低い段と同じ1時間）：1時間のままでは、下げ幅の大きい夜にラクソスを閉める時刻が夜中まで遅れました（12月23日の予報で、手で 16/15.5/12.5/13℃ にすると 17:30 → 1:15）。下げた直後の止まりが1時間を超える見込みなら、⑤に「段を下げた直後に、暖房が1時間を超えて止まる見込みです」の枠を出します（何時に何段目へ下げた直後か、そのときのカーテンの状態、止まりの見込み）。止まっている間は湿度が上がりやすいので、気になる夜は下げ幅を小さくしてください</li>
+      <li><b>下げ幅を小さくする案</b>（同じ日から）：その枠に、<b>下げる前の段を下げ、下げたあとの段を上げる</b>案をボタンで出します（例：2段目 15.5→15.0℃・3段目 12.5→13.0℃）。0.5℃きざみで、それぞれ2℃まで試し、①その下げの直後の止まりが1時間以内に収まる ②ほかの下げで1時間を超えるものが増えない ③ラクソス・テンパを閉める時刻が遅れない ④日平均の見込みの差が0.1℃以内 ⑤決まりごと（下の4段の決め方）から新しく外れない、の5つを満たす組のうち、動かす幅のいちばん小さいもの（同じなら日平均の差の小さいもの）です。両方を動かす組で収まらないときは、片方だけを動かす組（日平均の差は同じく0.1℃以内）を出します。どちらも無ければ「見つかりませんでした」と出します（前の段を下げると、その段で暖房が止まりやすくなってカーテンを閉める時刻が遅れるか、その前からの下げ幅が大きくなるため。過去の41夜で確かめると、1時間を超える下げのうち案が出るのは、両方を動かす組で約4割、片方だけも含めて約7割でした）。押すと④の手直しに入ります（「計算どおりの4段にもどす」で取り消せます）。前夜半を高く・後夜半を低くする差は少し縮みます</li>
       <li>時刻の欄に出すのは、<b>一番低い段も含めて上限以内に収まる時刻だけ</b>です。一番低い段で1時間を超えて止まる見込みの夜は、収まる時刻まで待つ時刻を出し、どの時刻からでも収まらなければ「閉めない」と出します（2026年12月9日から。それまでは赤い時刻と「閉めないか、設定を上げて調整してください」を並べて出していました。12月5日に直したのは「朝まで止まる」夜だけで、70分のように1時間を少し超える夜は赤い時刻のままでした）。一番低い段へ下げた直後の止まりが、その段のうちに終わらず次の段まで続く見込みのときも外れとみなします（12月5日から）</li>
       <li>待つ・閉めない夜は、下に枠を出します：一番低い段を問わなければ閉められる時刻に閉めると何時ごろ何分止まるか、閉めない場合の止まり、その時刻に閉めたいときに段を何℃に上げればよいか（ボタン）。ボタンを押すと④の手直しとしてその温度にし、計算し直します（夜の平均・日平均の見込みも上がります。④の「計算どおりの4段にもどす」で取り消せます）。一番低い段で選んだ間隔を外れる（1時間以内ではある）夜は、何℃なら選んだ間隔も満たすかを出します。上げられるのは前の段の温度まで、4段目より3℃高いところまでです（12月23日までは2℃）</li>
-      <li><b>テンパ</b>：ラクソスと同じく、<b>一度閉めたら朝まで開けません</b>（開け閉めを頻繁にしないため。2026年12月5日から。11月9日〜12月4日は、夜中に1回開けて閉め直せる「区間2つまで」にしていました）。ラクソスを閉めたあとで、2層とも閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと</b>止まりが選んだ間隔以内（段を下げた直後の1回は1時間以内）になる最初の時刻を出します。下げた直後の止まりが1時間を超える見込みなら、その止まりが終わるまでは閉めません。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
+      <li><b>テンパ</b>：ラクソスと同じく、<b>一度閉めたら朝まで開けません</b>（開け閉めを頻繁にしないため。2026年12月5日から。11月9日〜12月4日は、夜中に1回開けて閉め直せる「区間2つまで」にしていました）。ラクソスを閉めたあとで、2層とも閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと</b>止まりが選んだ間隔以内（段を下げた直後の1回は2時間以内。12月24日までは1時間）になる最初の時刻を出します。下げた直後の止まりが2時間を超える見込みなら、その止まりが終わるまでは閉めません。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
     </ul>
     <p>タイマーは15分単位なので、ラクソスは15分単位に切り上げ（遅め＝暖房が動く側）、テンパは切り捨て（閉めている時間が長くなる側）にそろえます（テンパがラクソスより前になるときはラクソスと同じ時刻）。</p>
-    <p>見込みの上限は、選んだ間隔そのまま（30分に1回なら30分）です。一番低い段の間と段を下げた直後は1時間です（2026年11月12日から。それまでは選んだ間隔の3分の2〔30分に1回なら20分〕にしていましたが、カーテンを閉めた状態の見込みが実際より短く出ていたのと合わさって、晴れの夜の2層は甘く、くもりの夜のラクソスは厳しくなっていました）。</p>
+    <p>見込みの上限は、選んだ間隔そのまま（30分に1回なら30分）です。一番低い段の間は1時間、段を下げた直後は2時間です（段を下げた直後は2026年12月24日に1時間から2時間へ）。上限を間隔そのままにしたのは2026年11月12日からです（それまでは選んだ間隔の3分の2〔30分に1回なら20分〕にしていましたが、カーテンを閉めた状態の見込みが実際より短く出ていたのと合わさって、晴れの夜の2層は甘く、くもりの夜のラクソスは厳しくなっていました）。</p>
     <div class="eq">止まっている時間 ＝ ハウスの熱容量 × 2℃ ÷ ハウスから逃げる熱</div>
     <ul>
       <li>2℃は、暖房機が設定−1℃で点き、設定＋1℃で消える幅です</li>
@@ -749,10 +751,17 @@ const CURTAIN = {
   freqDefault: "30", freqKey: "htf_yaon_freq",   // 既定は30分に1回（2026-11-04 ユーザー決定）。選んだものはこの端末に覚えさせる
   checkUntilBeforeRiseH: 1,                // 日の出の1時間前まで確かめる
   hystC: 2,                                // 暖房機は 設定−1℃で点き、設定＋1℃で消える
-  // 一番低い段（1段目より下げた段のうち最も低い段）の間と、段を下げた直後の1回の止まりは「1時間に1回」動けばよい
+  // 一番低い段（1段目より下げた段のうち最も低い段）の間の止まりは「1時間に1回」動けばよい
   // （2026-11-09 に2時間で決め、2026-11-10 にユーザーが「甘すぎる」として1時間に変更）。見込みも1時間（2026-11-12 から。それまでは40分）。
   // 選んだ間隔のほうが長い（1時間半に1回）ときは、選んだ間隔で見る
   longGap: { label: "1時間", maxOffMin: 60, predMin: 60 },
+  // 段を下げた直後の1回の止まりは「2時間」まで閉めてよい（2026-12-24 ユーザー決定。それまでは一番低い段と同じ1時間）。
+  // 1時間のままでは、下げ幅の大きい夜にラクソスを閉める時刻が夜中まで遅れた（12/23 の予報で、手で 16/15.5/12.5/13 にすると 17:30 → 1:15）。
+  // longGap（1時間。選んだ間隔のほうが長ければそちら）を超える見込みなら、⑤に注意と「下げ幅を小さくする案」を出す
+  dropGap: { label: "2時間", predMin: 120 },
+  // 下げ幅を小さくする案（2026-12-24 から。ユーザー依頼「前の段を少し下げ、後の段を少し上げて、平均温度は同じくらいに」）：
+  // 下げる前の段を下げ、下げたあとの段を上げる（どちらも RULE.stepC きざみで maxC まで）。日平均の見込みの差が meanTolC 以内の組だけ出す
+  dropFix: { maxC: 2, meanTolC: 0.1 },
   // テンパもラクソスと同じく、一度閉めたら朝まで開けない（2026-12-05 ユーザー決定「開け閉めを頻繁にしない方がいい」。
   // 11-09〜12-04 は「区間2つまで・1時間以上」にしていた）
   // 物理の式（狩野 敦「温室の熱収支」の資料）：止まっている時間 ＝ 熱容量 × hystC ÷ 逃げる熱
@@ -1355,10 +1364,15 @@ function offMinAt(fc, date, r, state, h, vkey) {
 }
 
 /* ---- 夜じゅうの止まり時間の見込みと、閉める・開ける時刻（2026-11-09 から）----
-   ・ラクソスは一度閉めたら朝まで開けない（開けるとカーテンの上の冷気が下りてくる）。一番低い段の間と、段を下げた直後の1回は
-     1時間以内に暖房が動けばよい（2026-11-10 に2時間から変更。見込みも1時間、2026-11-12 から）。それを超える夜は注意を出し、閉めない／その段を上げる、で調整する
-   ・テンパも一度閉めたら朝まで開けない（2026-12-05 から。11-09〜12-04 は区間2つまで）。止まりは選んだ間隔で見る（段を下げた直後だけ1時間）
+   ・ラクソスは一度閉めたら朝まで開けない（開けるとカーテンの上の冷気が下りてくる）。一番低い段の間は1時間以内に暖房が動けばよい
+     （2026-11-10 に2時間から変更。見込みも1時間、2026-11-12 から）。それを超える夜は待つ／閉めない／その段を上げる、で調整する
+   ・段を下げた直後の1回は2時間以内（2026-12-24 から。それまでは1時間）。1時間を超える見込みなら⑤に注意と下げ幅を小さくする案を出す
+   ・テンパも一度閉めたら朝まで開けない（2026-12-05 から。11-09〜12-04 は区間2つまで）。止まりは選んだ間隔で見る（段を下げた直後だけ2時間）
    ・止まり時間は2種類：①入り切りが落ち着いた状態（offMinAt）②段を下げた直後（dropGapMin） */
+
+/* 止まりの上限 [分]：一番低い段（longGap）と、段を下げた直後の1回（dropGap）。どちらも選んだ間隔 predMin より短くはしない */
+const longLimitOf = predMin => Math.max(CURTAIN.longGap.predMin, predMin);
+const dropLimitOf = predMin => Math.max(CURTAIN.dropGap.predMin, predMin);
 
 /* 一番低い段の時間帯 [{ i（段の番号0〜3）, t, a, b }]。1段目より下げた段のうち、いちばん低い温度の段（同じ温度が続けばどちらも）。
    1段目から下げない夜（全段同じなど）は無し */
@@ -1470,16 +1484,17 @@ function lowEnd(tab, h) {
 }
 
 /* ラクソスを閉めた状態で、点 p が外れるか。full=false は「一番低い段の1時間」を問わない（注意を出す夜を見分けるため）。
-   一番低い段は1時間（predLong）、ほかは選んだ間隔（predMin）。段を下げた直後の1回は、どの段も1時間。
+   一番低い段は1時間（predLong）、ほかは選んだ間隔（predMin）。段を下げた直後の1回は、どの段も2時間（dropLimitOf。2026-12-24 から。それまでは1時間）。
    ただし full=false でも、一番低い段へ下げた直後の止まりが一番低い段のうちに終わらない（次の段まで、または朝まで点かない）なら外れ
    （2026-12-05。それまでは問わなかったので、下げた直後に朝まで点かない夜に、次の段の判定まで隠れていた） */
 function luxBad(tab, p, predMin, predLong, full) {
+  const predDrop = dropLimitOf(predMin);
   return badAt(tab, p, "lux", "open",
-    x => (x.low && !full && x.d + x.gap.lux / 60 <= lowEnd(tab, x.d) + 1e-9) || x.gap.lux <= predLong,
+    x => (x.low && !full && x.d + x.gap.lux / 60 <= lowEnd(tab, x.d) + 1e-9) || x.gap.lux <= predDrop,
     q => (q.low && !full) || q.m.lux <= (q.low ? predLong : predMin));
 }
-/* 2層とも閉めた状態で、点 p が外れるか。止まりは選んだ間隔（段を下げた直後の1回だけ1時間） */
-const tempaBad = (tab, p, predMin, predLong) => badAt(tab, p, "both", "lux", x => x.gap.both <= predLong, q => q.m.both <= predMin);
+/* 2層とも閉めた状態で、点 p が外れるか。止まりは選んだ間隔（段を下げた直後の1回だけ2時間） */
+const tempaBad = (tab, p, predMin) => badAt(tab, p, "both", "lux", x => x.gap.both <= dropLimitOf(predMin), q => q.m.both <= predMin);
 
 /* ラクソスを閉める時刻（一度閉めたら朝まで）。minH より前にはしない（暖房が動き出す見込みの遅め）。
    時刻は、一番低い段も含めて止まりが上限以内に収まる最初の時刻。無ければ閉めない。
@@ -1512,10 +1527,13 @@ function luxFrom(tab, predMin, predLong, minH, i) {
   const steady = R.filter(p => !dropsOn(tab, p, x => x.gap.lux).length);
   const normal = maxOf(steady.filter(p => !p.low), p => p.m.lux), lowPt = maxOf(steady.filter(p => p.low), p => p.m.lux);
   const drops = tab.drops.filter(x => x.d + x.gap.open / 60 > R[0].h + 1e-9).map(x => ({ ...x, min: x.gap.lux }));
-  // 1時間を超える見込み（一番低い段の間、または一番低い段へ下げた直後）。いちばん長いもの
+  // 上限を超える見込み（一番低い段の間は predLong、一番低い段へ下げた直後は2時間）。いちばん長いもの。
+  // 下げた直後は2時間まで認めるので（2026-12-24 から）、2時間以内の下げを「待つわけ」に出さないよう、上限を超えたものから選ぶ
+  // （超えたものが見つからない端の場合は、これまでどおり長いもの）
   const longs = [...(lowPt ? [{ min: lowPt.m.lux, h: lowPt.h, kind: "steady" }] : []),
                  ...drops.filter(x => x.low).map(x => ({ min: x.min, h: x.d, kind: "drop" }))];
-  const caution = R.some(p => luxBad(tab, p, predMin, predLong, true)) ? maxOf(longs, x => x.min) : null;
+  const over = longs.filter(x => x.min > (x.kind === "drop" ? dropLimitOf(predMin) : predLong) + 1e-9);
+  const caution = R.some(p => luxBad(tab, p, predMin, predLong, true)) ? maxOf(over.length ? over : longs, x => x.min) : null;
   // 閉めない場合の一番低い段の止まり（ふだんと下げた直後の長いほう）
   const lowOpen = maxOf([...R.filter(p => p.low && !dropsOn(tab, p, x => x.gap.open).length).map(p => ({ min: p.m.open, h: p.h })),
                          ...tab.drops.filter(x => x.low && x.d >= R[0].h - 1e-9).map(x => ({ min: x.gap.open, h: x.d }))], x => x.min);
@@ -1525,13 +1543,13 @@ function luxFrom(tab, predMin, predLong, minH, i) {
 
 /* テンパ（2層）を閉める時刻。一度閉めたら朝まで開けない（2026-12-05 から。11-09〜12-04 は区間2つまで）。
    ラクソスを閉めた時刻 luxH より後で、2層とも閉めた状態で、閉めてから日の出の1時間前まで「ずっと」止まりが選んだ間隔以内
-   （段を下げた直後の1回は1時間以内）になる最初の時刻（朝まで閉めるので、いちばん早い時刻が閉めて減る熱もいちばん大きい）。
+   （段を下げた直後の1回は2時間以内。2026-12-24 までは1時間）になる最初の時刻（朝まで閉めるので、いちばん早い時刻が閉めて減る熱もいちばん大きい）。
    { h, worst（閉めてからのふだんの止まりの最長）, drop（閉めてから段を下げた直後の止まりのいちばん長いもの）}／
    閉めない { h: null, why: "never", worst, worstH, allOff } */
 function tempaPlan(tab, luxH, predMin, predLong, luxShown = ceil15(luxH)) {
   const P = tab.pts, k0 = idxAt(tab, luxH);
   let i = P.length;
-  while (i > k0 && !tempaBad(tab, P[i - 1], predMin, predLong)) i--;
+  while (i > k0 && !tempaBad(tab, P[i - 1], predMin)) i--;
   if (i >= P.length) {
     const R = P.slice(k0), x = maxOf(R, q => q.m.both);
     return { h: null, why: "never", worst: x.m.both, worstH: x.h, allOff: R.every(q => q.m.both === Infinity) };
@@ -1625,7 +1643,8 @@ function stageRuleNotes(r) {
 /* ---- カーテンを開けたままでも暖房が止まりがちな夜（2026-11-30 から。ユーザーの依頼）----
    設定するときに、カーテンを開けていても暖房が「選んだ間隔に1回」動かない時間帯があれば④で知らせる
    （設定を上げるか、換気を薄く開けて暖房を動かすかを考えるため）。⑤と同じ式（既定の式）・同じ上限（ユーザー決定）：
-   ふだんは選んだ間隔、一番低い段の間と段を下げた直後の1回は1時間。見るのは暖房が動き出す見込み（遅め）から日の出1時間前まで
+   ふだんは選んだ間隔、一番低い段の間は1時間、段を下げた直後の1回は2時間（2026-12-24 から。それまでは1時間。
+   1時間を超えて2時間までの下げは、⑤の「段を下げた直後に1時間を超えて止まる」の注意で知らせる）。見るのは暖房が動き出す見込み（遅め）から日の出1時間前まで
    （17時の発表で日没を含まないときは予報の始まりから）。開けたままの止まりの見込みは、11月の記録で晴れ1.1倍・くもり0.95倍と合っていた。
    ただし段を下げた直後の止まりは、閉めた状態では実際のほうが長かった（11/23〜25）ので、開けたままでも短めに見込んでいるおそれがある。
    返す値：{ kind: "ok", from }／{ kind: "noheat" }（一晩じゅうほとんど動かない）／{ kind: "range" }（予報が足りない）／
@@ -1635,7 +1654,7 @@ function openPlan(date, r, fc, predMin) {
   const su = closeSetup(date, r, fc);
   if (su.noForecast) return { kind: "range" };
   if (su.noStart) return { kind: su.noStart.why === "range" ? "range" : "noheat" };
-  const predLong = Math.max(CURTAIN.longGap.predMin, predMin);
+  const predLong = longLimitOf(predMin), predDrop = dropLimitOf(predMin);
   const from = su.late ? su.fromH : Math.max(su.fromH, su.startT);
   // 4段 rr で、from 以降の5分ごとの点が外れるか。{ h, stage, bad, min（その点の止まり）, drop } の配列（予報が足りなければ null）。
   // 「1時間でよい段」はその4段で決める（一番低い段を上げると、一番低い段が別の段に移るので、押したあとの見え方とそろえる）
@@ -1647,7 +1666,7 @@ function openPlan(date, r, fc, predMin) {
       const on = dropsOn(tab, p, x => x.gap.open), dr = on.length ? maxOf(on, x => x.gap.open) : null;
       const h = dr ? Math.max(p.h, dr.d) : p.h;
       return { h, stage: stageIdxAt(rr, h), drop: dr ? dr.d : null, min: dr ? dr.gap.open : p.m.open,
-               bad: badAt(tab, p, "open", "open", x => x.gap.open <= predLong, q => q.m.open <= (q.low ? predLong : predMin)) };
+               bad: badAt(tab, p, "open", "open", x => x.gap.open <= predDrop, q => q.m.open <= (q.low ? predLong : predMin)) };
     });
   };
   const pts = scan(r);
@@ -1699,6 +1718,80 @@ function raiseOptions(fc, date, r, vkey, fromH, luxH, predMin, predLong) {
   return { idx, from: r.temps[idx[0]], x, y, cap };
 }
 
+/* ---- 段を下げた直後に1時間を超えて止まる見込みの注意と、下げ幅を小さくする案（2026-12-24 から）---- */
+
+/* 段を下げるたびの、下げた直後の止まり [{ d（下げる時刻）, stage（下げたあとの段 1〜3）, fromC, toC, state, min（分）}]。
+   cp はその4段のカーテンの目安（closePlan の答え）。止まりは下げた時刻のカーテンの状態で見込み、その止まりの間に次のカーテンを
+   閉める目安なら、閉めたあとの状態で見込む（判定の badAt と同じ見方：止まっている間に閉めれば、その状態の止まりが続く） */
+function dropStatesOf(tab, cp) {
+  const order = ["open", "lux", "both"], at = [cp.luxous.h, cp.tempa.h];   // ラクソス・テンパを閉める時刻（閉めなければ null）
+  return tab.drops.map(x => {
+    let k = 0;
+    while (k < 2 && at[k] !== null && at[k] !== undefined && at[k] < x.d + x.gap[order[k]] / 60 - 1e-9) k++;
+    return { d: x.d, stage: x.stage, fromC: x.fromC, toC: x.toC, state: order[k], min: x.gap[order[k]] };
+  });
+}
+/* そのうち、一番低い段と同じ上限（1時間。選んだ間隔のほうが長ければそちら）を超えるもの */
+const longDropsOf = (tab, cp, predMin) => dropStatesOf(tab, cp).filter(x => x.min > longLimitOf(predMin) + 1e-9);
+
+/* 下げ幅を小さくする案。段を下げた直後に1時間を超えて止まる見込みの下げ ld について、下げる前の段（ld.stage − 1）を a℃下げ、
+   下げたあとの段（ld.stage）を b℃上げた4段（a・b とも stepC きざみで dropFix.maxC まで。まず両方とも動かす組を探し、無ければ片方だけ）で⑤の目安を出し直し、
+   ・その下げの直後の止まりが1時間（longLimitOf）以内に収まる（下げなくなるのもよい）
+   ・ほかの下げで1時間を超えるものが増えない・長くならない（前の段を下げると、その前からの下げ幅が大きくなるため）
+   ・ラクソス・テンパを閉める時刻が遅れない（閉めない目安が閉める目安になるのはよい）
+   ・日平均の見込みの差が dropFix.meanTolC 以内
+   ・決まりごと（stageRuleNotes）から新しく外れない。下げる前の段は下げたあとの段より低くしない
+   組のうち、動かす幅（a＋b）のいちばん小さいもの、同じ幅なら日平均の差の小さいものを返す。無ければ null。
+   cur はいまの4段の目安 { luxous, tempa }。返す値 { temps, min（直したあとのその下げの止まり。下げなくなれば null）, dMean, luxous, tempa, oneSide（片方だけ動かす案か）} */
+function dropFixOf(date, r, fc, predMin, ld, cur) {
+  const key = ["dropfix", date.getTime(), predMin, r.model ? r.model.kind : "", r.dayAvgC, ld.d.toFixed(4),
+               r.starts.map(s => s.toFixed(4)).join("/"), r.temps.join("/"), cur.luxous.h, cur.tempa.h].join("|");
+  return memoFc(fc, key, () => {
+    const i = ld.stage, step = RULE.stepC, n = Math.round(CURTAIN.dropFix.maxC / step), lim = longLimitOf(predMin);
+    if (!(i >= 1 && i <= 3)) throw new Error("下げ幅を小さくする段が違います: " + i);
+    const notes0 = new Set(stageRuleNotes(r));
+    const others = longDropsOf(nightTable(fc, date, r, CURTAIN.variantMain, closeSetup(date, r, fc).fromH), cur, predMin)
+      .filter(x => Math.abs(x.d - ld.d) > 1e-9);
+    const later = (x, y) => y !== null && y !== undefined && (x === null || x === undefined || x > y + 1e-9);   // 時刻 x は y より遅いか（null は閉めない）
+    // ⑤の目安：予報から見込む4段（self）なら、日平均の見込みを出すときに作った目安を使い回す
+    const planOf = rr => r.model && r.model.kind === "self" && r.model.fc === fc && r.model.predMin === predMin
+      ? selfPlan(r.model, rr, rr.temps) : closePlan(date, rr, fc, predMin, CURTAIN.variantMain, closeSetup(date, rr, fc));
+    // 両方とも動かす組（ユーザー案の形）を先に探し、無ければ片方だけ動かす組を探す（41夜の検証で、両方では案が出るのは1時間超えの下げの約4割、
+    // 片方だけも認めると約7割。前の段たちをまとめて下げる形は約4.5割で、ほとんど増えなかったので採らない）
+    const pass = both => {
+      let best = null;
+      for (let s = both ? 2 : 1; s <= 2 * n && best === null; s++) {   // 動かす幅の小さい順。見つかった幅で打ち切る
+        for (let ka = both ? 1 : 0; ka <= (both ? s - 1 : s); ka++) {
+          const kb = s - ka;
+          if (ka > n || kb > n || (!both && ka > 0 && kb > 0)) continue;
+          const temps = r.temps.map((t, k) => Math.round((k === i - 1 ? t - ka * step : k === i ? t + kb * step : t) * 10) / 10);
+          if (temps[i - 1] < temps[i] - 1e-9) continue;
+          if (temps.some(t => t < RULE.minC - 1e-9 || t > RULE.maxC + 1e-9)) continue;
+          const rr = withStageTemps(r, temps);
+          if (stageRuleNotes(rr).some(x => !notes0.has(x))) continue;
+          const dMean = rr.predictC - r.predictC;
+          if (Math.abs(dMean) > CURTAIN.dropFix.meanTolC + 1e-9) continue;
+          const cp = planOf(rr);
+          if (later(cp.luxous.h, cur.luxous.h) || later(cp.tempa.h, cur.tempa.h)) continue;
+          const su = closeSetup(date, rr, fc);
+          if (su.noStart) continue;
+          const tab = nightTable(fc, date, rr, CURTAIN.variantMain, su.fromH);
+          if (tab.range) continue;
+          const all = dropStatesOf(tab, cp), me = all.find(x => Math.abs(x.d - ld.d) < 1e-9) || null;
+          if (me && me.min > lim + 1e-9) continue;
+          const grew = all.some(x => x !== me && x.min > lim + 1e-9 &&
+            !others.some(y => Math.abs(y.d - x.d) < 1e-9 && x.min <= y.min + 1e-9));
+          if (grew) continue;
+          const c = { temps, min: me ? me.min : null, dMean, luxous: cp.luxous.h, tempa: cp.tempa.h, oneSide: !both };
+          if (best === null || Math.abs(dMean) < Math.abs(best.dMean) - 1e-9) best = c;
+        }
+      }
+      return best;
+    };
+    return pass(true) || pass(false);
+  });
+}
+
 /* カーテンの目安の下ごしらえ：計算を始める時刻、その時刻の外気、暖房が動き出す見込み。
    予報にこの夜が無ければ { noForecast: true } */
 function closeSetup(date, r, fc) {
@@ -1736,7 +1829,7 @@ function closeSetup(date, r, fc) {
 
 /* 閉める時刻（式 vkey）：{ luxous, tempa }。su は closeSetup の結果、predMin は選んだ間隔の見込みの上限 */
 function closePlan(date, r, fc, predMin, vkey, su) {
-  const predLong = Math.max(CURTAIN.longGap.predMin, predMin);   // 一番低い段・下げた直後の上限（選んだ間隔より短くはしない）
+  const predLong = Math.max(CURTAIN.longGap.predMin, predMin);   // 一番低い段の上限（選んだ間隔より短くはしない。下げた直後は luxBad・tempaBad の中で2時間）
   if (su.noStart) return { luxous: su.noStart, tempa: su.noStart };
   const tab = nightTable(fc, date, r, vkey, su.fromH);
   if (tab.range) { const x = { h: null, why: "range", lastH: tab.lastH }; return { luxous: x, tempa: x }; }
@@ -1768,13 +1861,20 @@ function curtainPlan(date, r, fc, wxClear, predMin) {
     ? raiseOptions(fc, date, r, CURTAIN.variantMain, su.fromH, luxous.held.rawH, predMin, predLong)
     : luxous.h !== null && luxous.low && luxous.low.min > predMin
     ? raiseOptions(fc, date, r, CURTAIN.variantMain, su.fromH, luxous.rawH, predMin, predLong) : null;
+  // 段を下げた直後に1時間を超えて止まる見込みの下げ（2時間までは閉めてよいが、注意を出す）と、下げ幅を小さくする案（2026-12-24 から）。
+  // 暖房がほとんど動かない夜・予報が足りない夜は出さない。開けたままで2時間を超える下げは、④の「開けたままでも止まりがち」の枠に
+  // 出る（設定を上げるボタン付き）ので、ここでは出さない（暖かい夜に同じ注意が2か所に出ないように）
+  const tabM = su.noStart ? null : nightTable(fc, date, r, CURTAIN.variantMain, su.fromH);
+  const longDrops = !tabM || tabM.range ? []
+    : longDropsOf(tabM, { luxous, tempa }, predMin).filter(ld => !(ld.state === "open" && ld.min > dropLimitOf(predMin) + 1e-9))
+      .map(ld => ({ ...ld, fix: dropFixOf(date, r, fc, predMin, ld, { luxous, tempa }) }));
   const c5 = crossTime(fc, date, r, CURTAIN.luxousK, su.fromH);
   const c8 = crossTime(fc, date, r, CURTAIN.tempaK, su.fromH);
   // 日中（9〜15時）の予報に「晴」があるか。予報が残っていなければ③の天気で代える
   const day = fc.weather.filter(x => x.t0 >= msAt(date, 9) && x.t0 < msAt(date, 15));
   const sunnyDay = day.length ? day.some(x => x.w.includes("晴")) : wxClear;
   return { fromH: su.fromH, late: su.late, o: su.o, sky: su.sky, dT: su.dT, margin: su.margin, start: su.start, startWhy: su.startWhy,
-           cold: su.cold, luxous, tempa, ref, raise, predMin, c5, c8,
+           cold: su.cold, luxous, tempa, ref, raise, longDrops, predMin, c5, c8,
            caution: CURTAIN.humidMonths.includes(month) && sunnyDay };
 }
 
@@ -2277,7 +2377,9 @@ function renderResult(g) {
   if (fc) {
     try { op = openPlan(g.date, r, fc, F.predMin); } catch (e) { op = { kind: "error", msg: e.message || String(e) }; }
   }
-  const longLabel = F.predMin > CURTAIN.longGap.predMin ? F.span : CURTAIN.longGap.label;   // 一番低い段・下げた直後の上限（⑤と同じ決め方）
+  const longLabel = F.predMin > CURTAIN.longGap.predMin ? F.span : CURTAIN.longGap.label;   // 一番低い段の上限（⑤と同じ決め方）
+  const dropLabel = F.predMin > CURTAIN.dropGap.predMin ? F.span : CURTAIN.dropGap.label;   // 段を下げた直後の上限（2026-12-24 から2時間）
+  const limitNote = "一番低い段は" + longLabel + "に1回、段を下げた直後の1回は" + dropLabel + "以内";
   const stgName = i => i + 1 + "段目";
   const spanTxt = s => hhmm(s.a) + "〜" + hhmm(s.b) + "（" + stgName(s.stage) + " " + c1(r.temps[s.stage]) + "℃）：" +
     (s.drop !== null ? hhmm(s.drop) + " に下げた直後、" : "") +
@@ -2294,10 +2396,10 @@ function renderResult(g) {
     ? '<div class="short">カーテンを開けていても、一晩じゅう暖房がほとんど動かない見込みです' +
       "<small>外気（鹿沼めやす）が一晩じゅう、暖房が動き出す目安より高い予報です。設定を上げるか、換気を薄く開けて暖房が動くようにするかを考えてください。</small></div>"
     : op.kind === "ok"
-    ? '<p class="hint">カーテンを開けたままなら、暖房は ' + hhmm(op.from) + " から朝まで" + F.label + "以上動く見込みです（一番低い段と下げた直後は" + longLabel + "に1回）。</p>"
+    ? '<p class="hint">カーテンを開けたままなら、暖房は ' + hhmm(op.from) + " から朝まで" + F.label + "以上動く見込みです（" + limitNote + "）。</p>"
     : '<div class="short">カーテンを開けていても、暖房が止まりがちな時間帯があります' +
         op.spans.map(s => "<small>" + spanTxt(s) + "</small>").join("") +
-        "<small>上限は" + F.label + "（一番低い段と下げた直後は" + longLabel + "に1回）、" + hhmm(op.from) + "（暖房が動き出す見込みの遅め）から見ています。" +
+        "<small>上限は" + F.label + "（" + limitNote + "）、" + hhmm(op.from) + "（暖房が動き出す見込みの遅め）から見ています。" +
         "設定を上げるか、換気を薄く開けて暖房が動くようにするかを考えてください。換気をどれだけ開ければよいかは、アプリでは見込めません。</small></div>" +
       (op.fixes.some(x => x.T !== null) ? '<div class="raise">' + op.fixes.filter(x => x.T !== null).map(fixBtn).join("") + "</div>" : "") +
       op.fixes.filter(x => x.T === null).map(x => '<p class="hint">' + stgName(x.i) + "は" + RULE.maxC + "℃にしても、開けたままで収まらない見込みです。</p>").join("");
@@ -2463,8 +2565,11 @@ function renderCurtain(g, r) {
   if (p.noForecast) { box.innerHTML = '<p class="hint">この夜の予報がまだありません（予報は約2日先まで）。</p>'; return null; }
 
   const skyName = p.sky === "clear" ? "晴れ" : "くもり・雨";
-  // 一番低い段・段を下げた直後の上限（1時間。選んだ間隔のほうが長ければ選んだ間隔）。curtainPlan の predLong と同じ決め方
+  // 一番低い段の上限（1時間。選んだ間隔のほうが長ければ選んだ間隔）。curtainPlan の predLong と同じ決め方。
+  // 段を下げた直後も、この上限を超えたら注意を出す（2026-12-24 から）
   const L = F.predMin > CURTAIN.longGap.predMin ? { label: F.span, predMin: F.predMin } : CURTAIN.longGap;
+  // 段を下げた直後の1回の上限（2026-12-24 から2時間。選んだ間隔のほうが長ければ選んだ間隔）。dropLimitOf と同じ決め方
+  const Dg = F.predMin > CURTAIN.dropGap.predMin ? { label: F.span, predMin: F.predMin } : CURTAIN.dropGap;
   // 閉める時刻はどれも「上限以内に収まる」時刻なので、赤では出さない（2026-12-09 から）
   const t = x => x.h !== null ? '<span class="time num">' + hhmm(x.h) + "</span>"
     : '<span class="time none">' + (x.why === "range" ? "まだ出せません" : "閉めない") + "</span>";
@@ -2525,7 +2630,8 @@ function renderCurtain(g, r) {
     : hhmm(c.h) + " ごろ" + (c.min === Infinity ? "から、暖房が朝まで点かなくなる" : "、暖房が" + min(c.min) + "止まる");
   const heldBox = !hd ? "" :
     '<div class="short">' + (p.luxous.h !== null ? "ラクソスは " + hhmm(p.luxous.h) + " まで待つ目安です" : "ラクソスは閉めない目安です") +
-    "<small>" + hhmm(hd.h) + " に閉めると、" + cauTxt(hd.caution) + "見込みです。一番低い段（" + lowStages + "）も" + L.label + "以内に暖房が動くのが目安なので、" +
+    "<small>" + hhmm(hd.h) + " に閉めると、" + cauTxt(hd.caution) + "見込みです。" +
+      (hd.caution.kind === "drop" ? "一番低い段へ下げた直後も" + Dg.label : "一番低い段（" + lowStages + "）も" + L.label) + "以内に暖房が動くのが目安なので、" +
       (p.luxous.h !== null ? hhmm(p.luxous.h) + " まで待てば収まります。" : "朝までのどの時刻に閉めても収まらないため、閉めない目安にしています。") + "</small>" +
     (hd.notClose ? "<small>閉めなければ、" + lowStages + "の止まりは長くて" + min(hd.notClose.min) + "の見込みです" +
       (hd.notClose.min > L.predMin ? "（暖かい夜なので、閉めなくても止まります）" : "") + "。</small>" : "") +
@@ -2534,6 +2640,37 @@ function renderCurtain(g, r) {
     (rz && rz.x !== null ? '<div class="raise">' + raiseBtn(rz.x, hhmm(hd.h) + " に閉めても" + L.label + "以内に動く") +
       (rz.y !== null && rz.y !== rz.x ? raiseBtn(rz.y, hhmm(hd.h) + " に閉めても" + F.label + "に動く") : "") + "</div>" : "") +
     "</div>";
+  // 段を下げた直後に1時間を超えて止まる見込みの夜（2026-12-24 から。ユーザー決定：2時間までは閉めてよいが、1時間を超えたら注意）と、
+  // 下げ幅を小さくする案（下げる前の段を下げ、下げたあとの段を上げて、日平均の見込みをそろえる。押すと④の手直しに入る）
+  const stateName = { open: "カーテンを開けたまま", lux: "ラクソスを閉めた状態", both: "ラクソスとテンパを閉めた状態" };
+  const fixLine = ld => {
+    const x = ld.fix, a = ld.stage - 1, b = ld.stage;
+    if (!x) return "<small>" + stg(a) + "を下げる・" + stg(b) + "を上げる組み合わせ（それぞれ" + c1(CURTAIN.dropFix.maxC) + "℃まで）では、日平均の見込みを" +
+      c1(CURTAIN.dropFix.meanTolC) + "℃以内にそろえたまま、" + hhmm(ld.d) + " の下げを" + L.label + "以内に収める案は見つかりませんでした" +
+      "（前の段を下げると、その段で暖房が止まりやすくなってカーテンを閉める時刻が遅れるか、その前からの下げ幅が大きくなるため）。</small>";
+    const none = v => v === null || v === undefined;
+    const when = (now, was, name) => name + " " + (none(now) ? "閉めない" : hhmm(now)) +
+      ((none(now) && none(was)) || (!none(now) && !none(was) && Math.abs(now - was) < 1e-9) ? "のまま" : "（いまは" + (none(was) ? "閉めない" : hhmm(was)) + "）");
+    // 動かす段だけを書く（片方だけの案では、動かさない段は書かない）
+    const moved = [a, b].filter(k => Math.abs(x.temps[k] - r.temps[k]) > 1e-9);
+    const lead = x.oneSide
+      ? stg(a) + "を下げて" + stg(b) + "を上げる組では収まらないため、" + stg(moved[0]) + "だけを" + (moved[0] === a ? "下げる" : "上げる") +
+        "案です（日平均の見込みの差は" + c1(CURTAIN.dropFix.meanTolC) + "℃以内）"
+      : stg(a) + "を下げ、" + stg(b) + "を上げて、日平均の見込みをそろえる案です（前夜半と後夜半の差は少し縮みます）";
+    return "<small>" + hhmm(ld.d) + " の下げ幅を小さくするなら：" + lead + "。押すと④の手直しに入ります。</small>" +
+      '<div class="raise"><button type="button" data-dfix="' + b + '" data-temps="' + x.temps[a] + "," + x.temps[b] + '">' +
+        moved.map(k => stg(k) + "を " + c1(r.temps[k]) + "→" + c1(x.temps[k]) + "℃").join("、") + " にする" +
+        "<small>下げた直後の止まり " + min(ld.min) + " → " + (x.min === null ? "下げないので無し" : min(x.min)) +
+        "・日平均の見込み " + signed1(Math.round(x.dMean * 10) / 10 || 0) + "℃・" + when(x.luxous, p.luxous.h, "ラクソス") + "・" + when(x.tempa, p.tempa.h, "テンパ") + "</small>" +
+      "</button></div>";
+  };
+  const dropBox = !p.longDrops.length ? "" :
+    '<div class="short">段を下げた直後に、暖房が' + L.label + "を超えて止まる見込みです" +
+    p.longDrops.map(ld => "<small>" + hhmm(ld.d) + " に" + stg(ld.stage) + "へ下げた直後（" + c1(ld.fromC) + "→" + c1(ld.toC) + "℃）：" +
+      stateName[ld.state] + "で" + (ld.min === Infinity ? "朝まで点かない" : "約" + min(ld.min) + "止まる") + "見込み</small>").join("") +
+    "<small>段を下げた直後の1回は、" + Dg.label + "以内に暖房が動けば閉めてよい目安にしています（2026年12月24日から。それまでは" + L.label + "）。" +
+      "止まっている間は湿度が上がりやすいので、気になる夜は下げ幅を小さくしてください。</small>" +
+    p.longDrops.map(fixLine).join("") + "</div>";
   // 一番低い段で選んだ間隔を外れる（上限の1時間以内ではある）夜：何℃にすれば選んだ間隔も満たすか
   const strictBox = hd || !rz || rz.y === null || p.luxous.h === null ? "" :
     '<p class="hint">' + lowStages + "の間は暖房が長くて" + min(p.luxous.low.min) + "止まる見込みです（" + L.label + "以内なのでよしとしています）。" +
@@ -2571,12 +2708,13 @@ function renderCurtain(g, r) {
       row("1層目 ラクソス", subLux(p.luxous), t(p.luxous)) +
       row("2層目 テンパ", subTem(p.tempa), t(p.tempa)) +
     "</ul>" +
-    coldBox + heldBox + strictBox +
+    coldBox + heldBox + dropBox + strictBox +
     '<p class="hint">閉めたあとも暖房が' + F.label + "は動く（" + CURTAIN.variants[CURTAIN.variantMain].label + "で、止まっている時間の見込みが" +
       F.predMin + "分以内）と見込める、いちばん早い時刻です。ラクソスもテンパも、閉めたら朝まで開けません。" +
       (L.predMin > F.predMin
-        ? "一番低い段（" + (lowStages || "この夜は無し") + "）の間と、段を下げた直後の1回は、" + L.label + "以内に動けばよいとしています。"
-        : "一番低い段の間と段を下げた直後も、同じ間隔で見ています。") +
+        ? "一番低い段（" + (lowStages || "この夜は無し") + "）の間は、" + L.label + "以内に動けばよいとしています。"
+        : "一番低い段の間も、同じ間隔で見ています。") +
+      "段を下げた直後の1回は" + Dg.label + "以内に動けばよいとし、" + L.label + "を超える見込みなら注意を出します。" +
       "カーテンを閉めた状態の止まりは、過去の夜の実測に合わせた倍率で見込んでいます。</p>" +
     // 参考の式（資料どおり）。答えが同じなら短く書く
     (refTime(p.ref.luxous) + refTime(p.ref.tempa) === refTime(p.luxous) + refTime(p.tempa)
@@ -3224,6 +3362,18 @@ $("curtain").addEventListener("click", e => {
   const r = currentStages(), T = Number(b.dataset.raise), idx = b.dataset.idx.split(",").map(Number);
   if (!Number.isFinite(T) || idx.some(i => !(i >= 0 && i < r.temps.length))) throw new Error("上げる温度・段が読めません: " + b.dataset.raise + " / " + b.dataset.idx);
   putManual({ starts: [...r.starts], temps: r.temps.map((t, i) => (idx.includes(i) ? T : t)) });
+});
+/* ⑤「○段目を○℃、○段目を○℃にする」（下げ幅を小さくする案。2026-12-24 から）：下げたあとの段 i と、その前の段 i−1 をその温度にして、④の手直しとして入れる */
+$("curtain").addEventListener("click", e => {
+  const b = e.target.closest("button[data-dfix]");
+  if (!b) return;
+  if (!lastPlan) throw new Error("④の設定が出ていないので、段を直せません");
+  commitTyped();   // 温度の欄で打ったものがあれば先に入れる
+  const r = currentStages(), i = Number(b.dataset.dfix), T = b.dataset.temps.split(",").map(Number);
+  if (!(i >= 1 && i < r.temps.length) || T.length !== 2 || T.some(t => !Number.isFinite(t))) {
+    throw new Error("直す段・温度が読めません: " + b.dataset.dfix + " / " + b.dataset.temps);
+  }
+  putManual({ starts: [...r.starts], temps: r.temps.map((t, k) => (k === i - 1 ? T[0] : k === i ? T[1] : t)) });
 });
 $("result").addEventListener("click", e => {
   // ④「単日で設定する／調整で設定する」：⑤のカーテンと記録をそちらの4段で出す（手直しは消す）
