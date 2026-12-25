@@ -591,7 +591,8 @@ footer a{color:var(--muted)}
       <li>待つ・閉めない夜は、下に枠を出します：一番低い段を問わなければ閉められる時刻に閉めると何時ごろ何分止まるか、閉めない場合の止まり、その時刻に閉めたいときに段を何℃に上げればよいか（ボタン）。ボタンを押すと④の手直しとしてその温度にし、計算し直します（夜の平均・日平均の見込みも上がります。④の「計算どおりの4段にもどす」で取り消せます）。一番低い段で選んだ間隔を外れる（1時間以内ではある）夜は、何℃なら選んだ間隔も満たすかを出します。上げられるのは前の段の温度まで、4段目より3℃高いところまでです（12月23日までは2℃）</li>
       <li><b>テンパ</b>：ラクソスと同じく、<b>一度閉めたら朝まで開けません</b>（開け閉めを頻繁にしないため。2026年12月5日から。11月9日〜12月4日は、夜中に1回開けて閉め直せる「区間2つまで」にしていました）。ラクソスを閉めたあとで、2層とも閉めた状態で、<b>閉めてから日の出の1時間前まで、ずっと</b>止まりが選んだ間隔以内（段を下げた直後の1回は2時間以内。12月24日までは1時間）になる最初の時刻を出します。下げた直後の止まりが2時間を超える見込みなら、その止まりが終わるまでは閉めません。どの時刻から閉めても朝までに外れる夜は「閉めない」と出します</li>
     </ul>
-    <p>タイマーは15分単位なので、ラクソスは15分単位に切り上げ（遅め＝暖房が動く側）、テンパは切り捨て（閉めている時間が長くなる側）にそろえます（テンパがラクソスより前になるときはラクソスと同じ時刻）。</p>
+    <p>タイマーは15分単位なので、ラクソスは15分単位に切り上げ（遅め＝暖房が動く側）、テンパは切り捨て（閉めている時間が長くなる側）にそろえます（テンパがラクソスより前になるときはラクソスと同じ時刻）。そろえた時刻でもう一度確かめ、外れるなら15分ずつ遅らせます（2026年12月25日から）。テンパは、切り捨てた時刻で下の「段ごとの見込み」の2層の行が「超える」と出る夜だけ遅らせます（いつも切り上げると、ほかの夜も閉めるのが遅れて減らせる熱が減るため）。</p>
+    <p><b>閉める前に終わった下げ</b>（2026年12月25日から）：段を下げた直後の止まりが、閉める時刻より前に（開けたままなど、そのときの状態のまま）終わる夜は、閉めたあとをふだんの止まりの上限（ふだんは選んだ間隔、一番低い段の間は1時間）で見ます。それまでは、下げた時刻から閉めていたとして数えた止まりの間を「下げた直後の途中」とみなして2時間の決まりで見ていたので、閉めたあとのふだんの止まりを見落とす夜がありました（記録の41夜を5通りの設定で見た205組で7組。うち6組は、4段目が一番低い設定で夜明け前の短い間だけ閉める目安だった夜で、いまは「閉めない」です。残る1組は11月6日・日平均の目標15℃・日中平均18℃：0:30 に3段目11℃へ下げ、開けたまま 1:15 に暖房が点く。目安の 1:15 に閉めると、閉めたあとの止まりは69分なのに、閉めていたら96分止まる下げの途中とみなしていました。いまの目安は 1:30 で、閉めたあとは長くて57分です）。</p>
     <h3>段ごとの見込みと、閉める時刻を自分で入れる（⑤。2026年12月25日から）</h3>
     <ul>
       <li>⑤の目安の下に「この夜に閉める時刻」の欄があります。開いたときは、記録があれば記録の時刻、無ければ⑤の目安の時刻が入っています。<b>時刻を打ち替えると</b>（1730 でも 17:30 でもよい。空欄は「閉めない」）、欄を離れたときにその時刻で下の「段ごとの見込み」と、いまの見込みを計算し直します。「目安の時刻にもどす」で目安の時刻に戻せます。読めない時刻は欄を赤くし、見込みは出しません</li>
@@ -600,7 +601,7 @@ footer a{color:var(--muted)}
       <li>段を下げた直後の1回は、室温が新しい設定まで下がりきるまで止まるので、段の最初に別の行で出し、その段の幅からは除きます。止まりは下げた時刻のカーテンで見込み、止まっている間に閉めるなら閉めたあとの状態で見込みます（⑤の「1時間を超えて止まる」の枠と同じ見方）</li>
       <li>上限は⑤の目安と同じです：選んだ間隔（30分など）、一番低い段のラクソスだけ・開けたままの間は1時間、2層は一番低い段も選んだ間隔、段を下げた直後の1回は2時間（1時間を超えたら注意）。超える行は赤くし、表の上に「止まりすぎる時間帯」をまとめます。超えるかは、画面に出す分（1分に丸めた値）で比べます</li>
       <li>分は止まっている時間なので、暖房が点いている数分は入りません。実際の「何分に1回」は、その分だけ長くなります</li>
-      <li>⑤の目安の時刻で出しても「超える」が出る夜があります（記録の41夜×5通りの205組で12組）。2層の7組は、テンパを15分に切り捨てるので、閉めた直後の数分だけ31〜41分止まる見込みになる夜です。ラクソスの5組は、閉める前に段を下げた夜（暖かい夜）で、下げた直後の止まりが開けたままの間に終わったあとに閉める時刻のとき、目安の判定がその後のふだんの止まり（69〜98分）を見ていませんでした。どちらも目安の時刻はこれまでどおりで、表のほうが細かく見ています</li>
+      <li>作りはじめたとき、⑤の目安の時刻で出しても閉めた状態の行に「超える」が出る夜がありました（記録の41夜×5通りの205組で12組）。2層の7組は、テンパを15分に切り捨てたため閉めた直後の数分だけ31〜41分止まる夜、ラクソスの5組は、下げた直後の止まりが開けたまま終わったあとに閉める夜で、目安の判定がその後のふだんの止まり（69〜98分）を見ていませんでした。12月25日に目安のほうを直し（上の「15分にそろえる」と「閉める前に終わった下げ」）、205組とも目安の時刻で閉めた状態の行に「超える」は出なくなりました（開けたままの行は④の「開けたままでも止まりがち」で知らせます）</li>
       <li>④の夜の平均・日平均の見込みは、⑤の目安の時刻のままです（入れた時刻では見込み直しません）</li>
     </ul>
     <p>見込みの上限は、選んだ間隔そのまま（30分に1回なら30分）です。一番低い段の間は1時間、段を下げた直後は2時間です（段を下げた直後は2026年12月24日に1時間から2時間へ）。上限を間隔そのままにしたのは2026年11月12日からです（それまでは選んだ間隔の3分の2〔30分に1回なら20分〕にしていましたが、カーテンを閉めた状態の見込みが実際より短く出ていたのと合わさって、晴れの夜の2層は甘く、くもりの夜のラクソスは厳しくなっていました）。</p>
@@ -1287,7 +1288,9 @@ const floor15 = h => Math.floor(h * 4 + 1e-9) / 4;   // 15分単位に切り捨�
 
 /* カーテンのタイマーは15分単位なので、時刻を15分にそろえる（2026-11-07 ユーザー決定）。
    ラクソスは切り上げ（遅め＝暖房が動く側、厳しめ）。テンパは閉める時刻を切り捨て
-   （閉めている時間が長くなる側＝甘め）。テンパはラクソスより先には閉められないので、前になるときはラクソスと同じ時刻にする */
+   （閉めている時間が長くなる側＝甘め）。テンパはラクソスより先には閉められないので、前になるときはラクソスと同じ時刻にする。
+   2026-12-25 から、そろえた時刻でもう一度確かめる（ラクソスは luxOkAt、テンパは tempaOverAt）。テンパは切り捨てた時刻で段ごとの見込みが
+   「超える」と出る夜だけ15分遅らせる（ユーザー承認。いつも切り上げると、ほかの夜も閉めるのが遅れて減らせる熱が減るため） */
 const tempa15 = (luxShown, h) => Math.max(floor15(h), luxShown);   // luxShown は画面に出すラクソスの時刻（15分にそろえたあと）
 
 /* ---- 閉めたあとに暖房が止まっている時間の見込み ----
@@ -1535,6 +1538,41 @@ function luxBad(tab, p, predMin, predLong, full) {
 /* 2層とも閉めた状態で、点 p が外れるか。止まりは選んだ間隔（段を下げた直後の1回だけ2時間） */
 const tempaBad = (tab, p, predMin) => badAt(tab, p, "both", "lux", x => x.gap.both <= dropLimitOf(predMin), q => q.m.both <= predMin);
 
+/* 閉める時刻 c より前に、そのときのカーテンの状態のまま止まりが終わった「段を下げた直後」を除いた表（2026-12-25 から）。
+   閉めるときにはその下げの止まりはもう終わっているので、閉めたあとは閉めた状態のふだんの止まりで見る（段ごとの見込み stageView と同じ見方）。
+   それまでの判定（badAt）は、下げた時刻から閉めていたとして数えた止まりの間はふだんの止まりを見なかったので、開けたままで終わった夜に
+   閉めたあとのふだんの止まりを見落としていた（11/6・15/18 の通り：00:30 に11℃へ下げ、開けたまま 01:15 に点く。01:15 に閉めると
+   ふだんの止まりが69分なのに、閉めていたら96分止まる下げの途中とみなして2時間の決まりで見ていた）。
+   stateAt(h) は c より前のカーテンの状態、cuts は c より前に状態が変わる時刻（小さい順）。止まりの間に状態が変われば、変わったあとの状態の止まりにする */
+function endedBefore(tab, c, stateAt, cuts) {
+  const ended = x => {
+    if (x.d >= c - 1e-9) return false;
+    let s = stateAt(x.d);
+    for (const t of cuts) {
+      if (t <= x.d + 1e-9 || t >= c - 1e-9) continue;
+      if (t < x.d + x.gap[s] / 60 - 1e-9) s = stateAt(t); else break;
+    }
+    return x.d + x.gap[s] / 60 <= c + 1e-9;
+  };
+  const drops = tab.drops.filter(x => !ended(x));
+  return drops.length === tab.drops.length ? tab : { ...tab, drops };
+}
+/* 時刻 c から後の最初の点（段ごとの見込み stageView と同じく、c より前に始まる点は入れない）。c が最後の点より後なら最後の点 */
+const idxFrom = (tab, c) => { const k = tab.pts.findIndex(p => p.h >= c - 1e-9); return k < 0 ? tab.pts.length - 1 : k; };
+/* ラクソスを c（画面に出す時刻）に閉めたとき、朝まで外れないか（luxBad。c より前に開けたままで終わった下げは除く） */
+function luxOkAt(tab, c, predMin, predLong, full) {
+  const t = endedBefore(tab, c, () => "open", []);
+  return tab.pts.slice(idxFrom(tab, c)).every(p => !luxBad(t, p, predMin, predLong, full));
+}
+/* テンパを c（画面に出す時刻）に閉めたとき、段ごとの見込み（stageView）の2層の行が「超える」と出るか（2026-12-25 から）。
+   見方は stageView と同じ：c より前にそのときの状態のまま終わった下げは除き、c からの5分ごとの点で、2層のふだんの止まりは
+   画面と同じく1分に丸めて選んだ間隔と比べ、下げた直後の1回は2時間と比べる。luxShown はラクソスを閉める時刻（画面に出す時刻） */
+function tempaOverAt(tab, c, luxShown, predMin) {
+  const t = endedBefore(tab, c, h => (h >= luxShown - 1e-9 ? "lux" : "open"), [luxShown]);
+  return tab.pts.filter(p => p.h >= c - 1e-9).some(p =>
+    badAt(t, p, "both", "lux", x => x.gap.both <= dropLimitOf(predMin), q => Math.round(q.m.both) <= predMin));
+}
+
 /* ラクソスを閉める時刻（一度閉めたら朝まで）。minH より前にはしない（暖房が動き出す見込みの遅め）。
    時刻は、一番低い段も含めて止まりが上限以内に収まる最初の時刻。無ければ閉めない。
    2026-12-09 から、どの夜も「1時間を超える注意付きの赤い時刻」は出さない（ユーザー指摘「閉めない方がいいのに、赤字で 0:30 に閉めると出る」。
@@ -1549,30 +1587,62 @@ function luxousPlan(tab, predMin, predLong, minH) {
   const P = tab.pts;
   const tail = full => { let i = P.length; while (i > 0 && !luxBad(tab, P[i - 1], predMin, predLong, full)) i--; return i; };
   const iRelax = tail(false), iFull = tail(true);
-  if (iRelax >= P.length) {
-    const w = maxOf(P, x => x.m.lux);
-    return { h: null, why: "never", worst: w.m.lux, worstH: w.h, allOff: P.every(x => x.m.lux === Infinity) };
-  }
-  const a = luxFrom(tab, predMin, predLong, minH, iRelax);
-  if (!a.caution) return { ...a, held: null };
-  const held = { h: a.h, caution: a.caution, notClose: a.notClose };
-  return iFull < P.length ? { ...luxFrom(tab, predMin, predLong, minH, iFull), held } : { h: null, why: "low", held };
+  if (iRelax >= P.length) return luxNever(P);
+  const plan = (() => {
+    const a = luxFrom(tab, predMin, predLong, minH, iRelax);
+    if (!a.caution) return { ...a, held: null };
+    const held = { h: a.h, caution: a.caution, notClose: a.notClose };
+    return iFull < P.length ? { ...luxFrom(tab, predMin, predLong, minH, iFull), held } : { h: null, why: "low", held };
+  })();
+  // 2026-12-25 から：画面に出す時刻（15分に切り上げた時刻）で、その時刻より前に開けたままで終わった下げを除いて確かめ直す（luxOkAt）。
+  // 外れなければこれまでどおり。外れる夜（下げた直後の止まりが開けたまま終わったあとに閉める夜）だけ、15分ごとの時刻で決め直す
+  if (plan.h === null || luxOkAt(tab, ceil15(plan.h), predMin, predLong, true)) return plan;
+  return luxousPlan15(tab, predMin, predLong, minH, iRelax);
 }
-/* luxousPlan の中身：点 i から閉めるとしたときの答え。caution は一番低い段で上限を超える止まり（無ければ null） */
-function luxFrom(tab, predMin, predLong, minH, i) {
+/* どの時刻から閉めても朝までに外れる夜の答え */
+function luxNever(P) {
+  const w = maxOf(P, x => x.m.lux);
+  return { h: null, why: "never", worst: w.m.lux, worstH: w.h, allOff: P.every(x => x.m.lux === Infinity) };
+}
+/* 15分ごとの時刻（画面に出す時刻）で、ラクソスを閉める時刻を決め直す（2026-12-25 から。luxousPlan で確かめ直して外れた夜だけ使う）。
+   それまでの答えより早い時刻はどれも外れるので（除く下げが増えるほど見る点が増える）、点 iRelax の時刻（minH より前なら minH）を
+   15分に切り上げた時刻から15分ずつ見て、一番低い段を問わずに外れない最初の時刻 cR、そこで一番低い段が外れるなら（held）
+   一番低い段も外れない最初の時刻。どの時刻も c より前に開けたままで終わった下げは除く（endedBefore）。答えの形は luxousPlan と同じ */
+function luxousPlan15(tab, predMin, predLong, minH, iRelax) {
+  // c0 が日の出1時間前より後でも c0 だけは見る（それまでの答えも、見る範囲の終わりより後の時刻を出すことがあった）
+  const P = tab.pts, c0 = ceil15(Math.max(P[iRelax].h, minH)), marks = [c0];
+  for (let c = c0 + 0.25; c <= tab.endH + 1e-9; c += 0.25) marks.push(c);
+  // c から後の点で数え（luxOkAt と同じ）、時刻は c にする。「待つ」は、動き出す見込みまで待った時刻のままのときだけ
+  const at = c => ({ ...luxFrom(tab, predMin, predLong, -Infinity, idxFrom(tab, c), endedBefore(tab, c, () => "open", [])),
+                     h: c, waited: c === c0 && P[iRelax].h < minH - 1e-9 });
+  const cR = marks.find(c => luxOkAt(tab, c, predMin, predLong, false));
+  if (cR === undefined) return luxNever(P);
+  const a = at(cR);
+  if (!a.caution) {
+    if (!luxOkAt(tab, cR, predMin, predLong, true))
+      throw new Error("ラクソスを " + hhmm(cR) + " に閉めると一番低い段で外れる見込みなのに、その止まりが見つかりません（目安の計算の取り違え）");
+    return { ...a, held: null };
+  }
+  const held = { h: a.h, caution: a.caution, notClose: a.notClose };
+  const cF = marks.find(c => c > cR && luxOkAt(tab, c, predMin, predLong, true));
+  return cF === undefined ? { h: null, why: "low", held } : { ...at(cF), held };
+}
+/* luxousPlan の中身：点 i から閉めるとしたときの答え。caution は一番低い段で上限を超える止まり（無ければ null）。
+   tE は判定に使う表（luxousPlan15 からは、閉める時刻より前に開けたままで終わった下げを除いた表。閉めない場合の止まりは元の表 tab で見る） */
+function luxFrom(tab, predMin, predLong, minH, i, tE = tab) {
   const P = tab.pts;
   const h = Math.max(P[i].h, minH), R = P.slice(idxAt(tab, h));
   // 落ち着いた止まりの最長（段を下げた直後の止まりの間は除く。そこは下げた直後の止まりで数える）
-  const steady = R.filter(p => !dropsOn(tab, p, x => x.gap.lux).length);
+  const steady = R.filter(p => !dropsOn(tE, p, x => x.gap.lux).length);
   const normal = maxOf(steady.filter(p => !p.low), p => p.m.lux), lowPt = maxOf(steady.filter(p => p.low), p => p.m.lux);
-  const drops = tab.drops.filter(x => x.d + x.gap.open / 60 > R[0].h + 1e-9).map(x => ({ ...x, min: x.gap.lux }));
+  const drops = tE.drops.filter(x => x.d + x.gap.open / 60 > R[0].h + 1e-9).map(x => ({ ...x, min: x.gap.lux }));
   // 上限を超える見込み（一番低い段の間は predLong、一番低い段へ下げた直後は2時間）。いちばん長いもの。
   // 下げた直後は2時間まで認めるので（2026-12-24 から）、2時間以内の下げを「待つわけ」に出さないよう、上限を超えたものから選ぶ
   // （超えたものが見つからない端の場合は、これまでどおり長いもの）
   const longs = [...(lowPt ? [{ min: lowPt.m.lux, h: lowPt.h, kind: "steady" }] : []),
                  ...drops.filter(x => x.low).map(x => ({ min: x.min, h: x.d, kind: "drop" }))];
   const over = longs.filter(x => x.min > (x.kind === "drop" ? dropLimitOf(predMin) : predLong) + 1e-9);
-  const caution = R.some(p => luxBad(tab, p, predMin, predLong, true)) ? maxOf(over.length ? over : longs, x => x.min) : null;
+  const caution = R.some(p => luxBad(tE, p, predMin, predLong, true)) ? maxOf(over.length ? over : longs, x => x.min) : null;
   // 閉めない場合の一番低い段の止まり（ふだんと下げた直後の長いほう）
   const lowOpen = maxOf([...R.filter(p => p.low && !dropsOn(tab, p, x => x.gap.open).length).map(p => ({ min: p.m.open, h: p.h })),
                          ...tab.drops.filter(x => x.low && x.d >= R[0].h - 1e-9).map(x => ({ min: x.gap.open, h: x.d }))], x => x.min);
@@ -1584,21 +1654,29 @@ function luxFrom(tab, predMin, predLong, minH, i) {
    ラクソスを閉めた時刻 luxH より後で、2層とも閉めた状態で、閉めてから日の出の1時間前まで「ずっと」止まりが選んだ間隔以内
    （段を下げた直後の1回は2時間以内。2026-12-24 までは1時間）になる最初の時刻（朝まで閉めるので、いちばん早い時刻が閉めて減る熱もいちばん大きい）。
    { h, worst（閉めてからのふだんの止まりの最長）, drop（閉めてから段を下げた直後の止まりのいちばん長いもの）}／
-   閉めない { h: null, why: "never", worst, worstH, allOff } */
+   閉めない { h: null, why: "never", worst, worstH, allOff }。
+   2026-12-25 から、15分にそろえた時刻（画面に出す時刻）で段ごとの見込みと同じ見方で確かめ直し（tempaOverAt）、2層の行が「超える」と出るなら
+   15分ずつ遅らせる（ユーザー承認）。それまでは切り捨てたままで、閉めた直後の数分だけ31〜41分止まる夜が、記録の41夜×5通りの205組で7組あった */
 function tempaPlan(tab, luxH, predMin, predLong, luxShown = ceil15(luxH)) {
   const P = tab.pts, k0 = idxAt(tab, luxH);
   let i = P.length;
   while (i > k0 && !tempaBad(tab, P[i - 1], predMin)) i--;
-  if (i >= P.length) {
+  const never = () => {
     const R = P.slice(k0), x = maxOf(R, q => q.m.both);
     return { h: null, why: "never", worst: x.m.both, worstH: x.h, allOff: R.every(q => q.m.both === Infinity) };
-  }
-  // 閉めている間の止まりの最長は、15分に丸める前の時刻から数える（丸めで少しはみ出した分は数えない）
-  const pts = P.slice(i);
-  const wst = maxOf(pts.filter(p => !dropsOn(tab, p, y => y.gap.both).length), p => p.m.both);
-  const dr = maxOf(tab.drops.filter(y => y.d >= pts[0].h - 1e-9), y => y.gap.both);
-  return { h: tempa15(luxShown, Math.max(P[i].h, luxH)), worst: wst ? wst.m.both : null,
-           drop: dr ? { d: dr.d, stage: dr.stage, min: dr.gap.both } : null };
+  };
+  if (i >= P.length) return never();
+  const h0 = tempa15(luxShown, Math.max(P[i].h, luxH));
+  let h = h0;
+  while (h <= tab.endH + 1e-9 && tempaOverAt(tab, h, luxShown, predMin)) h += 0.25;
+  if (h > tab.endH + 1e-9 && h !== h0) return never();   // 遅らせても日の出1時間前までに収まらない（初めから見る範囲の外の時刻は、これまでどおり）
+  // 閉めている間の止まりの最長は、15分に丸める前の時刻から数える（丸めで少しはみ出した分は数えない）。遅らせた夜は、遅らせた時刻から
+  const moved = h !== h0;
+  const tE = moved ? endedBefore(tab, h, q => (q >= luxShown - 1e-9 ? "lux" : "open"), [luxShown]) : tab;
+  const pts = moved ? P.slice(idxAt(tab, h)) : P.slice(i);
+  const wst = maxOf(pts.filter(p => !dropsOn(tE, p, y => y.gap.both).length), p => p.m.both);
+  const dr = maxOf(tE.drops.filter(y => y.d >= pts[0].h - 1e-9), y => y.gap.both);
+  return { h, worst: wst ? wst.m.both : null, drop: dr ? { d: dr.d, stage: dr.stage, min: dr.gap.both } : null };
 }
 
 /* 4段の温度を差し替えた結果（⑤のボタンで一番低い段を上げたとき）。夜の平均・日平均の見込み・不足も計算し直す */
@@ -1750,9 +1828,11 @@ function raiseOptions(fc, date, r, vkey, fromH, luxH, predMin, predLong) {
     const T = Math.round((r.temps[idx[0]] + k * RULE.stepC) * 10) / 10;
     const tab = nightTable(fc, date, { ...r, temps: r.temps.map((t, i) => (idx.includes(i) ? T : t)) }, vkey, fromH, low);
     if (tab.range) break;
+    // 閉める時刻（15分に切り上げた時刻）より前に開けたままで終わった下げは除く（luxOkAt と同じ見方。2026-12-25 から）
+    const tE = endedBefore(tab, ceil15(luxH), () => "open", []);
     const R = tab.pts.slice(idxAt(tab, luxH));
-    if (x === null && R.every(p => !luxBad(tab, p, predMin, predLong, true))) x = T;
-    if (R.every(p => !luxBad(tab, { ...p, low: false }, predMin, predLong, true))) y = T;
+    if (x === null && R.every(p => !luxBad(tE, p, predMin, predLong, true))) x = T;
+    if (R.every(p => !luxBad(tE, { ...p, low: false }, predMin, predLong, true))) y = T;
   }
   return { idx, from: r.temps[idx[0]], x, y, cap };
 }
