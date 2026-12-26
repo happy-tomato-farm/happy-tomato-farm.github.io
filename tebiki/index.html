@@ -437,15 +437,16 @@ const TG = {
     { id:"nisshi",  col:"hub", box:"sheet", r:7, t:"nisshi", s:"作業日誌の写し（日平均気温・日射・潅水）" },
     { id:"shuryo",  col:"hub", box:"sheet", r:8, t:"shuryo", s:"収量（日・ハウスごと）" },
     { id:"curtain", col:"hub", box:"sheet", r:9, t:"curtain", s:"カーテンの時刻・途中の温度" },
+    { id:"memo",    col:"hub", box:"sheet", r:10, t:"memo・memobunrui", s:"自分用のメモ・その分類" },
     /* ---- 置き場：PC で作って GitHub に置く部品 ---- */
-    { id:"dataJs",    col:"hub", box:"part", r:11.5, t:"data.js", s:"過去の年度の収量" },
-    { id:"yaonJs",    col:"hub", box:"part", r:12.5, t:"yaon_heinen.js", s:"夜・日中の気温の平年値" },
-    { id:"nicchuJs",  col:"hub", box:"part", r:13.5, t:"nicchu_coef.js", s:"日中平均を出す月ごとの式" },
-    { id:"keikakuJs", col:"hub", box:"part", r:14.5, t:"keikaku_data.js", s:"作業計画の週の目標" },
-    { id:"co2Js",     col:"hub", box:"part", r:15.5, t:"co2_tenmado.js", s:"天窓・CO₂・気温の平年値" },
-    { id:"saibaiHtml",col:"hub", box:"part", r:16.5, t:"saibai の書き出し", s:"栽培記録の共有ページ（HTML）" },
-    { id:"dontenJs",  col:"hub", box:"part", r:17.5, t:"donten_jousan.js", s:"曇天日の蒸散の表（潅水のめやすの式）" },
-    { id:"tanpiJs",   col:"hub", box:"part", r:18.5, t:"tanpi_share.js", s:"施肥Nの配り方（潅水のめやすの式）" },
+    { id:"dataJs",    col:"hub", box:"part", r:12.5, t:"data.js", s:"過去の年度の収量" },
+    { id:"yaonJs",    col:"hub", box:"part", r:13.5, t:"yaon_heinen.js", s:"夜・日中の気温の平年値" },
+    { id:"nicchuJs",  col:"hub", box:"part", r:14.5, t:"nicchu_coef.js", s:"日中平均を出す月ごとの式" },
+    { id:"keikakuJs", col:"hub", box:"part", r:15.5, t:"keikaku_data.js", s:"作業計画の週の目標" },
+    { id:"co2Js",     col:"hub", box:"part", r:16.5, t:"co2_tenmado.js", s:"天窓・CO₂・気温の平年値" },
+    { id:"saibaiHtml",col:"hub", box:"part", r:17.5, t:"saibai の書き出し", s:"栽培記録の共有ページ（HTML）" },
+    { id:"dontenJs",  col:"hub", box:"part", r:18.5, t:"donten_jousan.js", s:"曇天日の蒸散の表（潅水のめやすの式）" },
+    { id:"tanpiJs",   col:"hub", box:"part", r:19.5, t:"tanpi_share.js", s:"施肥Nの配り方（潅水のめやすの式）" },
 
     /* ---- アプリ（ブラウザで開く） ---- */
     { id:"note",     col:"app", r:0,    t:"ノート", s:"/note/", who:"share" },
@@ -457,17 +458,18 @@ const TG = {
     { id:"gaikiApp", col:"app", r:6,    t:"外気温", s:"/gaiki/" },
     { id:"shuryoApp",col:"app", r:8,    t:"収量記録", s:"/shuryo/（入力）" },
     { id:"jisseki",  col:"app", r:9.75, t:"収量の実績", s:"/v-k7m2x9pq/", who:"share" },
-    { id:"yaonApp",  col:"app", r:12.5, t:"夜温設定", s:"/yaon/（カーテンの記録も）" },
-    { id:"nicchuApp",col:"app", r:13.5, t:"日中平均の計算", s:"/nicchu/" },
-    { id:"keikakuApp",col:"app",r:14.5, t:"今週のめやす", s:"/keikaku/", who:"share" },
-    { id:"co2App",   col:"app", r:15.5, t:"CO₂施用の収支", s:"/co2/" },
-    { id:"saibaiPage",col:"app",r:16.5, t:"栽培記録（共有版）", s:"/saibai/", who:"share" },
-    { id:"dontenApp", col:"app",r:17.5, t:"曇天日の換気と暖房", s:"/donten/" },
-    { id:"tanpiApp",  col:"app",r:18.5, t:"単肥配合", s:"/tanpi/" },
+    { id:"memoApp",  col:"app", r:11,   t:"メモ", s:"/memo/（自分用・あいことば）" },
+    { id:"yaonApp",  col:"app", r:13.5, t:"夜温設定", s:"/yaon/（カーテンの記録も）" },
+    { id:"nicchuApp",col:"app", r:14.5, t:"日中平均の計算", s:"/nicchu/" },
+    { id:"keikakuApp",col:"app",r:15.5, t:"今週のめやす", s:"/keikaku/", who:"share" },
+    { id:"co2App",   col:"app", r:16.5, t:"CO₂施用の収支", s:"/co2/" },
+    { id:"saibaiPage",col:"app",r:17.5, t:"栽培記録（共有版）", s:"/saibai/", who:"share" },
+    { id:"dontenApp", col:"app",r:18.5, t:"曇天日の換気と暖房", s:"/donten/" },
+    { id:"tanpiApp",  col:"app",r:19.5, t:"単肥配合", s:"/tanpi/" },
 
     /* ---- 別の置き場・外 ---- */
     { id:"kansui", col:"ext", r:4, t:"潅水のめやす", s:"Streamlit で動く", s2:"（GitHub の外）" },
-    { id:"jma",    col:"ext", span:[6, 17.5], t:"気象庁", s:"予報・アメダス", s2:"開くたびに読む" },
+    { id:"jma",    col:"ext", span:[6, 18.5], t:"気象庁", s:"予報・アメダス", s2:"開くたびに読む" },
 
     /* ---- PC の仕組み・機器 ---- */
     { id:"shiftIn",  col:"pc", r:2, t:"シフト表の取り込み", s:"手で（shift-update）" },
@@ -475,26 +477,26 @@ const TG = {
     { id:"maikon",   col:"pc", r:6, t:"外気温のマイコン", s:"家の窓際・10分ごと", auto:true },
     { id:"nisshiOkuru", col:"pc", r:7, t:"作業日誌の写し", s:"Excel を保存するたび", auto:true },
     { id:"backup",   col:"pc", r:8, t:"収量バックアップ", s:"毎日21時・Dropbox へ控え", s2:"液肥・ノート・病害虫も控える", auto:true },
-    { id:"build",    col:"pc", span:[11.5, 15.5], t:"部品づくり（手で）", s:"年度や作業計画が変わったとき",
-      rows:[[11.5, "shuryo_export.py"], [12.5, "yaon_build.py"], [13.5, "nicchu_build.py"],
-            [14.5, "keikaku_build.py"], [15.5, "co2_build.py"]] },
-    { id:"saibaiApp",col:"pc", r:16.5, t:"栽培記録アプリ", s:"PC で開く（Flask）", s2:"重油・収量の控え・Excel を読む" },
-    { id:"dontenBuild",col:"pc", r:17.5, t:"donten_build.py（手で）", s:"潅水のめやすの蒸散の式を変えたとき" },
-    { id:"tanpiBuild", col:"pc", r:18.5, t:"tanpi_build.py（手で）", s:"施肥Nの式・葉の枚数を変えたとき" },
+    { id:"build",    col:"pc", span:[12.5, 16.5], t:"部品づくり（手で）", s:"年度や作業計画が変わったとき",
+      rows:[[12.5, "shuryo_export.py"], [13.5, "yaon_build.py"], [14.5, "nicchu_build.py"],
+            [15.5, "keikaku_build.py"], [16.5, "co2_build.py"]] },
+    { id:"saibaiApp",col:"pc", r:17.5, t:"栽培記録アプリ", s:"PC で開く（Flask）", s2:"重油・収量の控え・Excel を読む" },
+    { id:"dontenBuild",col:"pc", r:18.5, t:"donten_build.py（手で）", s:"潅水のめやすの蒸散の式を変えたとき" },
+    { id:"tanpiBuild", col:"pc", r:19.5, t:"tanpi_build.py（手で）", s:"施肥Nの式・葉の枚数を変えたとき" },
 
     /* ---- PC の元データ（Dropbox の作業記録フォルダ） ---- */
     { id:"shiftXlsx",  col:"src", r:2, t:"シフト表 Excel", s:"過去のシフト" },
     { id:"sagyouXlsx", col:"src", r:7, t:"作業記録 Excel（年度ごと）", s:"作業日誌・作業計画・追肥管理", s2:"→ 写し・部品づくり・栽培記録" },
-    { id:"shuryoXlsx", col:"src", r:11.5, t:"収量記録 Excel", s:"過去の年度" },
-    { id:"kishoCsv",   col:"src", r:12.75, t:"気象 CSV", s:"鹿沼・宇都宮の毎時" },
-    { id:"yonshu",     col:"src", r:14.25, t:"4週記録表・5分値CSV", s:"アグリネットから", s2:"→ 部品づくり・栽培記録" },
+    { id:"shuryoXlsx", col:"src", r:12.5, t:"収量記録 Excel", s:"過去の年度" },
+    { id:"kishoCsv",   col:"src", r:13.75, t:"気象 CSV", s:"鹿沼・宇都宮の毎時" },
+    { id:"yonshu",     col:"src", r:15.25, t:"4週記録表・5分値CSV", s:"アグリネットから", s2:"→ 部品づくり・栽培記録" },
   ],
   edges: [
     /* 共通スプレッドシート ⇔ アプリ */
     ["notes","note","sheet","b"], ["pests","byogai","sheet","b"], ["shifts","shift","sheet","f"],
     ["kibou","kibouApp","sheet","b"], ["ekihi","ekihiApp","sheet","b"], ["juyu","juyuApp","sheet","b"],
     ["gaiki","gaikiApp","sheet","f"], ["shuryo","shuryoApp","sheet","b"], ["shuryo","jisseki","sheet","f"],
-    ["curtain","yaonApp","sheet","b"], ["gaiki","dontenApp","sheet","f"],
+    ["curtain","yaonApp","sheet","b"], ["gaiki","dontenApp","sheet","f"], ["memo","memoApp","sheet","b"],
     ["gaiki","yaonApp","sheet","f"], ["nisshi","yaonApp","sheet","f"],
     /* PC・機器 ⇔ 共通スプレッドシート */
     ["shiftIn","shifts","sheet","f"], ["line","kibou","sheet","b"], ["maikon","gaiki","sheet","f"],
@@ -3410,6 +3412,7 @@ const MANUALS = [
               ["nisshi", "作業日誌の写し（日平均気温・日射・潅水）", "作業日誌の写し", "夜温設定（前日のブレの調整：前日の日平均気温と日射）"],
               ["shuryo", "収量（日・ハウスごと）", "収量記録", "収量記録、収量の実績、収量バックアップ"],
               ["curtain", "カーテンを閉めた・開けた時刻（夜中の開け閉めも）、途中で変えた暖房の温度", "夜温設定", "夜温設定"],
+              ["memo・memobunrui", "自分用のメモ（見出し・内容・チェックリスト・写真の番号）と、大分類・小分類。写真は Google ドライブ", "メモ", "メモ（あいことばが合ったときだけ）"],
             ], "「読むもの」のうち収量バックアップは、毎日 Dropbox へ控えを取るだけです（4章）。")
           + K.imp("<b>シートの名前と、1行目の見出しは変えない</b>でください。Apps Script は名前と見出しで探しています。<br>"
             + "列を足すときは<b>必ず右端に</b>足します。途中に足すと、見出しと中身が1つずつずれて、読み戻したときに別の欄の値が入ります"
@@ -3418,7 +3421,9 @@ const MANUALS = [
             + "アプリから書き込んだときは覚えを捨てるのですぐ出ますが、<b>シートを手で直したときは、アプリに出るまで最大90秒</b>かかります。<br>"
             + "シートを手で直すときの注意："
             + "液肥と収量は、端末に残っている記録と「いつ書いたか（at）」で新しいほうを残すので、手で直したら at も今の時刻にします。"
-            + "nisshi は Excel が正本なので、手で直しても次に Excel を保存したとき Excel の値に戻ります。<br>"
+            + "nisshi は Excel が正本なので、手で直しても次に Excel を保存したとき Excel の値に戻ります。"
+            + "メモ（memo）は覚えを使わないので、手で直すと次に開いたときに出ます。直したら at も今の時刻にします"
+            + "（basho の列は見るための写しで、直しても置き場所は変わりません）。<br>"
             + "公開しているページから使う置き場なので、金額や作業日誌の文章のような、外に出したくないものは載せていません。"),
       },
 
@@ -3506,7 +3511,7 @@ const MANUALS = [
           + K.h("これを直したら")
           + K.tbl(["直すもの", "響く先", "やること"], [
               ["Apps Script（Code.gs）", "1章の青い線すべて", "「デプロイを管理 → 鉛筆 → 新バージョン」で出し直す。「新しいデプロイ」は押さない"],
-              ["Apps Script の URL", "URL を書き込んであるもの全部：ページ12（ノート・病害虫・シフト表・きぼう・きぼう管理・重油・外気温・夜温設定・曇天日の換気と暖房・液肥・収量記録・収量の実績）、PC の仕組み3（収量バックアップ・作業日誌の写し・栽培記録アプリ）、窓際のマイコン、Claude の手順書2つ", "全部を書き換えることになるので、URL は変えない"],
+              ["Apps Script の URL", "URL を書き込んであるもの全部：ページ13（ノート・病害虫・シフト表・きぼう・きぼう管理・重油・外気温・夜温設定・曇天日の換気と暖房・液肥・収量記録・収量の実績・メモ）、PC の仕組み3（収量バックアップ・作業日誌の写し・栽培記録アプリ）、窓際のマイコン、Claude の手順書2つ", "全部を書き換えることになるので、URL は変えない"],
               ["作業記録 Excel の作業日誌の見出し", "作業日誌の写し（止まって知らせる）・栽培記録アプリ・夜温と CO₂ の部品づくり", "見出しの文字を変えない"],
               ["作業記録 Excel の作業計画", "今週のめやす・夜温設定（参考）・CO₂施用の収支・曇天日の換気と暖房", "keikaku_build.py で作り直して送る"],
               ["8月の新しい年度", "作業日誌の写し（新しいファイルへ自動で切り替わる）・keikaku_build.py（ファイル名が書き込んである）・栽培記録アプリ", "keikaku_build.py のファイル名を直す"],
@@ -3517,6 +3522,7 @@ const MANUALS = [
           + K.h("正本の置き場")
           + K.tbl(["もの", "正本", "公開のしかた"], [
               ["ノート・病害虫・シフト表・きぼう・重油・外気温・夜温設定・日中平均・CO₂施用の収支・曇天日の換気と暖房・単肥配合・今週のめやす・マニュアル・アプリ一覧", "Dropbox の 作業記録\\みんなのノート", "GitHub へ送る。送る前に公開版と見比べる（Dropbox のほうが古いことがあった）"],
+              ["メモ", "Dropbox の みんなのノート\\memo.html と memo_sw.js", "GitHub の memo/index.html と memo/sw.js へ送る。直したら両方の版（VER）を上げる（上げないと切り替わりが1回遅れる）"],
               ["液肥混入機レシピ", "GitHub（Dropbox のものは配る用の複製）", "GitHub を直し、複製もそろえる"],
               ["収量記録・収量の実績", "GitHub だけ", "GitHub を直す。収量記録は sw.js の版も上げる"],
               ["消毒記録", "デスクトップの 消毒管理アプリ", "組み立ててから GitHub と Dropbox へ"],
@@ -3525,7 +3531,7 @@ const MANUALS = [
               ["Apps Script", "Dropbox の みんなのノート\\Code.gs", "貼り付けて、新バージョンで出し直す"],
               ["PC の仕組み", "Dropbox の 作業記録（日誌送り・shuryo_backup.py）", "そのまま動く（次に動いたときから新しいもの）"],
             ])
-          + K.as("この表と1章の図は 2026-11-26 時点のコードから起こしました（2026-12-16 に曇天日の換気と暖房〔気象庁はアメダスと予報を読む〕を足し、抜けていた夜温設定の gaiki・nisshi の読み出しを足しました。2026-12-17 に単肥配合を足しました）。アプリや置き場を足したら、図のデータ（TG）と表をいっしょに直します。"),
+          + K.as("この表と1章の図は 2026-11-26 時点のコードから起こしました（2026-12-16 に曇天日の換気と暖房〔気象庁はアメダスと予報を読む〕を足し、抜けていた夜温設定の gaiki・nisshi の読み出しを足しました。2026-12-17 に単肥配合、2026-12-26 にメモを足しました）。アプリや置き場を足したら、図のデータ（TG）と表をいっしょに直します。"),
       },
     ],
     afterTitle: "直したときは",

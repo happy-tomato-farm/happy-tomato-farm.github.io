@@ -51,22 +51,25 @@
 
      並べ方は「右の列の上から下へ、次に中央、最後に左」。
        左    中央   右
-       11     6     1
-       12     7     2
-       13     8     3
-       14     9     4
-             10     5
+       12     7     1
+       13     8     2
+       14     9     3
+       15    10     4
+       16    11     5
+       17   （空）   6
 
      grid-auto-flow:column … 横ではなく縦に詰めていく
      direction:rtl        … 最初の列を右端に置く（ここだけ右書きにする）
      子要素は direction:ltr に戻すので、文字の並びは普通のまま。
 
-     この指定のおかげで、HTML側は使う順（1→14）のまま書いておける。
+     この指定のおかげで、HTML側は使う順（1→17）のまま書いておける。
+     （空）は <span></span> で場所だけ取ってある。次のアプリはそこに入れる。
+     1列は6つまで。それより増えたら repeat(6,auto) の数も増やす（4列目にはみ出す）。
      順番を変えたくなったら、下のリストを入れ替えるだけでよい。 */
   .grid{
     display:grid;
     grid-template-columns:repeat(3,1fr);
-    grid-template-rows:repeat(5,auto);
+    grid-template-rows:repeat(6,auto);
     grid-auto-flow:column;
     direction:rtl;
     gap:20px 10px;
@@ -194,6 +197,13 @@
     <span class="t">みんなのページ</span>
   </a>
 
+  <!-- 2026-12-26 追加。5段だと16個目の設定が4列目にはみ出していたので、6段にして右下に入れた。
+       ほかのアプリの場所は動いていない -->
+  <a class="app" href="memo/">
+    <span class="ic c-kiroku" aria-hidden="true">📝</span>
+    <span class="t">メモ</span>
+  </a>
+
   <a class="app" href="shuryo/">
     <span class="ic c-kiroku" aria-hidden="true">🍅</span>
     <span class="t">収量記録</span>
@@ -222,6 +232,9 @@
     <span class="ic c-keisan" aria-hidden="true">🌫️</span>
     <span class="t">湿度計算</span>
   </a>
+
+  <!-- 空いている場所（中央の列のいちばん下）。次のアプリはここに入れる -->
+  <span></span>
 
   <a class="app" href="co2/">
     <span class="ic c-keisan" aria-hidden="true">💨</span>

@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メモ｜ハッピートマトファーム</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M30 32L12 14M30 32L12 50M30 32H54' stroke='%239AA894' stroke-width='5'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%23D9432F'/%3E%3Ccircle cx='12' cy='13' r='8' fill='%232F7D45'/%3E%3Ccircle cx='12' cy='51' r='8' fill='%232F6FAE'/%3E%3Ccircle cx='54' cy='32' r='8' fill='%23A86200'/%3E%3C/svg%3E">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F2F6F0">
+<!-- 起動を速くするため、外から読み込むものは1つも置かない（書体・部品・アイコンともなし）。
+     正本は Dropbox の みんなのノート\memo.html、公開先は /memo/index.html。
+     保存先は共通のスプレッドシートの memobunrui（分類）と memo（中身）。
+     合言葉はこのページには書かない（公開されていて、誰でも中身を読めるため） -->
+<style>
+/* 色・書体・カードの形は「みんなのノート」と同じ */
+:root{
+  --ground:#F2F6F0; --card:#FFFFFF; --card-sub:#F7FAF6;
+  --ink:#24291F; --muted:#616B5C; --line:#D5DFD0; --line-soft:#E6EDE3;
+  --tomato:#D9432F; --trunk:#9AA894;
+  --lift:0%;                       /* 枝の色を明るくする割合。暗い画面だけ使う */
+  --shadow:0 1px 0 rgba(36,41,31,.04), 0 6px 18px -10px rgba(36,41,31,.28);
+  --shadow-lift:0 2px 0 rgba(36,41,31,.05), 0 14px 30px -14px rgba(36,41,31,.36);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#191D18; --card:#232821; --card-sub:#1E231D;
+    --ink:#EDF1E9; --muted:#A3AE9C; --line:#3C443A; --line-soft:#2B3128;
+    --trunk:#5E6A58; --lift:30%;
+    --shadow:0 6px 18px -10px rgba(0,0,0,.7); --shadow-lift:0 14px 30px -14px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#191D18; --card:#232821; --card-sub:#1E231D;
+  --ink:#EDF1E9; --muted:#A3AE9C; --line:#3C443A; --line-soft:#2B3128;
+  --trunk:#5E6A58; --lift:30%;
+  --shadow:0 6px 18px -10px rgba(0,0,0,.7); --shadow-lift:0 14px 30px -14px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--ground);color:var(--ink);overflow-x:clip;
+  font:16px/1.65 "Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN W4","Zen Maru Gothic",
+       "Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+[hidden]{display:none !important}
+
+/* ---------- 最初の画面（マインドマップ） ---------- */
+#mapView{max-width:1180px;margin:0 auto;padding:12px 16px 48px;position:relative}
+.tools{position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:8px;height:48px;z-index:2}
+.tool{
+  min-height:44px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:14px;font-weight:700;
+  display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;
+}
+.tool[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.sync{min-height:44px;padding:0;border:none;background:none;font-size:13px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#3E9455}
+.sync.wait::before{background:#E0A21B}
+
+#map{position:relative}
+#lines{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#lines path{fill:none;stroke-linecap:round;stroke:color-mix(in srgb,var(--c),#fff var(--lift))}
+#lines .trunk{stroke:var(--trunk)}
+#root{
+  position:relative;margin:0;display:inline-flex;align-items:center;height:48px;padding:0 24px;
+  border-radius:999px;background:var(--tomato);color:#fff;font-size:22px;font-weight:800;letter-spacing:.06em;
+}
+.br{
+  display:grid;grid-template-columns:94px minmax(0,1fr);column-gap:32px;align-items:center;
+  padding-left:24px;margin-top:18px;position:relative;
+}
+.cat{
+  min-height:48px;padding:6px 8px;border:2px solid transparent;border-radius:16px;
+  background:var(--c);color:#fff;font-weight:800;font-size:15.5px;line-height:1.3;text-align:center;
+}
+.cat small{display:block;font-size:13px;font-weight:700;opacity:.92}
+.tps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.tp{
+  min-height:44px;max-width:100%;padding:6px 15px;border-radius:999px;text-align:left;
+  border:2px solid color-mix(in srgb,var(--c) 45%,var(--card));background:var(--card);
+  font-size:15.5px;font-weight:700;line-height:1.35;display:inline-flex;align-items:center;gap:9px;
+}
+.tp:active,.cat:active{transform:scale(.97)}
+.nokori{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);white-space:nowrap}
+.nokori::before{content:"";width:11px;height:11px;border:2px solid currentColor;border-radius:3px}
+.add{border-style:dashed;background:transparent;color:var(--muted)}
+.edit .cat{border:2px dashed #fff}
+.edit .tp{border-style:dashed}
+#addCat{margin:18px 0 0 24px}
+#ver{margin:26px 0 0;font-size:13px;color:var(--muted)}
+#hajimete{margin:18px 0 0 24px;max-width:26em}
+#mayoi{margin-top:22px}
+#gate{max-width:420px;margin:0 auto;padding:12vh 24px 40px}
+#gform{display:flex;flex-direction:column;gap:16px}
+#gform h1{margin:0;font-size:32px;font-weight:800;color:var(--tomato)}
+#gform p{margin:0}
+@media (min-width:860px){#hajimete{grid-column:2;grid-row:3;margin:14px 0 0;text-align:center}}
+
+/* 広い画面では、まん中から左右に広げる */
+@media (min-width:860px){
+  #mapView{padding-top:20px}
+  .tools{top:20px;right:20px}
+  #map{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:76px;align-items:center;padding-top:56px}
+  #root{grid-column:2;grid-row:1;height:92px;padding:0 38px;font-size:30px}
+  #sideR{grid-column:3;grid-row:1}
+  #sideL{grid-column:1;grid-row:1}
+  .br{grid-template-columns:118px minmax(0,1fr);column-gap:52px;padding:0;margin:22px 0}
+  #sideL .br{grid-template-columns:minmax(0,1fr) 118px}
+  #sideL .cat{order:2}
+  #sideL .tps{align-items:flex-end}
+  #addCat{grid-column:2;grid-row:2;margin:0;justify-self:center}
+}
+
+/* ---------- 小分類を押したあとの画面 ---------- */
+#tpHead{background:var(--c);color:#fff;position:sticky;top:0;z-index:5}
+#tpHead>div{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+#back{
+  flex:none;min-height:44px;padding:0 14px 0 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);
+  background:transparent;color:#fff;font-size:14px;font-weight:700;
+}
+#back:focus-visible{outline-color:#fff}
+#tpHead hgroup{flex:1}
+#tpHead p{margin:0;font-size:13px;font-weight:700;line-height:1.3;opacity:.92}
+#tpHead h2{margin:0;font-size:20px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+#tpHead .sync{color:#fff}
+#tpHead .sync::before{background:#fff}
+#tpHead .sync.wait::before{background:#FFD25A}
+.grid{
+  max-width:1080px;margin:0 auto;padding:18px 16px 120px;display:grid;gap:14px;align-items:start;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));
+}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:14px 16px 8px;display:flex;flex-direction:column;gap:9px;
+}
+.card.pin{box-shadow:var(--shadow-lift);border-color:var(--c);border-width:2px}
+.card h3{margin:0;font-size:17.5px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+.card>p{margin:0;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cks{list-style:none;margin:0;padding:0}
+.ck{display:flex;align-items:center;gap:11px;min-height:44px;font-size:15.5px;line-height:1.4;cursor:pointer;overflow-wrap:anywhere}
+li+li>.ck{border-top:1px solid var(--line-soft)}
+input[type="checkbox"]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--c,var(--tomato))}
+.ck:has(:checked){color:var(--muted);text-decoration:line-through}
+.shots{display:flex;gap:6px;flex-wrap:wrap}
+.shots button{width:calc(33.333% - 4px);aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card-sub)}
+.shots img,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.foot{display:flex;align-items:center;gap:2px;border-top:1px dashed var(--line);margin-top:2px;padding-top:4px}
+.foot time{margin-right:auto;font-size:13px;font-weight:700;color:var(--muted)}
+.foot button{min-height:44px;padding:0 10px;background:none;border:none;color:var(--muted);font-size:14px;font-weight:700}
+.empty{grid-column:1/-1;margin:0;text-align:center;color:var(--muted);font-weight:700;padding:44px 16px;border:2px dashed var(--line);border-radius:18px}
+#fab{
+  position:fixed;right:18px;bottom:18px;z-index:6;min-height:56px;padding:0 24px 0 20px;border:none;border-radius:999px;
+  background:var(--tomato);color:#fff;font-size:17px;font-weight:800;box-shadow:0 8px 20px -6px rgba(120,30,18,.6);
+}
+
+/* ---------- 書き込む画面 ---------- */
+dialog{border:none;padding:0;background:transparent;color:var(--ink);max-width:520px;width:calc(100% - 24px)}
+dialog::backdrop{background:rgba(24,29,22,.55)}
+.sheet{
+  background:var(--card);border-radius:22px;padding:20px 18px 0;max-height:88vh;max-height:88dvh;overflow-y:auto;
+  display:flex;flex-direction:column;gap:15px;
+}
+#f-modoshi{margin:-8px 0 0;font-size:14px;color:var(--muted)}
+.sheet h2{margin:0;font-size:19px;font-weight:800;outline:none}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:13px;font-weight:800;color:var(--muted)}
+.field input[type="text"],textarea,select{
+  width:100%;min-height:46px;padding:9px 13px;font-size:16px;
+  background:var(--card-sub);border:1.5px solid var(--line);border-radius:12px;
+}
+textarea{min-height:104px;resize:vertical;line-height:1.65;display:block}
+.ckrow{display:flex;align-items:center;gap:9px}
+.ckrow input[type="text"]{flex:1}
+.x{flex:none;width:44px;height:44px;border:none;background:none;color:var(--muted);font-size:20px;line-height:1}
+#cks{display:flex;flex-direction:column;gap:8px}
+.dash{min-height:44px;padding:0 16px;border:1.5px dashed var(--muted);border-radius:12px;background:none;color:var(--muted);font-size:14.5px;font-weight:700;align-self:flex-start}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.thumb{position:relative;width:84px;height:84px}
+.thumb img{border-radius:12px;border:1px solid var(--line)}
+.thumb .x{position:absolute;top:-10px;right:-10px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--ground);font-size:16px}
+.err{margin:0;color:var(--tomato);font-size:14px;font-weight:700}
+.acts{
+  position:sticky;bottom:0;background:var(--card);display:flex;gap:10px;justify-content:flex-end;
+  padding:12px 0 16px;border-top:1px solid var(--line-soft);
+}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:15px}
+.btn.main{background:var(--tomato);border-color:var(--tomato);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.left{margin-right:auto}
+.sws,.mv{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:50%;border:4px solid var(--card);background:var(--k);box-shadow:0 0 0 1.5px var(--line)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+#lb{width:auto;max-width:96vw}
+#lb::backdrop{background:rgba(0,0,0,.88)}
+#lb button{padding:0;border:none;background:none;display:block}
+#lb img{max-width:96vw;max-height:86vh;border-radius:12px;display:block}
+
+#bar{
+  position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:9;max-width:calc(100% - 32px);
+  background:var(--ink);color:var(--ground);border-radius:999px;padding:4px 8px 4px 18px;min-height:44px;
+  font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-lift);
+}
+#bar button{min-height:40px;padding:0 12px;border:none;border-radius:999px;background:var(--ground);color:var(--ink);font-weight:800;font-size:14px;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<main id="mapView">
+  <div class="tools">
+    <button class="sync" type="button"></button>
+    <button class="tool" id="seiri" type="button" aria-pressed="false">整理</button>
+    <a class="tool" href="../">≡ 一覧</a>
+  </div>
+  <div id="map">
+    <svg id="lines" aria-hidden="true"></svg>
+    <h1 id="root">メモ</h1>
+    <div id="sideR"></div>
+    <div id="sideL"></div>
+    <button class="tp add" id="addCat" type="button" hidden>＋ 大分類を足す</button>
+    <p id="hajimete" hidden>まず大分類を足してください。続けて、その中に小分類を足せます。</p>
+  </div>
+  <button class="dash" id="mayoi" type="button" hidden></button>
+  <p id="ver"></p>
+</main>
+
+<main id="gate" hidden>
+  <form id="gform" novalidate>
+    <h1>メモ</h1>
+    <label class="field"><span>あいことば</span>
+      <input type="text" id="g-pw" autocomplete="off" autocapitalize="none" enterkeyhint="go"></label>
+    <p class="err" id="g-err" role="alert" hidden></p>
+    <button class="btn main" id="g-go" type="submit">開く</button>
+    <p>入れるのは、この端末では1回だけです。最初だけ、中身を取りに行くので数秒かかります。</p>
+  </form>
+</main>
+
+<main id="topicView" hidden>
+  <header id="tpHead"><div>
+    <button id="back" type="button">‹ マップ</button>
+    <hgroup><p id="tpCat"></p><h2 id="tpName"></h2></hgroup>
+    <button class="sync" type="button"></button>
+  </div></header>
+  <div class="grid" id="cards"></div>
+  <button id="fab" type="button">＋ 書き込む</button>
+</main>
+
+<div id="bar" role="status" hidden><span id="barMsg"></span><button id="barBtn" type="button"></button></div>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form class="sheet" id="form" novalidate>
+    <h2 id="dlgT" tabindex="-1">書き込む</h2>
+    <p id="f-modoshi" hidden>前の書きかけを戻しました。要らなければ「やめる」で消えます。</p>
+    <label class="field"><span>見出し（空けておくと、内容の1行目が入ります）</span>
+      <input type="text" id="f-title" autocomplete="off" enterkeyhint="next"></label>
+    <label class="field"><span>内容</span><textarea id="f-body"></textarea></label>
+    <div class="field"><span>チェックリスト</span>
+      <div id="cks"></div>
+      <button class="dash" id="addCk" type="button">＋ 項目を足す</button></div>
+    <div class="field"><span>写真（3枚まで）</span>
+      <div class="thumbs" id="thumbs"></div>
+      <input type="file" id="f-img" accept="image/*" multiple hidden></div>
+    <label class="field"><span>入れる場所</span><select id="f-topic"></select></label>
+    <p class="err" id="f-err" role="alert" hidden></p>
+    <div class="acts">
+      <button class="btn" id="cancel" type="button">やめる</button>
+      <button class="btn main" id="f-save" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ndlg" aria-labelledby="ndlgT">
+  <form class="sheet" id="nform" novalidate>
+    <h2 id="ndlgT" tabindex="-1"></h2>
+    <label class="field"><span>名前</span><input type="text" id="n-name" autocomplete="off"></label>
+    <div class="field" id="n-colorF"><span>色</span><div class="sws" id="n-sws"></div></div>
+    <label class="field" id="n-catF"><span>どの大分類に入れるか</span><select id="n-cat"></select></label>
+    <div class="field" id="n-mvF"><span>ならび順</span><div class="mv">
+      <button class="btn" type="button" data-mv="-1">↑ 上へ</button>
+      <button class="btn" type="button" data-mv="1">↓ 下へ</button></div></div>
+    <p class="err" id="n-err" role="alert" hidden></p>
+    <div class="acts">
+      <button class="btn left" id="n-del" type="button">消す</button>
+      <button class="btn" id="n-cancel" type="button">やめる</button>
+      <button class="btn main" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="lb" aria-label="写真の拡大"><button type="button" id="lbX"><img id="lbImg" alt="拡大した写真"></button></dialog>
+
+<script>
+"use strict";
+{
+  /* =====================================================================
+     メモ（/memo/）
+     ---------------------------------------------------------------------
+     いちばん大事なのは起動の速さ。そのために、
+       1. 画面は、この端末の控え（localStorage）だけで描く。通信は待たない
+       2. 書いたものは先に控えへ入れて画面に出し、シートへは裏で送る
+       3. シートの最新は裏で取りに行き、届いたら静かに差し替える
+     控えの1件ずつに次の印を付けて、送り忘れと消し合いを防ぐ。
+       at   … この端末で直した時刻。新しいほうを残すのに使う
+       moto … どの版から直したか（それまでの at の並び）。別の端末と重なったかを保存係が見る
+       mi   … まだシートへ送れていない
+     ★ このファイルを直したら、下の VER と memo_sw.js の VER を両方上げること
+     ===================================================================== */
+  const VER = "1.0";
+
+  /* 保存係（Apps Script）。みんなのノートなどと同じもの */
+  const API = "https://script.google.com/macros/s/AKfycbzYkVlVngoC6CXf9HKPlfnFbJHs5lrarw2J9dLjdqaqvdVQFIN15aMr5EyNSA8tj1UU/exec";
+  const LS = { naka: "htf_memo_v1", pw: "htf_memo_pw", kaki: "htf_memo_kakikake", tatami: "htf_memo_tatami" };
+  const FURUI = "保存係（Apps Script）がまだ古いままです。貼り替えると、控えてある分が送られます";
+  const IRO = ["#2F7D45", "#2F6FAE", "#A86200", "#C23B2A", "#7650B5", "#B2467A", "#4B6472"];
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const kyou = () => { const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
+  const atarashiiId = atama => atama + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+  /* ---- この端末の控え ---- */
+  const yomuLS = (k, kitei) => {
+    try { return JSON.parse(localStorage.getItem(k)) ?? kitei; }
+    catch (e) { console.warn("控えを読めませんでした:", k, e); return kitei; }
+  };
+  const kakuLS = (k, v) => {
+    try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch (e) { console.warn("控えに書けませんでした:", k, e); return false; }
+  };
+
+  let S = { bunrui: [], memos: [], kaeta: {}, ...yomuLS(LS.naka, {}) };   /* kaeta … 写真の仮の番号 → ドライブの番号 */
+  let PW = yomuLS(LS.pw, "");
+  let tatami = yomuLS(LS.tatami, {});
+  let ima = null, seiri = false, scroll = 0, kara = false;
+
+  const hikae = () => {
+    if (!kakuLS(LS.naka, S)) bar("この端末の空きが足りず、控えられませんでした。「記録済み」になるまで閉じないでください");
+  };
+
+  /* ---- 中身の引き方 ---- */
+  const narabe = (a, b) => a.order - b.order || (a.id < b.id ? -1 : 1);
+  const bunruiOf = id => S.bunrui.find(b => b.id === id && !b.deleted);
+  const cats = () => S.bunrui.filter(b => b.dan === "大" && !b.deleted).sort(narabe);
+  const kos = oya => S.bunrui.filter(b => b.dan === "小" && b.oya === oya && !b.deleted).sort(narabe);
+  const ari = id => { const b = bunruiOf(id); return !!b && !!bunruiOf(b.oya); };
+  const MAYOI = "mayoi";       /* 分類が見つからないメモの置き場（シートを手で直したときなど。見えなくなるのを防ぐ） */
+  const topicOf = id => id === MAYOI ? { id, name: "行き先の無いメモ", oya: "" } : ari(id) ? bunruiOf(id) : null;
+  const catOf = t => bunruiOf(t.oya) || { name: "「直す」で入れる場所を選べます", color: IRO[6] };
+  const memosOf = id => S.memos.filter(m => !m.deleted && (id === MAYOI ? !ari(m.bunrui) : m.bunrui === id));
+  const nokori = id => memosOf(id).reduce((n, m) => n + m.checks.filter(c => !c.d).length, 0);
+
+  /* ---- 書き換え ----
+     直すたびに、前の at を moto に積む。保存係は「知っている版から直したか」をこれで見分ける */
+  const tsugi = (mae, henka) => {
+    const genzai = [...S.memos, ...S.bunrui].find(x => x.id === mae.id);
+    return { ...mae, ...henka, mi: true, moto: [...(mae.moto || []), mae.at].slice(-30),
+      at: Math.max(Date.now(), mae.at + 1, (genzai?.at || 0) + 1) };
+  };
+  const ireru = (k, r) => {
+    S = { ...S, [k]: S[k].some(x => x.id === r.id) ? S[k].map(x => x.id === r.id ? r : x) : [...S[k], r] };
+  };
+  const kaku = (k, r) => { ireru(k, r); atode(); };
+  const naosu = (k, id, henka) => { const mae = S[k].find(x => x.id === id); if (mae) kaku(k, tsugi(mae, henka(mae))); };
+
+  /* ---- 画面下の知らせ ---- */
+  let barT = 0, barF = null;
+  const bar = (msg, f, na) => {
+    $("#barMsg").textContent = msg; barF = f || null;
+    $("#barBtn").hidden = !f; $("#barBtn").textContent = na || "もとに戻す";
+    $("#bar").hidden = false; clearTimeout(barT);
+    barT = setTimeout(() => { $("#bar").hidden = true; }, f || msg.length > 20 ? 7000 : 2400);
+  };
+  $("#barBtn").onclick = () => { $("#bar").hidden = true; if (barF) barF(); };
+
+  /* =====================================================================
+     シートとのやりとり
+     ===================================================================== */
+  let okuriChu = false, mata = false, yomiChu = false, shippai = "", ban = 0, saigo = 0, okuriT = 0;
+  const miokuri = () => S.bunrui.filter(r => r.mi).length + S.memos.filter(r => r.mi).length;
+
+  const syncDraw = () => {
+    const n = miokuri();
+    const [moji, machi] = okuriChu ? ["送信中", 1] : n ? [`未送信 ${n}`, 1] : shippai ? ["未接続", 1] : ["記録済み", 0];
+    document.querySelectorAll(".sync").forEach(e => { e.textContent = moji; e.classList.toggle("wait", !!machi); });
+  };
+  document.querySelectorAll(".sync").forEach(e => { e.onclick = () => {
+    if (shippai) bar(shippai, douki, "もう一度");
+    else bar(miokuri() ? "シートへ送っているところです" : "シートまで記録できています");
+  }; });
+
+  /* Content-Type を text/plain にしないと、ブラウザの事前確認が Apps Script に弾かれる */
+  const tsushin = async (url, opt) => {
+    let r, j;
+    try { r = await fetch(url, { ...opt, signal: AbortSignal.timeout ? AbortSignal.timeout(120000) : undefined }); }
+    catch (e) { console.warn(e); throw new Error("電波が届かないか、Google につながりません。書いた分はこの端末に残っています"); }
+    try { j = await r.json(); }
+    catch (e) { console.warn(e); throw new Error(`保存係の返事を読めませんでした（番号 ${r.status}）。書いた分はこの端末に残っています`); }
+    if (j.need === "aikotoba") throw Object.assign(new Error(j.error), { pw: true });
+    if (!j.ok) throw new Error(/知らない指示/.test(j.error) ? FURUI : j.error);
+    if (!Array.isArray(j.memos)) throw new Error(FURUI);
+    return j;
+  };
+  const toru = pw => tsushin(`${API}?want=memo&pw=${encodeURIComponent(pw)}&t=${Date.now()}`);
+  const kotowarareta = e => {
+    shippai = e.message; console.warn(e);
+    if (e.pw) { PW = ""; kakuLS(LS.pw, null); err("#g-err", "あいことばが変わったようです。入れ直してください"); michi(); }
+  };
+
+  /* 少し待ってまとめて送る（チェックを続けて付けたとき、1回で済むように） */
+  const atode = () => { hikae(); syncDraw(); clearTimeout(okuriT); okuriT = setTimeout(okuru, 800); };
+
+  /* 次に送るもの。写真の付いたメモは大きいので1件ずつにする */
+  const KARI = "t:";                              /* まだドライブに無い写真の番号の頭 */
+  const kariKa = id => id.startsWith(KARI);
+  const nimotsu = async () => {
+    const b = S.bunrui.filter(r => r.mi), m = S.memos.filter(r => r.mi);
+    const omoi = r => !r.deleted && r.images.some(kariKa), karui = m.filter(r => !omoi(r)).slice(0, 50);
+    const memos = b.length || karui.length ? karui : m.slice(0, 1);
+    const okuriMemos = [];
+    for (const r of memos) {
+      const images = [], kari = [];
+      for (const g of r.images) {
+        if (!kariKa(g)) { images.push(g); kari.push(g); continue; }
+        if (r.deleted) continue;
+        const x = await shashin("readonly", s => s.get(g));
+        if (x?.big) { images.push(x.big); kari.push(g); }
+        else bar(`「${r.title}」の写真1枚が、この端末に見つかりませんでした`);
+      }
+      okuriMemos.push({ moto: [], ...r, images, kari });
+    }
+    return b.length || memos.length ? { bunrui: b, memos: okuriMemos } : null;
+  };
+
+  const okuru = async () => {
+    clearTimeout(okuriT);
+    if (okuriChu) { mata = true; return; }        /* 送っている途中。もし失敗したら、すぐもう一度送る */
+    if (!PW || !miokuri()) return syncDraw();
+    okuriChu = true; mata = false; syncDraw();
+    try {
+      for (let n; (n = await nimotsu());) {
+        const body = JSON.stringify({ action: "saveMemo", pw: PW, bunrui: n.bunrui, memos: n.memos.map(({ kari, mi, ...r }) => r) });
+        const j = await tsushin(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body,
+          keepalive: body.length < 15000 });       /* 小さいものは、画面を閉じても送り切る */
+        await uketoru(n, j);
+      }
+      shippai = "";
+    } catch (e) { kotowarareta(e); }
+    okuriChu = false; syncDraw();
+    if (mata && shippai && miokuri()) { mata = false; okuriT = setTimeout(okuru, 1000); }
+  };
+
+  /* 保存係が返した「保存したあとの姿」を控えに入れる。
+     送っている間にまた直していたら、そちらを残す（次にまた送られる） */
+  const uketoru = async (n, j) => {
+    const kaeta = {};
+    for (const o of n.memos) {
+      const k = j.memos.find(x => x.at === o.at && (x.id === o.id || x.id === `${o.id}_${o.at}`));
+      if (k) o.kari.forEach((g, i) => { if (kariKa(g) && k.images[i]) kaeta[g] = k.images[i]; });
+    }
+    for (const [kari, id] of Object.entries(kaeta)) await shashinUtsusu(kari, id);
+    S = { ...S, kaeta: Object.fromEntries([...Object.entries(S.kaeta), ...Object.entries(kaeta)].slice(-60)) };
+
+    for (const k of ["bunrui", "memos"]) for (const r of j[k]) {
+      const mae = S[k].find(x => x.id === r.id), okutta = n[k].find(x => x.id === r.id);
+      if (mae?.mi && (!okutta || mae.at !== okutta.at)) continue;
+      ireru(k, r);
+    }
+    S = { ...S, memos: S.memos.map(m => m.images.some(g => S.kaeta[g]) ? { ...m, images: m.images.map(g => S.kaeta[g] || g) } : m) };
+    const modorazu = ["bunrui", "memos"].some(k => n[k].some(o => !j[k].some(r => r.id === o.id)));
+    if (modorazu) throw new Error("保存係の返事に、送ったものが入っていませんでした");
+    katazuke(); ban++; hikae(); egaku();
+  };
+  /* 消したもので送り終わったものは、控えから外す（シートには残っている） */
+  const katazuke = () => { S = { ...S, bunrui: S.bunrui.filter(r => r.mi || !r.deleted), memos: S.memos.filter(r => r.mi || !r.deleted) }; };
+
+  /* シートの最新を取って、控えと合わせる。まだ送っていないものは、こちらを残す */
+  const yomu = async () => {
+    if (yomiChu || !PW) return;
+    yomiChu = true;
+    try {
+      for (let i = 0; i < 3; i++) {
+        const mae = ban, j = await toru(PW);
+        if (mae !== ban) continue;                /* 取っている間に保存が進んだ。古い姿なので取り直す */
+        awaseru(j); break;
+      }
+      saigo = Date.now(); if (!miokuri()) shippai = "";
+    } catch (e) { kotowarareta(e); }
+    yomiChu = false; syncDraw();
+  };
+  const awaseru = j => {
+    if (!j.memos.length && S.memos.filter(m => !m.mi).length >= 3)
+      throw new Error("シートのメモが空になっています。この端末の控えはそのまま残しました");
+    const awase = (kochi, achi) => { const mi = kochi.filter(r => r.mi), id = new Set(mi.map(r => r.id));
+      return [...achi.filter(r => !id.has(r.id)), ...mi]; };
+    const T = { ...S, bunrui: awase(S.bunrui, j.bunrui), memos: awase(S.memos, j.memos) };
+    if (JSON.stringify(T) === JSON.stringify(S)) return;
+    S = T; hikae(); egaku();
+  };
+  const douki = async () => { await okuru(); await yomu(); };
+
+  /* 戻ってきたとき・電波が戻ったとき・送り残しがあるとき */
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) okuru();
+    else if (miokuri() || Date.now() - saigo > 60000) douki();
+  });
+  addEventListener("online", () => douki());
+  setInterval(() => { if (!document.hidden && miokuri()) okuru(); }, 30000);
+  /* 同じ端末の別の画面（タブ）で書いたものを合わせる */
+  addEventListener("storage", e => { if (e.key === LS.naka && e.newValue) { S = JSON.parse(e.newValue); egaku(); syncDraw(); } });
+
+  /* =====================================================================
+     写真（この端末の IndexedDB に控える）
+       big … 送る前の1600px。送り終わったら捨てる　／　sm … 一覧用の480px。ずっと残す
+     ===================================================================== */
+  let dbP = null;
+  const shashin = async (mode, f) => {
+    dbP ??= new Promise((ok, ng) => {
+      const r = indexedDB.open("htf_memo", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("shashin");
+      r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error);
+    });
+    const d = await dbP;
+    return new Promise((ok, ng) => {
+      const t = d.transaction("shashin", mode), q = f(t.objectStore("shashin"));
+      t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => ng(t.error);
+    });
+  };
+  const shashinUtsusu = async (kari, id) => {
+    const x = await shashin("readonly", s => s.get(kari)); if (!x) return;
+    await shashin("readwrite", s => { s.delete(kari); return s.put({ sm: x.sm }, id); });
+    SM.set(id, x.sm);
+  };
+  const SM = new Map();
+  const drive = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+  const smOf = async id => {
+    if (SM.has(id)) return SM.get(id);
+    let x = null;
+    try { x = await shashin("readonly", s => s.get(id)); } catch (e) { console.warn("写真の控えを読めませんでした", e); }
+    if (x) SM.set(id, x.sm);
+    return x ? x.sm : kariKa(id) ? "" : drive(id, 600);
+  };
+  const shashinDasu = () => document.querySelectorAll("img[data-g]:not([src])").forEach(async im => {
+    const id = S.kaeta[im.dataset.g] || im.dataset.g, u = await smOf(id); if (u) im.src = u; });
+  const ookiku = async id => {
+    let x = null;
+    try { x = await shashin("readonly", s => s.get(id)); } catch (e) { console.warn("写真の控えを読めませんでした", e); }
+    const lb = $("#lbImg"); lb.src = x?.big || x?.sm || drive(id, 1600); lb.dataset.id = id; $("#lb").showModal();
+    if (x && !x.big && !kariKa(id)) { const im = new Image(); im.onload = () => { if (lb.dataset.id === id) lb.src = im.src; }; im.src = drive(id, 1600); }
+  };
+  /* スマホの写真は3〜5MBあり、電波が弱いと送れない。長い辺を縮めてから控える */
+  const chijimeru = async f => {
+    const url = URL.createObjectURL(f), im = new Image(); im.src = url;
+    try { await im.decode(); } catch (e) { console.warn(e); throw new Error(`「${f.name}」は写真として読み込めませんでした`); } finally { URL.revokeObjectURL(url); }
+    const [big, sm] = [[1600, .82], [480, .75]].map(([nagasa, shitsu]) => {
+      const k = Math.min(1, nagasa / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k));
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+      return cv.toDataURL("image/jpeg", shitsu);
+    });
+    const id = atarashiiId(KARI);
+    try { await shashin("readwrite", s => s.put({ big, sm, at: Date.now() }, id)); }
+    catch (e) { console.warn(e); throw new Error("この端末の空きが足りず、写真を控えられませんでした"); }
+    SM.set(id, sm);
+    return id;
+  };
+  /* 書きかけでやめたときに残った写真を、1日たってから片づける */
+  const shashinSouji = async () => {
+    const tsukau = new Set([...S.memos.flatMap(m => m.images), ...(yomuLS(LS.kaki, null)?.shots || [])]);
+    const kagi = (await shashin("readonly", s => s.getAllKeys())).filter(k => kariKa(k) && !tsukau.has(k));
+    for (const k of kagi) { const x = await shashin("readonly", s => s.get(k)); if (Date.now() - x.at > 864e5) await shashin("readwrite", s => s.delete(k)); }
+  };
+
+  /* =====================================================================
+     マインドマップ
+     ===================================================================== */
+  const brHTML = c => {
+    const ts = kos(c.id), toji = tatami[c.id] && !seiri && ts.length > 0;
+    return `<section class="br" style="--c:${esc(c.color)}">
+      <button class="cat" type="button" data-cat="${esc(c.id)}" aria-expanded="${!toji}">${esc(c.name)}${toji ? `<small>${ts.length}件</small>` : ""}</button>
+      <ul class="tps">${toji ? "" : ts.map(t => { const n = nokori(t.id);
+        return `<li><button class="tp" type="button" data-tp="${esc(t.id)}">${esc(t.name)}${n ? `<span class="nokori" aria-label="残り${n}件">${n}</span>` : ""}</button></li>`; }).join("")}
+        ${seiri || !ts.length ? `<li><button class="tp add" type="button" data-addtp="${esc(c.id)}">＋ 小分類</button></li>` : ""}</ul></section>`;
+  };
+  /* 広い画面で左右の高さがそろうように、小分類の数で半分に分ける */
+  const wakeru = cs => {
+    const omosa = cs.map(c => kos(c.id).length + 1), all = omosa.reduce((a, b) => a + b, 0);
+    let a = 0; const i = omosa.findIndex(o => (a += o) >= all / 2);
+    return [cs.slice(0, i + 1), cs.slice(i + 1)];
+  };
+  const mapDraw = () => {
+    const cs = cats(), [r, l] = wakeru(cs), mayoi = memosOf(MAYOI).length;
+    $("#sideR").innerHTML = r.map(brHTML).join("");
+    $("#sideL").innerHTML = l.map(brHTML).join("");
+    $("#map").classList.toggle("edit", seiri);
+    $("#addCat").hidden = !seiri && cs.length > 0;
+    $("#hajimete").hidden = cs.length > 0;
+    $("#mayoi").hidden = !mayoi; $("#mayoi").textContent = `行き先の無いメモが ${mayoi} 件あります`;
+    $("#seiri").hidden = !cs.length;
+    $("#seiri").setAttribute("aria-pressed", seiri);
+    $("#seiri").textContent = seiri ? "終わる" : "整理";
+    linesDraw();
+  };
+  /* 枝の線。ボタンの位置を測って、間を曲線でつなぐ */
+  const linesDraw = () => {
+    if ($("#mapView").hidden) return;
+    const o = $("#map").getBoundingClientRect(), hiroi = matchMedia("(min-width:860px)").matches;
+    const box = e => { const r = e.getBoundingClientRect();
+      return { l: r.left - o.left, r: r.right - o.left, y: (r.top + r.bottom) / 2 - o.top }; };
+    const R = box($("#root")), P = [], tx = 12;
+    const magari = (x1, y1, x2, y2) => { const m = (x1 + x2) / 2; return `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`; };
+    let soko = R.y;
+    document.querySelectorAll(".br").forEach(b => {
+      const c = box(b.querySelector(".cat")), hidari = c.r < R.l && hiroi, col = `style="--c:${esc(b.style.getPropertyValue("--c"))}"`;
+      if (hiroi) P.push(`<path ${col} stroke-width="5" d="${hidari ? magari(R.l + 8, R.y, c.r, c.y) : magari(R.r - 8, R.y, c.l, c.y)}"/>`);
+      else { P.push(`<path ${col} stroke-width="4" d="M${tx} ${c.y - 14}Q${tx} ${c.y} ${c.l + 2} ${c.y}"/>`); soko = c.y - 14; }
+      b.querySelectorAll(".tp").forEach(t => { const k = box(t);
+        P.push(`<path ${col} stroke-width="2.5" d="${hidari ? magari(c.l, c.y, k.r, k.y) : magari(c.r, c.y, k.l, k.y)}"/>`); });
+    });
+    $("#lines").innerHTML = (hiroi || !P.length ? "" : `<path class="trunk" stroke-width="4" d="M${tx} ${R.y}V${soko}"/>`) + P.join("");
+  };
+  const hiraku = id => { scroll = window.scrollY; kara = true; location.hash = "t-" + id; };
+  $("#map").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const { cat, tp, addtp } = b.dataset;
+    if (b.id === "addCat") nOpen("大");
+    else if (addtp) nOpen("小", null, addtp);
+    else if (cat && seiri) nOpen("大", cat);
+    else if (cat) { tatami = { ...tatami, [cat]: !tatami[cat] }; kakuLS(LS.tatami, tatami); mapDraw(); }
+    else if (tp && seiri) nOpen("小", tp);
+    else if (tp) hiraku(tp);
+  };
+  $("#mayoi").onclick = () => hiraku(MAYOI);
+  $("#seiri").onclick = () => { seiri = !seiri; mapDraw(); };
+  addEventListener("resize", linesDraw);
+
+  /* ---- 画面の切りかえ ----
+     アドレスの # で分けるので、スマホの「戻る」でもマップに戻れる */
+  const michi = () => {
+    const t = PW ? topicOf(location.hash.replace("#t-", "")) : null;
+    ima = t ? t.id : null;
+    $("#gate").hidden = !!PW; $("#mapView").hidden = !PW || !!t; $("#topicView").hidden = !t;
+    if (!PW) return;
+    if (t) { cardsDraw(); window.scrollTo(0, 0); } else { mapDraw(); window.scrollTo(0, scroll); }
+  };
+  /* 中身だけ描き直す（見ている場所は動かさない） */
+  const egaku = () => { if (!PW) return; if (ima && !topicOf(ima)) { location.hash = ""; return; } if (ima) cardsDraw(); else mapDraw(); };
+  addEventListener("hashchange", michi);
+  $("#back").onclick = () => { if (kara) { kara = false; history.back(); } else location.hash = ""; };
+
+  /* ---- あいことば（端末ごとに最初の1回だけ） ---- */
+  $("#gform").onsubmit = async e => {
+    e.preventDefault();
+    const v = $("#g-pw").value.trim(); if (!v) return err("#g-err", "あいことばを入れてください");
+    $("#g-go").disabled = true; $("#g-go").textContent = "確かめています…"; err("#g-err");
+    try {
+      const j = await toru(v);
+      PW = v; kakuLS(LS.pw, v); awaseru(j); saigo = Date.now(); shippai = ""; syncDraw(); michi(); okuru();
+    } catch (x) { console.warn(x); err("#g-err", x.message); }
+    $("#g-go").disabled = false; $("#g-go").textContent = "開く";
+  };
+
+  /* =====================================================================
+     メモのカード
+     ===================================================================== */
+  const hizuke = s => { const [y, m, d] = s.split("-").map(Number), t = new Date(y, m - 1, d);
+    return isNaN(t) ? s : (y === new Date().getFullYear() ? "" : y + "年") + `${m}月${d}日（${"日月火水木金土"[t.getDay()]}）`; };
+  const cardHTML = m => `<article class="card${m.pin ? " pin" : ""}">
+    <h3>${esc(m.title)}</h3>${m.body ? `<p>${esc(m.body)}</p>` : ""}
+    ${m.checks.length ? `<ul class="cks">${m.checks.map((c, i) => `<li><label class="ck"><input type="checkbox" data-m="${esc(m.id)}" data-i="${i}"${c.d ? " checked" : ""}><span>${esc(c.t)}</span></label></li>`).join("")}</ul>` : ""}
+    ${m.images.length ? `<div class="shots">${m.images.map(g => `<button type="button" data-big="${esc(g)}" aria-label="写真を大きく見る"><img data-g="${esc(g)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+    <div class="foot"><time>${esc(hizuke(m.date))}</time>
+      <button type="button" data-pin="${esc(m.id)}">${m.pin ? "ピンを外す" : "ピン"}</button>
+      <button type="button" data-edit="${esc(m.id)}">直す</button>
+      <button type="button" data-del="${esc(m.id)}">消す</button></div></article>`;
+  const cardsDraw = () => {
+    const t = topicOf(ima), c = catOf(t);
+    $("#topicView").style.setProperty("--c", c.color);
+    $("#tpCat").textContent = c.name; $("#tpName").textContent = t.name;
+    $("#fab").hidden = ima === MAYOI;
+    /* ならびは書いた順。チェックを付けただけで順番が動かないよう、at では並べない */
+    const ms = memosOf(ima).sort((a, b) => (b.pin - a.pin) || (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1));
+    $("#cards").innerHTML = ms.map(cardHTML).join("") || '<p class="empty">まだ何もありません。<br>右下の「書き込む」から始めます。</p>';
+    shashinDasu();
+  };
+  $("#cards").onchange = e => {
+    const { m, i } = e.target.dataset, d = e.target.checked; if (!m) return;
+    naosu("memos", m, o => ({ checks: o.checks.map((c, j) => j === +i ? { ...c, d } : c) }));
+  };
+  $("#cards").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const { pin, edit, del, big } = b.dataset;
+    if (pin) { naosu("memos", pin, m => ({ pin: !m.pin })); cardsDraw(); }
+    if (edit) fOpen(edit);
+    if (big) ookiku(S.kaeta[big] || big);
+    if (del) {
+      naosu("memos", del, () => ({ deleted: true })); cardsDraw();
+      const keshita = S.memos.find(m => m.id === del);
+      bar("消しました", () => { kaku("memos", tsugi(keshita, { deleted: false })); egaku(); });
+    }
+  };
+  $("#lbX").onclick = () => $("#lb").close();
+
+  /* =====================================================================
+     書き込む／直す
+     ===================================================================== */
+  let mae = null, shots = [];                       /* mae … 直す前のメモ。新しく書くときは null */
+  const err = (sel, msg) => { $(sel).textContent = msg || ""; $(sel).hidden = !msg; };
+  const ckAdd = (c = { t: "", d: false }, ato) => {
+    const r = document.createElement("div"); r.className = "ckrow";
+    r.innerHTML = '<input type="checkbox" aria-label="済み"><input type="text" aria-label="項目" autocomplete="off" enterkeyhint="next"><button class="x" type="button" aria-label="この項目を外す">×</button>';
+    r.children[0].checked = c.d; r.children[1].value = c.t;
+    if (ato) ato.after(r); else $("#cks").append(r);
+    return r;
+  };
+  const thumbsDraw = () => {
+    $("#thumbs").innerHTML = shots.map((g, i) => `<div class="thumb"><img data-g="${esc(g)}" alt="付けた写真"><button class="x" type="button" data-rm="${i}" aria-label="この写真を外す">×</button></div>`).join("")
+      + (shots.length < 3 ? '<button class="dash" type="button" data-add="1">＋ 写真</button>' : "");
+    shashinDasu();
+  };
+  const fYomu = () => ({
+    title: $("#f-title").value.trim(), body: $("#f-body").value.trim(), bunrui: $("#f-topic").value,
+    checks: [...document.querySelectorAll(".ckrow")].map(r => ({ t: r.children[1].value.trim(), d: r.children[0].checked })).filter(c => c.t)
+  });
+  /* 書きかけを控える。写真を撮りに行っている間にブラウザが閉じられても、続きから書けるように */
+  const kakikake = () => { const v = fYomu();
+    kakuLS(LS.kaki, v.title || v.body || v.checks.length || shots.length ? { ...v, shots, mae, ima } : null); };
+  const fOpen = (id, k) => {
+    const nokoshi = k || yomuLS(LS.kaki, null), tsuzuki = !!nokoshi && nokoshi.ima === ima && (nokoshi.mae?.id || null) === (id || null);
+    mae = tsuzuki ? nokoshi.mae : S.memos.find(x => x.id === id) || null;
+    const m = tsuzuki ? { ...nokoshi, images: nokoshi.shots } : mae || { title: "", body: "", checks: [], images: [], bunrui: ima };
+    $("#dlgT").textContent = mae ? "書き直す" : "書き込む";
+    $("#f-title").value = m.title; $("#f-body").value = m.body;
+    $("#cks").innerHTML = ""; m.checks.forEach(c => ckAdd(c));
+    shots = m.images; thumbsDraw();
+    err("#f-err"); $("#f-modoshi").hidden = !tsuzuki;
+    $("#f-topic").innerHTML = cats().map(c => `<optgroup label="${esc(c.name)}">${kos(c.id)
+      .map(t => `<option value="${esc(t.id)}"${t.id === m.bunrui ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
+    $("#dlg").showModal(); $("#form").scrollTop = 0;
+    $(mae || tsuzuki ? "#dlgT" : "#f-body").focus();   /* 直すときは、いきなりキーボードを出さない */
+  };
+  $("#fab").onclick = () => fOpen();
+  $("#cancel").onclick = () => { kakuLS(LS.kaki, null); $("#dlg").close(); };
+  /* スマホの「戻る」で閉じたときは、書きかけを残す */
+  $("#dlg").addEventListener("cancel", e => { if (e.target.id !== "dlg") return;   /* 写真えらびをやめたときの cancel もここに届くため */
+    kakikake(); if (yomuLS(LS.kaki, null)) bar("書きかけを残しました", () => fOpen(mae?.id), "続きを書く"); });
+  $("#form").addEventListener("input", kakikake);
+  $("#addCk").onclick = () => ckAdd().children[1].focus();
+  $("#cks").onclick = e => { if (e.target.closest(".x")) { e.target.closest(".ckrow").remove(); kakikake(); } };
+  /* 改行キーで次の項目へ。漢字の変換を確定する改行では動かさない */
+  $("#form").addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || e.target.type !== "text") return;
+    e.preventDefault();
+    const r = e.target.closest(".ckrow");
+    if (!r) return $("#f-body").focus();
+    if (e.target.value.trim()) ckAdd(undefined, r).children[1].focus();
+  });
+  $("#thumbs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.add) { kakikake(); $("#f-img").click(); } else { shots = shots.filter((_, i) => i !== +b.dataset.rm); thumbsDraw(); kakikake(); } };
+  $("#f-img").onchange = async e => {
+    const fs = [...e.target.files], aki = 3 - shots.length; e.target.value = "";
+    err("#f-err", fs.length > aki ? "写真は3枚までです。入る分だけ付けました" : "");
+    $("#f-save").disabled = true;                   /* 縮め終わる前に保存すると、写真が抜けるため */
+    for (const f of fs.slice(0, aki)) {
+      try { shots = [...shots, await chijimeru(f)]; thumbsDraw(); } catch (x) { err("#f-err", x.message); }
+    }
+    $("#f-save").disabled = false; kakikake();
+  };
+  $("#form").onsubmit = e => {
+    e.preventDefault();
+    const v = fYomu(), gyo = v.body.split("\n");
+    if (!v.title && gyo[0]) { v.title = gyo[0]; v.body = gyo.slice(1).join("\n").trim(); }
+    if (!v.title) v.title = v.checks.length ? "チェックリスト" : shots.length ? "写真" : "";
+    if (!v.title) return err("#f-err", "見出しか内容を書いてください");
+    const m = { ...v, images: shots.map(g => S.kaeta[g] || g) };
+    kaku("memos", mae ? tsugi(mae, m) : { id: atarashiiId("m"), pin: false, date: kyou(), deleted: false, at: Date.now(), moto: [], mi: true, ...m });
+    kakuLS(LS.kaki, null); $("#dlg").close(); egaku();
+    if (m.bunrui !== ima) bar(`「${topicOf(m.bunrui)?.name}」に入れました`);
+    navigator.storage?.persist?.().catch(x => console.warn(x));   /* 端末の空きが減っても、控えを消されにくくする */
+  };
+
+  /* =====================================================================
+     整理（分類を足す・直す・並べる・消す）
+     ===================================================================== */
+  let N = null;
+  const swDraw = () => { $("#n-sws").innerHTML = IRO.map(k => `<button class="sw" type="button" style="--k:${k}" data-k="${k}" aria-pressed="${k === N.color}" aria-label="色を選ぶ"></button>`).join(""); };
+  const nOpen = (dan, id, oya) => {
+    const dai = dan === "大", o = id && bunruiOf(id);
+    N = { dan, id, color: o?.color || IRO[cats().length % IRO.length] };
+    $("#ndlgT").textContent = dan + "分類" + (id ? "を直す" : "を足す");
+    $("#n-name").value = o?.name || "";
+    $("#n-colorF").hidden = !dai; $("#n-catF").hidden = dai; $("#n-mvF").hidden = $("#n-del").hidden = !id;
+    if (dai) swDraw(); else $("#n-cat").innerHTML = cats().map(c => `<option value="${esc(c.id)}"${c.id === (o?.oya || oya) ? " selected" : ""}>${esc(c.name)}</option>`).join("");
+    const kazu = !id ? 0 : dai ? kos(id).length : memosOf(id).length;
+    $("#n-del").disabled = kazu > 0;
+    err("#n-err", kazu ? `${dai ? "小分類" : "メモ"}が${kazu}件入っているので、消せません` : "");
+    $("#ndlg").showModal(); $(id ? "#ndlgT" : "#n-name").focus();
+  };
+  $("#n-sws").onclick = e => { if (e.target.dataset.k) { N.color = e.target.dataset.k; swDraw(); } };
+  $("#n-cancel").onclick = () => $("#ndlg").close();
+  $("#n-del").onclick = () => {
+    naosu("bunrui", N.id, () => ({ deleted: true })); $("#ndlg").close(); mapDraw();
+    const keshita = S.bunrui.find(b => b.id === N.id);
+    bar("消しました", () => { kaku("bunrui", tsugi(keshita, { deleted: false })); mapDraw(); });
+  };
+  $("#n-mvF").onclick = e => {
+    const d = +e.target.dataset.mv; if (!d) return;
+    const o = bunruiOf(N.id), a = o.dan === "大" ? cats() : kos(o.oya), i = a.findIndex(x => x.id === o.id);
+    if (!a[i + d]) return err("#n-err", d < 0 ? "いちばん上です" : "いちばん下です");
+    [a[i], a[i + d]] = [a[i + d], a[i]];
+    a.forEach((x, j) => { if (x.order !== j + 1) naosu("bunrui", x.id, () => ({ order: j + 1 })); });
+    err("#n-err"); mapDraw();
+  };
+  $("#nform").onsubmit = e => {
+    e.preventDefault();
+    const name = $("#n-name").value.trim(), dai = N.dan === "大"; if (!name) return err("#n-err", "名前を入れてください");
+    const v = { name, color: dai ? N.color : "", oya: dai ? "" : $("#n-cat").value }, mukashi = N.id && bunruiOf(N.id);
+    const naka = dai ? cats() : kos(v.oya), sue = Math.max(0, ...naka.map(b => b.order)) + 1;
+    if (mukashi) naosu("bunrui", N.id, () => mukashi.oya === v.oya ? v : { ...v, order: sue });
+    else kaku("bunrui", { id: atarashiiId("b"), dan: N.dan, order: sue, deleted: false, at: Date.now(), moto: [], mi: true, ...v });
+    $("#ndlg").close(); mapDraw();
+  };
+
+  /* =====================================================================
+     起動
+     ===================================================================== */
+  $("#ver").textContent = "版 " + VER;
+  syncDraw(); michi();
+  const k = yomuLS(LS.kaki, null);                  /* 書きかけのまま閉じられていたら、続きを出す */
+  if (PW && k && topicOf(k.ima)) { if (ima !== k.ima) { location.hash = "t-" + k.ima; michi(); } fOpen(k.mae?.id, k); }
+  douki();
+  addEventListener("load", () => {
+    navigator.serviceWorker?.register("sw.js").catch(e => console.warn("圏外でも開くための準備ができませんでした", e));
+    setTimeout(() => shashinSouji().catch(e => console.warn("写真の片づけができませんでした", e)), 8000);
+  });
+}
+</script>
+</body>
+</html>
