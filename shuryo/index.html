@@ -145,6 +145,31 @@ button.mini{
 .pill.wait{border-color:var(--warn);color:var(--warn)}
 .pill.ng{border-color:var(--tomato);color:var(--tomato)}
 
+/* ---- 記録タブの「日ごとの入力」 ----
+   ハウスの札は東・西・南・中央の順に、いつも同じ位置へ置く。
+   縦に目を動かすだけで「どのハウスが抜けているか」を追えるようにするため */
+.dayrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.dayrow .d{width:74px;flex:none;font-size:15px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dayrow .m{flex:1;min-width:0}
+.dayrow .hs{display:grid;grid-template-columns:24px 24px 24px 38px;gap:3px}
+.dayrow .hs span{font-size:14px;font-weight:700;line-height:24px;text-align:center}
+.dayrow .hs .on{background:var(--leaf);color:#fff}
+.dayrow .s{font-size:12.5px;color:var(--muted);margin-top:4px}
+.dayrow.none .d{font-weight:400}
+.dayrow.none .d,.dayrow.none .m{color:var(--muted)}
+.mon{border-bottom:1px solid var(--rule)}
+.mon>summary{
+  display:flex;align-items:center;gap:6px;padding:14px 2px;cursor:pointer;white-space:nowrap;
+  font-size:16px;font-weight:700;list-style:none;
+}
+.mon>summary::-webkit-details-marker{display:none}
+.mon>summary::before{content:"▶";font-size:11px;color:var(--muted);width:14px;flex:none}
+.mon[open]>summary::before{content:"▼"}
+.mon>summary .c{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
+.mon[open]>summary{background:var(--tint)}
+.mon>.dayrow:last-child{border-bottom:none}
+@media (max-width:350px){ .dayrow button.mini{padding:8px 7px} }  /* 幅の狭いスマホで札に重ならないように */
+
 .mtab{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .mtab button{
   padding:7px 12px;font-size:13.5px;font-weight:700;font-family:inherit;
@@ -257,7 +282,7 @@ canvas{width:100%;height:auto;display:block}
     <div class="body" id="monthly"></div>
   </div>
   <div class="card quiet">
-    <h2>入力した日</h2>
+    <h2>日ごとの入力</h2>
     <div class="body" id="reclist"></div>
   </div>
   <div class="card quiet" id="seasoncard" style="display:none">
@@ -309,7 +334,7 @@ canvas{width:100%;height:auto;display:block}
    ===================================================================== */
 
 /* 版番号。ここを上げたら service worker の VER も上げること */
-var APP_VER = "3.2";
+var APP_VER = "3.3";
 
 /* ===================== 定数 ===================== */
 var SIZES = ["3L","2L","L","M","S","2S","3S","4S"];
@@ -972,6 +997,105 @@ function renderSeasons(){
   });
 }
 
+/* 日付の道具。文字列 "2026-12-28" のまま扱う */
+function toDate(ds){ return new Date(+ds.slice(0,4), +ds.slice(5,7)-1, +ds.slice(8,10)); }
+function nextDay(ds){
+  var t = toDate(ds);
+  t.setDate(t.getDate() + 1);
+  return t.getFullYear() + "-" + ("0"+(t.getMonth()+1)).slice(-2) + "-" + ("0"+t.getDate()).slice(-2);
+}
+/* "12/28(月)" の形にする */
+function dayLabel(ds){
+  return (+ds.slice(5,7)) + "/" + (+ds.slice(8,10)) + "(" + "日月火水木金土".charAt(toDate(ds).getDay()) + ")";
+}
+
+/* 記録タブに並べる日付。古い順で、入力の無い日も間に入れる。
+   起点 … その年度で最初に入力がある日
+   終わり … 今年度は今日まで（先の日付の入力があればそこまで）。
+            過ぎた年度は最後に入力がある日まで
+   8月・9月は収穫期の外なので並べない */
+function dayRange(today){
+  var ends = {};                              /* 年度 -> [最初の日, 最後の日] */
+  Object.keys(liveDates()).sort().forEach(function(d){
+    var y = seasonOf(d);
+    if(!ends[y]) ends[y] = [d, d];
+    ends[y][1] = d;
+  });
+  var out = [];
+  Object.keys(ends).map(Number).sort().forEach(function(y){
+    var last = ends[y][1];
+    if(y === seasonOf(today) && today > last) last = today;
+    for(var d = ends[y][0]; d <= last; d = nextDay(d)){
+      if(inSeason(d)) out.push(d);
+    }
+  });
+  return out;
+}
+
+/* 表（大きさ×等級）の玉数の合計 */
+function gridCount(r){
+  if(!hasGrid(r)) return 0;
+  return Object.keys(r.grid).reduce(function(a,s){
+    return a + GRADES.reduce(function(b,g){ return b + (r.grid[s][g]||0); }, 0);
+  }, 0);
+}
+
+/* その日の入力のまとめ。
+   東・西・南はコンテナ数があれば「入力あり」、中央は伝票があれば「入力あり」とする */
+function daySummary(date){
+  function live(h){ var r = state.records[key(date,h)]; return isLive(r) ? r : null; }
+  var con = 0, on = {};
+  ["東","西","南"].forEach(function(h){
+    var r = live(h);
+    if(r && r.container){ on[h] = true; con += r.container; }
+  });
+  var uga = live("宇賀神"), chu = live("中央");
+  if(chu) on["中央"] = true;
+  return {
+    date: date, on: on, con: con, tama: gridCount(uga) + gridCount(chu),
+    any: Object.keys(on).length > 0 || !!uga,
+    wait: con > 0 && !hasGrid(uga),           /* 宇賀神の伝票がまだ */
+    slipOnly: !!uga && con === 0              /* 伝票はあるのに東・西・南のコンテナ数が無い */
+  };
+}
+
+function dayRowHtml(x){
+  var mid;
+  if(!x.any) mid = "なし";
+  else {
+    var sub = [];
+    if(x.wait) sub.push('<span class="pill wait">伝票まち</span> ' + x.con + " 個");
+    if(x.slipOnly) sub.push('<span class="pill ng">東西南のコンテナ数なし</span>');
+    if(x.tama) sub.push(x.tama.toLocaleString() + " 玉");
+    mid = '<div class="hs">' + ["東","西","南","中央"].map(function(h){
+            return x.on[h] ? '<span class="on">' + h + '</span>' : '<span></span>';
+          }).join("") + '</div>' +
+          (sub.length ? '<div class="s">' + sub.join("　") + '</div>' : "");
+  }
+  return '<div class="dayrow' + (x.any ? "" : " none") + '"><span class="d">' + dayLabel(x.date) + '</span>' +
+         '<div class="m">' + mid + '</div>' +
+         '<button class="mini" data-open="' + x.date + '">開く</button></div>';
+}
+
+/* 日ごとのまとめを、月ごとに束ねる（並びは受け取った順のまま） */
+function groupByMonth(days){
+  return days.reduce(function(out, x){
+    var ym = x.date.slice(0,7), last = out[out.length-1];
+    if(last && last.ym === ym) return out.slice(0,-1).concat({ym:ym, days:last.days.concat(x)});
+    return out.concat({ym:ym, days:[x]});
+  }, []);
+}
+
+function monthHtml(m, open){
+  var n = m.days.filter(function(x){ return x.any; }).length;
+  var w = m.days.filter(function(x){ return x.wait; }).length;
+  return '<details class="mon" data-ym="' + m.ym + '"' + (open ? " open" : "") + '><summary>' +
+         m.ym.slice(0,4) + "年" + (+m.ym.slice(5,7)) + "月" +
+         (w ? '<span class="pill wait">伝票まち ' + w + '</span>' : "") +   /* たたんでいても気づけるように */
+         '<span class="c">入力' + n + '日</span></summary>' +
+         m.days.map(dayRowHtml).join("") + '</details>';
+}
+
 function renderRec(){
   renderSeasons();
   var acc = monthlyTotals();
@@ -993,35 +1117,18 @@ function renderRec(){
     host.innerHTML = h;
   }
 
-  var allDates = {};
-  Object.keys(state.records).forEach(function(k){ allDates[k.split("|")[0]] = 1; });
-  var ds = Object.keys(allDates).sort().reverse();
+  var ds = dayRange(todayStr());
   var lst = el("reclist");
   if(!ds.length){ lst.innerHTML = '<div class="empty">まだ記録がありません</div>'; return; }
-  lst.innerHTML = ds.map(function(d){
-    var uga = state.records[key(d,"宇賀神")], chu = state.records[key(d,"中央")];
-    if(!isLive(uga)) uga = null;
-    if(!isLive(chu)) chu = null;
-    var con = 0;
-    ["東","西","南"].forEach(function(h){
-      var r = state.records[key(d,h)];
-      if(isLive(r)) con += (r.container || 0);
-    });
-    var n = 0;
-    if(uga) n += Object.keys(uga.grid||{}).reduce(function(a,s){
-      return a + GRADES.reduce(function(b,g){ return b + (uga.grid[s][g]||0); },0); },0);
-    if(chu) n += Object.keys(chu.grid||{}).reduce(function(a,s){
-      return a + GRADES.reduce(function(b,g){ return b + (chu.grid[s][g]||0); },0); },0);
-
-    var live = !!(uga || chu || con);
-    var mid;
-    if(!live) mid = '<span class="h"><span class="pill">消去</span></span><span class="n"></span>';
-    else if(!uga && con) mid = '<span class="h"><span class="pill wait">伝票まち</span></span>' +
-                               '<span class="n">'+con+' 個</span>';
-    else mid = '<span class="h">'+(uga?"宇賀神 ":"")+(chu?"中央":"")+'</span><span class="n">'+n+' 玉</span>';
-
-    return '<div class="recrow" data-d="'+d+'"><span class="d">'+d.slice(5)+'</span>' +
-           mid + '<button class="mini" data-open="'+d+'">開く</button></div>';
+  /* はじめは一番新しい月だけを開く。
+     自分で開け閉めした月は、同期などで描き直してもそのままにする */
+  var was = {};
+  Array.prototype.forEach.call(lst.querySelectorAll(".mon"), function(m){
+    was[m.getAttribute("data-ym")] = m.open;
+  });
+  var months = groupByMonth(ds.map(daySummary));
+  lst.innerHTML = months.map(function(m, i){
+    return monthHtml(m, m.ym in was ? was[m.ym] : i === months.length - 1);
   }).join("");
   Array.prototype.forEach.call(lst.querySelectorAll("[data-open]"), function(b){
     b.addEventListener("click", function(){
