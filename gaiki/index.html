@@ -29,6 +29,15 @@ body{
 h1{font-size:23px;font-weight:800;margin:4px 0 2px}
 .sub{font-size:13px;color:var(--muted);margin:0 0 14px}
 
+/* 気温・湿度 ／ 日射 の切り替え（gaiki.html と gaiki_nissha.html で同じ物） */
+.tabu{display:flex;margin:0 0 12px;border-bottom:2px solid var(--rule)}
+.tabu a{
+  flex:1; min-height:48px; display:flex; align-items:center; justify-content:center;
+  text-decoration:none; font-size:16px; font-weight:700; color:var(--muted);
+  border-bottom:4px solid transparent; margin-bottom:-2px;
+}
+.tabu a.on{color:var(--tomato);border-bottom-color:var(--tomato)}
+
 /* いまの値 */
 .ima{
   border:2px solid var(--rule); border-radius:18px; padding:16px 16px 12px;
@@ -101,6 +110,10 @@ td:first-child,th:first-child{text-align:left}
 <body>
 
 <a class="back" href="../">‹ アプリ一覧</a>
+<nav class="tabu" aria-label="見るもの">
+  <a class="on" aria-current="page">🌡️ 気温・湿度</a>
+  <a id="tabNissha" href="nissha/">☀️ 日射</a>
+</nav>
 <h1>🌡️ 外気温</h1>
 <p class="sub">家のそばの通風筒で測った外気（1分ごとに測り、10分ごとに記録）</p>
 
@@ -217,6 +230,9 @@ try {
   var k = localStorage.getItem("htf_gaiki_kikan");
   if (k === "24" || k === "72" || k === "hi") jotai.mode = k;
 } catch (e) {}
+// 日射のページから日付を持ってきたとき（#hi=2026-12-30）は、その日を開く
+var hashHi = /^#hi=(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+if (hashHi && hashHi[1] >= HI_HAJIME && hashHi[1] <= kyouMoji()) { jotai.mode = "hi"; jotai.hi = hashHi[1]; }
 document.querySelectorAll(".kikan button").forEach(function(b){
   b.addEventListener("click", function(){
     jotai.mode = b.dataset.m;
@@ -243,6 +259,8 @@ function botanWoNaosu(){
     b.classList.toggle("on", b.dataset.m === jotai.mode);
   });
   var hiMode = jotai.mode === "hi";
+  // 日付を選んでいるときは、日射のページも同じ日で開く
+  document.getElementById("tabNissha").href = "nissha/" + (hiMode ? "#hi=" + jotai.hi : "");
   document.getElementById("hiBox").hidden = !hiMode;
   if (!hiMode) return;
   var kyou = kyouMoji();
