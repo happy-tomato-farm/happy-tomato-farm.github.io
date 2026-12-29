@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#C62828">
+<title>日射｜ハッピートマトファーム</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='38' r='22' fill='%23C62828'/%3E%3Cpath d='M32 20 L22 10 M32 20 L42 10 M32 20 L32 6' stroke='%232E6B33' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<style>
+/* 色はアプリ一覧（top.html）とそろえてある */
+:root{
+  --paper:#FFFFFF; --ink:#12180F; --muted:#5C6857; --rule:#C6CFC0;
+  --tomato:#C62828; --leaf:#2E6B33; --tint:#F4F7F1; --sun:#B7791F; --sky:#2F6FB2;
+}
+[hidden]{display:none !important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","Noto Sans JP","Hiragino Kaku Gothic ProN",Roboto,sans-serif;
+  font-size:16px; line-height:1.6;
+  max-width:600px; margin:0 auto; padding:0 16px 60px;
+}
+.back{
+  display:flex; align-items:center; min-height:46px; text-decoration:none;
+  font-size:15px; font-weight:700; color:var(--sky);
+}
+h1{font-size:23px;font-weight:800;margin:4px 0 2px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+
+/* 気温・湿度 ／ 日射 の切り替え（gaiki.html と gaiki_nissha.html で同じ物） */
+.tabu{display:flex;margin:0 0 12px;border-bottom:2px solid var(--rule)}
+.tabu a{
+  flex:1; min-height:48px; display:flex; align-items:center; justify-content:center;
+  text-decoration:none; font-size:16px; font-weight:700; color:var(--muted);
+  border-bottom:4px solid transparent; margin-bottom:-2px;
+}
+.tabu a.on{color:var(--tomato);border-bottom-color:var(--tomato)}
+
+/* いまの値 */
+.ima{
+  border:2px solid var(--rule); border-radius:18px; padding:16px 16px 12px;
+  background:var(--tint);
+}
+.ima .lbl{font-size:13px;color:var(--muted);font-weight:700}
+.ima .big{font-size:52px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.ima .big small{font-size:24px;font-weight:700;margin-left:2px}
+.ima .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px;font-size:16px}
+.ima .row b{font-size:20px}
+.ima .when{margin-top:8px;font-size:13px;color:var(--muted)}
+.ima .when.ng{color:var(--tomato);font-weight:700}
+
+/* 宇都宮との比較 */
+.sa{margin-top:12px;border-left:5px solid var(--sky);background:#EEF4FB;padding:10px 14px;border-radius:0 12px 12px 0}
+.sa .v{font-size:22px;font-weight:800}
+.sa .note{font-size:13px;color:var(--muted)}
+
+h2{font-size:17px;margin:26px 0 8px;font-weight:800}
+
+/* 期間の切り替え。指で押しやすい大きさ */
+.kikan{display:flex;gap:10px;margin:18px 0 4px}
+.kikan button{
+  flex:1; min-height:46px; font:inherit; font-size:16px; font-weight:700;
+  border:2px solid var(--rule); background:#fff; color:var(--ink); border-radius:12px; cursor:pointer;
+}
+.kikan button.on{border-color:var(--tomato);background:#FBE9E9;color:var(--tomato)}
+
+/* 日付を選ぶ段（「日付」を押したときだけ出す）。真ん中を押すとスマホのカレンダーが出る */
+.hiSentaku{display:flex;gap:8px;margin:10px 0 2px}
+.hiSentaku button{
+  flex:0 0 auto; min-height:46px; padding:0 12px; font:inherit; font-size:15px; font-weight:700;
+  border:2px solid var(--rule); background:#fff; color:var(--ink); border-radius:12px; cursor:pointer;
+}
+.hiSentaku button:disabled{opacity:.35;cursor:default}
+.hiSentaku input{
+  flex:1; min-width:0; min-height:46px; padding:0 6px; font:inherit; font-size:17px; font-weight:700;
+  text-align:center; border:2px solid var(--tomato); border-radius:12px; background:#FBE9E9; color:var(--tomato);
+}
+.hiNaiyou{font-size:14px;font-weight:700;margin:4px 2px 0}
+
+canvas{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:#fff}
+.hanrei{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:6px 2px 0}
+.hanrei i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.hanrei i.obi{height:10px;opacity:.5}
+.chu{font-size:12.5px;color:var(--muted);margin:4px 2px 0}
+
+/* 機器の様子 */
+.kiki{border:2px solid var(--rule);border-radius:14px;padding:12px 14px;font-size:15px}
+.kiki .hyo{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:6px}
+.kiki .hyo span:nth-child(odd){color:var(--muted);font-size:13.5px}
+.jo{font-weight:800}
+.jo.ok{color:var(--leaf)} .jo.chu2{color:var(--sun)} .jo.ng{color:var(--tomato)}
+
+/* 数値の表（いつも出しておく） */
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+.matome{margin-bottom:12px;border:2px solid var(--rule);border-radius:12px;padding:8px 12px 2px}
+.matome table{margin-bottom:6px}
+.matome td{font-size:15px}
+.matome td b{font-size:17px}
+.matome .toki{font-size:12.5px;color:var(--muted)}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid #E5EAE1;font-variant-numeric:tabular-nums}
+th{font-size:12.5px;color:var(--muted);font-weight:700}
+td:first-child,th:first-child{text-align:left}
+
+.err{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FBE9E9;color:var(--tomato);font-weight:700;font-size:14px}
+.foot{margin-top:24px;font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px}
+</style>
+<style>
+/* 合計と最高は、スマホの幅では2行になる。行の間を詰める */
+.ima .row{gap:0 18px}
+</style>
+</head>
+<body>
+
+<a class="back" href="../../">‹ アプリ一覧</a>
+<nav class="tabu" aria-label="見るもの">
+  <a id="tabGaiki" href="../">🌡️ 気温・湿度</a>
+  <a class="on" aria-current="page">☀️ 日射</a>
+</nav>
+<h1>☀️ 日射</h1>
+<p class="sub">3階ベランダの日射計（10分ごとに記録）</p>
+
+<div class="err" id="err" hidden></div>
+
+<section class="ima">
+  <div class="lbl">いまの日射</div>
+  <div class="big" id="imaW">--<small>W/m²</small></div>
+  <div class="row">
+    <span>今日の合計 <b id="imaKei">--</b> MJ/m²</span>
+    <span>今日の最高 <b id="imaMax">--</b> W/m²</span>
+  </div>
+  <div class="when" id="imaWhen">読み込み中…</div>
+</section>
+
+<section class="sa">
+  <div class="note" id="kuWhen">宇都宮との比較</div>
+  <div class="v" id="kuV"></div>
+  <div class="note" id="kuNaka">読み込み中…</div>
+</section>
+
+<div class="kikan" role="group" aria-label="グラフの期間">
+  <button type="button" data-m="24">24時間</button>
+  <button type="button" data-m="72">3日</button>
+  <button type="button" data-m="hi">日付</button>
+</div>
+
+<div id="hiBox" hidden>
+  <div class="hiSentaku">
+    <button type="button" id="hiMae">‹ 前の日</button>
+    <input type="date" id="hiInput" aria-label="見る日付">
+    <button type="button" id="hiTsugi">次の日 ›</button>
+  </div>
+  <p class="hiNaiyou" id="hiNaiyou"></p>
+</div>
+
+<h2>日射の強さ</h2>
+<canvas id="cvW" width="660" height="380"></canvas>
+<div class="hanrei">
+  <span><i style="background:#D9730D"></i>ここ（10分の平均）</span>
+  <span><i class="obi" style="background:#D9730D"></i>10分の中の最低〜最高</span>
+  <span><i style="background:#2F6FB2"></i>宇都宮（1時間の平均）</span>
+</div>
+<p class="chu" id="utsuChu"></p>
+
+<h2>数値の表（1時間ごと）</h2>
+<div id="matome"></div>
+<div id="hyo"></div>
+
+<h2>機器の様子</h2>
+<section class="kiki" id="kiki">読み込み中…</section>
+
+<p class="foot">
+  日射計は10秒ごとに測り、いまの日射は5分ごとに新しくなります。画面は1分ごとに自動で読み直します。<br>
+  記録は 2026-12-29 16:50 から（それより前は机の上での試し）。<br>
+  MJ/m² は、その時間に届いた日射の合計です。1000 W/m² が1時間続くと 3.6 MJ/m² になります。<br>
+  宇都宮の日射の出典：気象庁ホームページ（宇都宮地方気象台、過去の気象データ）。1時間の合計を、平均の強さ（W/m²）に直して並べています。
+</p>
+
+<script>
+"use strict";
+/* =========================================================================
+   日射のページ（外気温のページ gaiki.html と同じ形）
+   ・共通の Apps Script（want=nissha）から 10分値といまの値を読む
+   ・宇都宮の1時間ごとの日射（want=utsuNissha。気象庁の実測で、次の日以降に出る）と比べる
+   入力欄は日付だけ。開いている間は1分ごとに読み直す。
+   ========================================================================= */
+
+/* 白画面にしないため、どこで落ちても画面に理由を出す */
+function kakuErr(msg){
+  var e = document.getElementById("err");
+  e.hidden = false;
+  e.textContent = msg;
+}
+window.onerror = function(m, src, line){ kakuErr("表示できませんでした: " + m + "（" + line + "行）"); };
+
+var API = "https://script.google.com/macros/s/AKfycbzYkVlVngoC6CXf9HKPlfnFbJHs5lrarw2J9dLjdqaqvdVQFIN15aMr5EyNSA8tj1UU/exec";
+var HONBAN = "2026-12-29 16:50";            // これより前の行は、机の上での試しと取り付けの途中なので出さない
+var HI_HAJIME = "2026-12-29";               // 選べる最初の日
+
+/* 色は JavaScript に直に書く（CSS の変数を経由すると、読めなかったとき黙って前の色になるため） */
+var IRO = {
+  koko: "#D9730D",                          // ここの日射
+  obi:  "rgba(217,115,13,0.18)",            // 10分の中の最低〜最高の帯
+  utsu: "#2F6FB2",                          // 宇都宮
+  jiku: "#5C6857",
+  sen:  "#E5EAE1"
+};
+
+var MIN = 60 * 1000;
+var JIKAN = 60 * MIN;
+var NICHI = 24 * JIKAN;
+var MJ_W = 0.0036;                          // 1 W/m² が1時間続いたときの合計（MJ/m²）
+var YORU_W = 5;                             // 表で「夜」として省く強さ（W/m²）。夜の日射計は 0 ではなく 1 くらいを出すため
+var MANTEN = 60;                            // 10分で読める回数の満点（10秒ごと）
+
+var jotai = {
+  mode: "24",          // "24"・"72" … 最近の24時間・3日 ／ "hi" … 日付を選んで、その日の0時〜24時
+  hi: kyouMoji(),      // 選んでいる日付。開くたびに今日にもどす
+  rows: [], now: null, // 最近の分。いまの日射・宇都宮との比較・機器の様子にいつも使う
+  hiNo: {},            // 日付ごとに読んだ分 { "2026-12-30": { rows, yonda } }
+  utsu: {},            // 宇都宮 { "2026-12-30": { v: [24個] か null（まだ出ていない）, yonda, dame } }
+  utsuErr: ""          // 宇都宮がまるごと読めなかったときの理由
+};
+
+/* --- 期間ボタン。選んだ期間は端末が覚える。外気温のページと同じ名前で覚えるので、行き来しても変わらない --- */
+try {
+  var k = localStorage.getItem("htf_gaiki_kikan");
+  if (k === "24" || k === "72" || k === "hi") jotai.mode = k;
+} catch (e) {}
+// 外気温のページから日付を持ってきたとき（#hi=2026-12-30）は、その日を開く
+var hashHi = /^#hi=(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+if (hashHi && hashHi[1] >= HI_HAJIME && hashHi[1] <= kyouMoji()) { jotai.mode = "hi"; jotai.hi = hashHi[1]; }
+document.querySelectorAll(".kikan button").forEach(function(b){
+  b.addEventListener("click", function(){
+    jotai.mode = b.dataset.m;
+    try { localStorage.setItem("htf_gaiki_kikan", jotai.mode); } catch (e) {}
+    yomu();
+    egaku();
+  });
+});
+
+/* --- 日付を選ぶ段 --- */
+function hiWoErabu(s){
+  // 選べる範囲（記録の始まり〜今日）の外は、端に寄せる。日付の形でないものは受け付けない
+  if (!hiToDate(s)) { botanWoNaosu(); return; }
+  var kyou = kyouMoji();
+  jotai.hi = s < HI_HAJIME ? HI_HAJIME : s > kyou ? kyou : s;
+  yomu();
+  egaku();                 // 読み終わるのを待たずに、軸だけでも先に切り替える
+}
+document.getElementById("hiInput").addEventListener("change", function(){ hiWoErabu(this.value); });
+document.getElementById("hiMae").addEventListener("click", function(){ hiWoErabu(hiWoSusumeru(jotai.hi, -1)); });
+document.getElementById("hiTsugi").addEventListener("click", function(){ hiWoErabu(hiWoSusumeru(jotai.hi, 1)); });
+
+function botanWoNaosu(){
+  document.querySelectorAll(".kikan button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.m === jotai.mode);
+  });
+  var hiMode = jotai.mode === "hi";
+  // 日付を選んでいるときは、外気温のページも同じ日で開く
+  document.getElementById("tabGaiki").href = "../" + (hiMode ? "#hi=" + jotai.hi : "");
+  document.getElementById("hiBox").hidden = !hiMode;
+  if (!hiMode) return;
+  var kyou = kyouMoji();
+  var inp = document.getElementById("hiInput");
+  inp.min = HI_HAJIME;
+  inp.max = kyou;
+  inp.value = jotai.hi;
+  document.getElementById("hiMae").disabled = jotai.hi <= HI_HAJIME;
+  document.getElementById("hiTsugi").disabled = jotai.hi >= kyou;
+  document.getElementById("hiNaiyou").textContent =
+    hiHyoji(jotai.hi) + " の 0時〜24時" + (jotai.hi === kyou ? "（今日。いままでの分）" : "");
+}
+
+/* --- 日付と時刻の道具（日本時間の端末を前提にする） --- */
+var YOUBI = "日月火水木金土";
+function nibai(n){ return (n < 10 ? "0" : "") + n; }
+function hiMoji(d){ return d.getFullYear() + "-" + nibai(d.getMonth() + 1) + "-" + nibai(d.getDate()); }
+function kyouMoji(){ return hiMoji(new Date()); }
+// "2026-12-30" → その日の 0時の Date。形がちがえば null
+function hiToDate(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function hiWoSusumeru(s, n){ var d = hiToDate(s); d.setDate(d.getDate() + n); return hiMoji(d); }
+function hiHyoji(s){ var d = hiToDate(s); return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + YOUBI[d.getDay()] + "）"; }
+// "2026-12-30 13:10" → Date
+function idToDate(id){
+  var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(id);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null;
+}
+function hhmm(d){ return nibai(d.getHours()) + ":" + nibai(d.getMinutes()); }
+
+/* --- 読み込み --- */
+function apiWoYomu(q, nani){
+  return fetch(API + "?" + q)
+    .then(function(r){ if (!r.ok) throw new Error(nani + "の読み込みに失敗（HTTP " + r.status + "）"); return r.json(); })
+    .then(function(j){
+      if (!j.ok) throw new Error(nani + "の読み込みに失敗: " + (j.error || "理由不明"));
+      return j;
+    });
+}
+
+/* シートの行を、計算に使う形に直す。id は10分の「終わり」の時刻 */
+function gyouWoNaosu(list){
+  return (list || []).filter(function(r){ return String(r.id) >= HONBAN; }).map(function(r){
+    return { d: idToDate(String(r.id)), w: +r.w, wmin: +r.wmin, wmax: +r.wmax, n: +r.n, rssi: r.rssi, ver: r.ver };
+  }).filter(function(r){ return r.d && isFinite(r.w); });
+}
+
+function yomu(){
+  botanWoNaosu();
+  var kyou = kyouMoji();
+  var shigoto = [
+    // 最近の分（いつも読む）。きのう・おとといを宇都宮と比べるため、24時間のときも3日ぶん読む
+    apiWoYomu("want=nissha&days=" + (jotai.mode === "72" ? 4 : 3), "記録").then(function(j){
+      jotai.rows = gyouWoNaosu(j.nissha);
+      jotai.now = j.now;
+    })
+  ];
+  // 日付を選んでいて、今日でない日。今日は上の「最近の分」で0時からそろっているので読まない
+  if (jotai.mode === "hi" && jotai.hi !== kyou) {
+    var mae = jotai.hiNo[jotai.hi];
+    var owariMs = hiToDate(jotai.hi).getTime() + NICHI;
+    // まだ読んでいない日か、その日が終わって間もなく読んだ日（24時の行が入る前だったかもしれない）だけ読む
+    if (!mae || mae.yonda < owariMs + 15 * MIN) shigoto.push(hiWoYomu(jotai.hi));
+  }
+  Promise.all(shigoto).then(function(){
+    document.getElementById("err").hidden = true;
+    egaku();
+  }).catch(function(e){
+    kakuErr(String(e.message || e));
+    egaku();                                     // 読めた分だけでも描く
+  });
+
+  // 宇都宮は別に読む。遅くても読めなくても、ここの日射は先に出る
+  var kinou = hiWoSusumeru(kyou, -1);
+  utsuWoYomu(kinou, jotai.mode === "72" ? 3 : 2);
+  if (jotai.mode === "hi" && jotai.hi < hiWoSusumeru(kyou, -2)) utsuWoYomu(jotai.hi, 1);
+}
+
+/* 選んだ日の 0時〜24時 を読んで、jotai.hiNo に入れておく */
+function hiWoYomu(h){
+  return apiWoYomu("want=nissha&hi=" + h, "記録").then(function(j){
+    jotai.hiNo[h] = { rows: gyouWoNaosu(j.nissha), yonda: Date.now() };
+  });
+}
+
+/* 宇都宮の日射を、saigo の日から nichi 日さかのぼって読む。
+   もう読めた日は読まない。まだ出ていない日・読めなかった日は、30分たったら読み直す */
+function utsuWoYomu(saigo, nichi){
+  var iru = [];
+  for (var i = 0; i < nichi; i++) {
+    var h = hiWoSusumeru(saigo, -i), u = jotai.utsu[h];
+    if (h < HI_HAJIME) break;                    // 日射計を付ける前の日は、比べるものが無い
+    if (!u || (!u.v && Date.now() - u.yonda > 30 * MIN)) iru.push(h);
+  }
+  if (!iru.length) return;
+  // 頼んだ印を先に付けて、返事を待つ間に同じ日を何度も頼まないようにする
+  iru.forEach(function(h){ jotai.utsu[h] = { v: null, yonda: Date.now(), machi: true }; });
+  var haba = Math.round((hiToDate(iru[0]) - hiToDate(iru[iru.length - 1])) / NICHI) + 1;
+  apiWoYomu("want=utsuNissha&hi=" + iru[0] + "&nichi=" + haba, "宇都宮の日射").then(function(j){
+    if (!j.utsu) throw new Error("宇都宮の日射の受け口がまだありません（Apps Script の貼り替え待ち）");
+    jotai.utsuErr = "";
+    iru.forEach(function(h){
+      jotai.utsu[h] = { v: j.utsu[h] || null, yonda: Date.now(), dame: (j.dame || {})[h] || "" };
+    });
+    egaku();
+  }).catch(function(e){
+    jotai.utsuErr = String(e.message || e);
+    iru.forEach(function(h){ jotai.utsu[h] = { v: null, yonda: Date.now() }; });
+    egaku();
+  });
+}
+
+/* --- 計算 --- */
+/* 10分値を1時間ごとにまとめる。返すのは { "2026-12-30 13": { kei, kazu } }。
+   13 は「13時〜14時」。10分値の時刻は終わりの時刻なので、10分もどして何時台かを見る */
+function jikanNiMatomeru(rows){
+  return rows.reduce(function(o, r){
+    var s = new Date(r.d.getTime() - 10 * MIN);
+    var key = hiMoji(s) + " " + s.getHours();
+    var mae = o[key] || { kei: 0, kazu: 0 };
+    o[key] = { kei: mae.kei + r.w, kazu: mae.kazu + 1 };
+    return o;
+  }, {});
+}
+/* その1時間の、ここの平均（W/m²）。10分値が6つそろっていなければ null（欠けたまま比べると、ずれて見えるため） */
+function kokoJikan(jikan, h, k){
+  var x = jikan[h + " " + k];
+  return x && x.kazu === 6 ? x.kei / 6 : null;
+}
+/* その1時間の、宇都宮の平均（W/m²）。夜・欠測・まだ出ていないときは null */
+function utsuJikan(h, k){
+  var u = jotai.utsu[h];
+  var v = u && u.v ? u.v[k] : null;
+  return v === null || v === undefined ? null : v / MJ_W;
+}
+/* 1日を、ここと宇都宮の両方がそろった時間だけで比べる。
+   返すもの: koko・utsu（合計 MJ/m²）、kake（宇都宮は出ているのに、ここの記録が欠けている時間の数）。
+   そろった時間の宇都宮の合計が 0.5 MJ/m² に届かないときは null（夕方だけ重なった日などに、意味の無い割合を出さないため） */
+function hiKuraberu(jikan, h){
+  var r = { koko: 0, utsu: 0, kake: 0 };
+  for (var k = 0; k < 24; k++) {
+    var a = kokoJikan(jikan, h, k), b = utsuJikan(h, k);
+    if (b === null) continue;
+    if (a === null) { if (b > 0) r.kake++; continue; }
+    r.koko += a * MJ_W; r.utsu += b * MJ_W;
+  }
+  return r.utsu >= 0.5 ? r : null;
+}
+function mjKei(rows){ return rows.reduce(function(a, r){ return a + r.w * MJ_W / 6; }, 0); }
+
+/* --- 画面に出す --- */
+/* いまのボタンの選び方で、グラフと表に出す範囲と、使う記録を決める */
+function hyojiHani(){
+  if (jotai.mode === "hi") {
+    var d0 = hiToDate(jotai.hi).getTime();
+    var kyou = jotai.hi === kyouMoji();
+    var yonda = kyou ? { rows: jotai.rows } : jotai.hiNo[jotai.hi];
+    return { hi: true, kyou: kyou, hajime: d0, owari: d0 + NICHI, mada: !yonda, rows: yonda ? yonda.rows : [] };
+  }
+  var owari = Date.now();
+  return { hi: false, kyou: true, hajime: owari - (jotai.mode === "72" ? 72 : 24) * JIKAN, owari: owari, mada: false, rows: jotai.rows };
+}
+
+function egaku(){
+  try {
+    botanWoNaosu();
+    imaWoKaku();
+    kurabeWoKaku();
+    var h = hyojiHani();
+    var jikan = jikanNiMatomeru(h.rows);
+    // 表とグラフに出す1時間ごとの並び。k は「k時〜k+1時」
+    var jikanRetsu = [];
+    var t = new Date(h.hajime); t.setMinutes(0, 0, 0);
+    for (var ms = t.getTime(); ms < h.owari; ms += JIKAN) {
+      var d = new Date(ms), hi = hiMoji(d), k = d.getHours();
+      jikanRetsu.push({ hajime: ms, k: k, koko: kokoJikan(jikan, hi, k), utsu: utsuJikan(hi, k) });
+    }
+    var rows = h.rows.filter(function(r){ return r.d.getTime() > h.hajime && r.d.getTime() <= h.owari; });
+    senGraph(document.getElementById("cvW"), h, rows, jikanRetsu);
+    utsuChuWoKaku(h, jikanRetsu);
+    matomeWoKaku(h, rows, jikan, jikanRetsu);
+    hyoWoKaku(h, jikanRetsu);
+    kikiWoKaku();
+  } catch (e) {
+    kakuErr("表示できませんでした: " + (e.message || e));
+  }
+}
+
+function imaWoKaku(){
+  var n = jotai.now;
+  var w = document.getElementById("imaWhen");
+  if (!n) { w.textContent = "まだ届いていません"; return; }
+  document.getElementById("imaW").innerHTML = (n.w === null ? "--" : Math.round(n.w)) + "<small>W/m²</small>";
+
+  // 今日の分。0時00分に終わる値は、きのうの 23:50〜24:00 なので入れない
+  var d0 = hiToDate(kyouMoji()).getTime();
+  var kyou = jotai.rows.filter(function(r){ return r.d.getTime() > d0; });
+  document.getElementById("imaKei").textContent = kyou.length ? mjKei(kyou).toFixed(1) : "--";
+  document.getElementById("imaMax").textContent =
+    kyou.length ? Math.round(Math.max.apply(null, kyou.map(function(r){ return r.wmax; }))) : "--";
+
+  var fun = Math.round((Date.now() - n.at) / MIN);
+  var toki = hhmm(new Date(n.at)) + " に届いた値（" + (fun <= 0 ? "1分以内" : fun + "分前") + "）";
+  if (fun >= 11) {
+    w.className = "when ng";
+    w.textContent = toki + "。11分以上届いていません。機器の電源・電波を確かめてください";
+  } else if (n.w === null) {
+    w.className = "when ng";
+    w.textContent = toki + "。日射計が読めていません。線を確かめてください";
+  } else {
+    w.className = "when";
+    w.textContent = toki;
+  }
+}
+
+/* 宇都宮の日射が出ている、いちばん新しい日の合計どうしを比べる（きのう、無ければおととい） */
+function kurabeWoKaku(){
+  var elW = document.getElementById("kuWhen"), elV = document.getElementById("kuV"), elN = document.getElementById("kuNaka");
+  var jikan = jikanNiMatomeru(jotai.rows);
+  var kyou = kyouMoji();
+  for (var i = 1; i <= 3; i++) {
+    var h = hiWoSusumeru(kyou, -i);
+    var r = hiKuraberu(jikan, h);
+    if (!r) continue;
+    var wari = Math.round(r.koko / r.utsu * 100);
+    elW.textContent = hiHyoji(h) + " の合計（宇都宮との比較）";
+    elV.textContent = "宇都宮の " + wari + "%　" + (Math.abs(wari - 100) <= 10 ? "ほぼ同じ" : wari < 100 ? "ここが少ない" : "ここが多い");
+    elN.textContent = "ここ " + r.koko.toFixed(1) + " ／ 宇都宮 " + r.utsu.toFixed(1) + " MJ/m²" +
+      (r.kake ? "（ここの記録が欠けた " + r.kake + " 時間は、両方から除いてあります）" : "");
+    return;
+  }
+  elW.textContent = "宇都宮との比較";
+  elV.textContent = "";
+  var u = jotai.utsu[hiWoSusumeru(kyou, -1)];
+  elN.textContent = jotai.utsuErr ? jotai.utsuErr
+    : u && u.dame ? "宇都宮の日射が読めませんでした（" + u.dame + "）"
+    : u && u.machi ? "読み込み中…"
+    : "宇都宮の日射は、気象庁が次の日以降に出します。ここの記録とそろった日から、1日の合計を比べます。";
+}
+
+/* 目盛りの間隔を、高さに応じて選ぶ */
+function kizami(haba){
+  var c = [50, 100, 200, 250];
+  for (var i = 0; i < c.length; i++) if (haba / c[i] <= 6) return c[i];
+  return 500;
+}
+
+/* 日射の折れ線。h は hyojiHani() の結果、jikanRetsu は1時間ごとの並び（宇都宮を段で描く） */
+function senGraph(cv, h, rows, jikanRetsu){
+  var hajime = h.hajime, owari = h.owari;
+  var ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+  var L = 66, R = 16, T = 42, B = 52;           // 余白（上は単位、左は目盛りの数字のぶん）
+  ctx.clearRect(0, 0, W, H);
+
+  var utsuAru = jikanRetsu.some(function(j){ return j.utsu !== null; });
+  if (!rows.length && !utsuAru) {
+    ctx.font = "24px sans-serif"; ctx.fillStyle = IRO.jiku; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(h.mada ? "読み込み中…" : h.hi ? "この日の記録はありません" : "まだ記録がありません", L, H / 2);
+    return;
+  }
+
+  // 縦は 0 から。夜だけのときも平らに見えるよう、上は 100 より下げない
+  var takai = rows.map(function(r){ return r.wmax; }).concat(jikanRetsu.map(function(j){ return j.utsu || 0; }))
+                  .filter(function(v){ return isFinite(v); });
+  var ue = Math.max(100, Math.max.apply(null, takai) * 1.05);
+  var step = kizami(ue);
+  ue = Math.ceil(ue / step) * step;
+
+  function x(t){ return L + (t - hajime) / (owari - hajime) * (W - L - R); }
+  function y(v){ return T + (ue - v) / ue * (H - T - B); }
+
+  // 横の目盛り線と数字
+  ctx.font = "22px sans-serif";
+  ctx.fillStyle = IRO.jiku;
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText("W/m²", 8, 18);
+  ctx.textAlign = "right";
+  for (var v = 0; v <= ue; v += step) {
+    ctx.strokeStyle = IRO.sen; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(L, y(v)); ctx.lineTo(W - R, y(v)); ctx.stroke();
+    ctx.fillStyle = IRO.jiku;
+    ctx.fillText(String(v), L - 8, y(v));
+  }
+
+  // 時刻の目盛り（24時間・日付なら3時間ごと、3日なら12時間ごと）
+  var kankaku = (owari - hajime > 30 * JIKAN ? 12 : 3) * JIKAN;
+  var d0 = new Date(hajime); d0.setMinutes(0, 0, 0);
+  var t0 = d0.getTime();
+  while (new Date(t0).getHours() % (kankaku / JIKAN) !== 0 || t0 < hajime) t0 += JIKAN;
+  ctx.textBaseline = "top";
+  for (var tt = t0; tt <= owari; tt += kankaku) {
+    var dd = new Date(tt);
+    ctx.strokeStyle = dd.getHours() === 0 ? "#B6C0B0" : IRO.sen; ctx.lineWidth = dd.getHours() === 0 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(x(tt), T); ctx.lineTo(x(tt), H - B); ctx.stroke();
+    ctx.fillStyle = IRO.jiku;
+    var moji = h.hi ? Math.round((tt - hajime) / JIKAN) + "時"
+                    : dd.getHours() === 0 ? (dd.getMonth() + 1) + "/" + dd.getDate() : dd.getHours() + "時";
+    var lx = x(tt);
+    // 右端の目盛りは、枠からはみ出さないよう右にそろえる
+    if (lx > W - R - 30) { ctx.textAlign = "right"; lx = W - 2; } else ctx.textAlign = "center";
+    ctx.fillText(moji, lx, H - B + 10);
+  }
+
+  // ここから先は、枠の外にはみ出した分を描かない（24時間表示の左端は、1時間の途中から始まるため）
+  ctx.save();
+  ctx.beginPath(); ctx.rect(L, T, W - L - R, H - T - B); ctx.clip();
+
+  // 10分の中の最低〜最高の帯。10分の幅に塗る
+  ctx.fillStyle = IRO.obi;
+  rows.forEach(function(r){
+    var t1 = r.d.getTime();
+    ctx.fillRect(x(t1 - 10 * MIN), y(r.wmax), Math.max(1, x(t1) - x(t1 - 10 * MIN)), Math.max(1, y(r.wmin) - y(r.wmax)));
+  });
+
+  // 宇都宮は1時間の平均なので、その1時間の幅の段で描く
+  ctx.strokeStyle = IRO.utsu; ctx.lineWidth = 3; ctx.lineJoin = "round";
+  ctx.beginPath();
+  var tsuzuki = false;
+  jikanRetsu.forEach(function(j){
+    if (j.utsu === null) { tsuzuki = false; return; }
+    if (tsuzuki) ctx.lineTo(x(j.hajime), y(j.utsu)); else ctx.moveTo(x(j.hajime), y(j.utsu));
+    ctx.lineTo(x(j.hajime + JIKAN), y(j.utsu));
+    tsuzuki = true;
+  });
+  ctx.stroke();
+
+  // ここの10分の平均。10分のまん中の時刻に置く。20分より離れた点はつながない（途切れを線でごまかさないため）
+  ctx.strokeStyle = IRO.koko; ctx.lineWidth = 4;
+  ctx.beginPath();
+  var mae = null;
+  rows.forEach(function(r){
+    var tm = r.d.getTime() - 5 * MIN;
+    if (mae === null || tm - mae > 20 * MIN) ctx.moveTo(x(tm), y(r.w)); else ctx.lineTo(x(tm), y(r.w));
+    mae = tm;
+  });
+  ctx.stroke();
+
+  // いちばん新しい10分値に丸印（点が1つだけのときも見えるように）。過去の日には付けない
+  var last = rows[rows.length - 1];
+  ctx.restore();
+  if (h.kyou && last) {
+    ctx.fillStyle = IRO.koko;
+    ctx.beginPath(); ctx.arc(x(last.d.getTime() - 5 * MIN), y(last.w), 7, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 枠
+  ctx.strokeStyle = IRO.jiku; ctx.lineWidth = 1.5;
+  ctx.strokeRect(L, T, W - L - R, H - T - B);
+}
+
+/* グラフの下に、宇都宮の線が無いときのわけを書く */
+function utsuChuWoKaku(h, jikanRetsu){
+  var el = document.getElementById("utsuChu");
+  if (jotai.utsuErr) { el.textContent = jotai.utsuErr; return; }
+  if (h.hi && !h.kyou) {
+    var u = jotai.utsu[jotai.hi];
+    el.textContent = u && u.v ? "" : u && u.dame ? "宇都宮の日射が読めませんでした（" + u.dame + "）"
+      : u && u.machi ? "宇都宮の日射を読み込み中…" : "この日の宇都宮の日射は、まだ気象庁から出ていません。";
+    return;
+  }
+  el.textContent = "宇都宮の線は、きのうの分までです（今日の分は、気象庁が次の日以降に出します）。";
+}
+
+/* 日付を選んだときだけ、その日のまとめ（合計・いちばん強い1時間・瞬間の最高）を表の上に出す */
+function matomeWoKaku(h, rows, jikan, jikanRetsu){
+  var el = document.getElementById("matome");
+  if (!h.hi || !rows.length) { el.innerHTML = ""; return; }
+
+  var ku = hiKuraberu(jikan, jotai.hi);
+  var kei = ku ? ku.koko : mjKei(rows);
+  function ichiban(key){
+    return jikanRetsu.reduce(function(a, j){ return j[key] !== null && (a === null || j[key] > a[key]) ? j : a; }, null);
+  }
+  var kM = ichiban("koko"), uM = ichiban("utsu");
+  var shun = rows.reduce(function(a, r){ return a === null || r.wmax > a.wmax ? r : a; }, null);
+  function masu(v, tani){ return v === null ? "–" : v + " " + tani; }
+  function jikantai(j){ return j ? '<div class="toki">' + j.k + "〜" + (j.k + 1) + "時</div>" : ""; }
+
+  var chu;
+  if (h.kyou) chu = "今日の、いままでの分です。宇都宮は次の日以降に出ます。";
+  else if (ku) chu = "合計は、ここと宇都宮の両方がそろった時間だけを足しています" +
+    (ku.kake ? "（ここの記録が欠けた " + ku.kake + " 時間は入っていません）。" : "。");
+  else chu = rows.length < 144 ? "10分ごとの記録が 1日144個のうち " + rows.length + " 個です。欠けた時間は合計に入っていません。" : "";
+
+  el.innerHTML = '<div class="matome"><table>' +
+    "<tr><th>" + hiHyoji(jotai.hi) + "</th><th>ここ</th><th>宇都宮</th></tr>" +
+    "<tr><td>合計</td><td><b>" + kei.toFixed(1) + "</b> MJ/m²</td><td>" + masu(ku ? ku.utsu.toFixed(1) : null, "MJ/m²") + "</td></tr>" +
+    (ku ? "<tr><td>宇都宮に対して</td><td><b>" + Math.round(ku.koko / ku.utsu * 100) + "</b> %</td><td></td></tr>" : "") +
+    "<tr><td>強かった1時間</td><td>" + (kM ? "<b>" + Math.round(kM.koko) + "</b> W/m²" : "–") + jikantai(kM) + "</td><td>" +
+      masu(uM ? Math.round(uM.utsu) : null, "W/m²") + jikantai(uM) + "</td></tr>" +
+    "<tr><td>瞬間の最高</td><td><b>" + Math.round(shun.wmax) + '</b> W/m²<div class="toki">' +
+      hhmm(new Date(shun.d.getTime() - 10 * MIN)) + "〜" + (shun.d.getTime() === h.owari ? "24:00" : hhmm(shun.d)) + "</div></td><td>–</td></tr>" +
+    "</table>" + (chu ? '<p class="chu">' + chu + "</p>" : "") + "</div>";
+}
+
+/* 1時間ごとの数値の表。夜（ここも宇都宮も YORU_W に届かない時間）は出さない。
+   最近の分は新しい順。日付を選んだときは時刻の順（気象庁の日ごとの表と同じ並び） */
+function hyoWoKaku(h, jikanRetsu){
+  var el = document.getElementById("hyo");
+  var ima = Date.now();
+  var ue = jikanRetsu.filter(function(j){
+    if (j.hajime + JIKAN > ima || j.hajime < h.hajime) return false;       // まだ終わっていない1時間・途中から始まる1時間
+    return Math.max(j.koko || 0, j.utsu || 0) >= YORU_W;
+  });
+  if (!h.hi) ue = ue.slice().reverse();
+  if (!ue.length) {
+    el.innerHTML = "<p>" + (h.mada ? "読み込み中…" : "日の出ている時間の記録が、まだありません。") + "</p>";
+    return;
+  }
+  var s = "<table><tr><th>時刻</th><th>ここ W/m²</th><th>宇都宮 W/m²</th><th>比</th></tr>";
+  ue.forEach(function(j){
+    var d = new Date(j.hajime);
+    var toki = (h.hi ? "" : (d.getMonth() + 1) + "/" + d.getDate() + " ") + j.k + "〜" + (j.k + 1) + "時";
+    // 朝夕の弱い日射は、わずかな差でも比が大きく振れるので出さない
+    var hi = j.koko !== null && j.utsu !== null && j.utsu >= 50 ? Math.round(j.koko / j.utsu * 100) + "%" : "";
+    s += "<tr><td>" + toki + "</td><td>" + (j.koko === null ? "–" : Math.round(j.koko)) + "</td><td>" +
+         (j.utsu === null ? "–" : Math.round(j.utsu)) + "</td><td>" + hi + "</td></tr>";
+  });
+  el.innerHTML = s + '</table><p class="chu">その1時間の平均です。「–」は、ここの記録が欠けた時間か、宇都宮がまだ出ていない時間です。夜（' + YORU_W + ' W/m² より弱い時間）は省いています。</p>';
+}
+
+/* 機器の様子：最後の10分値の時刻・読めた回数・電波の強さ */
+function kikiWoKaku(){
+  var el = document.getElementById("kiki");
+  var r = jotai.rows[jotai.rows.length - 1], n = jotai.now;
+  if (!r) { el.textContent = "まだ10分値が届いていません。"; return; }
+  var okure = Math.round((Date.now() - r.d.getTime()) / MIN);
+  var hyoka, cls;
+  if (okure > 25) { hyoka = "10分値が " + okure + " 分届いていません（電源か Wi-Fi を確かめてください）"; cls = "ng"; }
+  else if (n && n.w === null) { hyoka = "日射計が読めていません（線を確かめてください）"; cls = "ng"; }
+  else if (r.n < MANTEN * 0.8) { hyoka = "途切れあり（10分で " + r.n + " 回しか読めていません）"; cls = "chu2"; }
+  else if (r.rssi !== "" && +r.rssi < -85) { hyoka = "電波が弱め（" + r.rssi + " dBm）"; cls = "chu2"; }
+  else { hyoka = "順調"; cls = "ok"; }
+  el.innerHTML = '<div class="jo ' + cls + '">' + hyoka + "</div>" +
+    '<div class="hyo">' +
+    "<span>最後の10分値</span><span>" + hhmm(r.d) + "（" + okure + "分前）</span>" +
+    "<span>読めた回数</span><span>" + r.n + " 回（" + MANTEN + "回が満点）</span>" +
+    "<span>電波の強さ</span><span>" + (r.rssi === "" ? "–" : r.rssi + " dBm") + "（−85 より弱いと途切れやすい）</span>" +
+    "<span>プログラム</span><span>" + (r.ver || "") + "</span>" +
+    shindanGyo(n) + "</div>";
+}
+
+/* マイコンの中の様子（いまの値と一緒に届く）。10分値が止まったときに、どこで詰まっているかを見るためのもの */
+function shindanGyo(n){
+  if (!n || n.clk === null || n.clk === undefined) return "";
+  var zure = Math.round(n.clk - n.at / 1000);   // マイコンの時計 − こちらの時刻（送るのにかかる数秒ぶん、マイナスに出る）
+  var h = "<span>マイコンの時計</span><span>" + (Math.abs(zure) <= 15 ? "合っている" : "ずれ " + zure + " 秒") +
+          "（合わせ直し " + (n.hosei || 0) + " 回）</span>" +
+          "<span>送れずにたまっている</span><span>" + (n.q || 0) + " 行" + (n.f ? "（続けて " + n.f + " 回失敗）" : "") + "</span>" +
+          "<span>起動してから</span><span>" + Math.floor((n.up || 0) / 60) + " 時間 " + ((n.up || 0) % 60) + " 分</span>";
+  if (n.sute) h += "<span>捨てた10分値</span><span>" + n.sute + " 行</span>";
+  if (n.err) {
+    var e = String(n.err).replace(/[&<>]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; });
+    h += '<span>最後の失敗</span><span style="word-break:break-all">' + e + "</span>";
+  }
+  return h;
+}
+
+yomu();
+setInterval(yomu, 60 * 1000);
+</script>
+</body>
+</html>
