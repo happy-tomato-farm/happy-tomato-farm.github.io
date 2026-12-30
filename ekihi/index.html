@@ -142,6 +142,10 @@ details.fold[open] > summary .hint::after{content:"　▲"}
 .note.amber{background:color-mix(in srgb,var(--amber) 10%,var(--card));
             border-color:color-mix(in srgb,var(--amber) 38%,transparent)}
 .note.amber b{color:var(--amber)}
+/* 記録もれの疑いの日ごとの2つのボタン。隣を押し間違えないよう、離して大きくする */
+.utagai{margin-top:10px;padding-top:9px;border-top:1px dashed color-mix(in srgb,var(--amber) 45%,transparent)}
+.utagai div{display:flex;gap:12px}
+.utagai .btn{flex:1;min-height:46px;padding:8px 6px}
 
 /* 日中の立て直し */
 .tate{border-radius:12px;padding:10px 13px 12px;margin-bottom:11px;
@@ -292,6 +296,7 @@ details.fold[open] > summary .hint::after{content:"　▲"}
       <!-- 日射予測を変えてN量を動かしたとき・ECの上限で止めたときに出す（2026-12-13） -->
       <div class="note hide" id="nisshanote" style="margin-top:0;margin-bottom:12px"></div>
       <!-- 足りない分を補っているとき（2026-12-30）。いくら足したか・なぜか・やめるボタン -->
+      <div class="note amber hide" id="utagainote" style="margin-top:0;margin-bottom:12px"></div>
       <div class="note hide" id="hojuunote" style="margin-top:0;margin-bottom:12px"></div>
       <!-- 手で打った値で給液ECが上限を超えたときに出す（止めはしない） -->
       <div class="warn hide" id="ecwarn" style="margin-top:0;margin-bottom:12px"></div>
@@ -594,8 +599,10 @@ function load(){
     set:   {}, fert:{}, days: s.days || {},
     /* 足りない分を補うのに使う（2026-12-30）
        nisshi … 作業日誌の日射（ハウスセンサー）{ 日付: MJ/㎡ }。読めた分を端末に控える
-       nmj    … 日射 1 MJ あたりのN量の表 { hajime: 始まりの木曜, v: [g/10a] }。めやすアプリから */
-    nisshi: s.nisshi || {}, nmj: s.nmj || null,
+       nmj    … 日射 1 MJ あたりのN量の表 { hajime: 始まりの木曜, v: [g/10a] }。めやすアプリから
+       nisshiV … 作業日誌の潅水量 { 日付: { 中央: L/㎡, 東: L/㎡ } }。記録の無い日が、潅水なしか記録もれかを見分ける
+       nashi   … 「潅水していない」と答えた日 { 日付: 答えた時刻 }。記録にも入れて、別の端末へ伝える */
+    nisshi: s.nisshi || {}, nmj: s.nmj || null, nisshiV: s.nisshiV || {}, nashi: s.nashi || {},
   };
   for(const h of HOUSES){
     out.set[h]  = Object.assign({}, KITEI_SET[h],  (s.set||{})[h]  || {});
@@ -874,7 +881,11 @@ function jogenNoBai(f, j){
 
      差し引き ＝ 要る量 − 入れた量        （11月1日〜前の日）
        要る量 ＝ その日の日射（作業日誌）× 1 MJ あたりのN量（めやすアプリの表）× 元肥の比
-       入れた量 ＝ この画面の記録の1日N量。記録の無い日は 0（潅水しなかった日）
+       入れた量 ＝ この画面の記録の1日N量。記録の無い日は、作業日誌の潅水量と照らす
+         日誌も 0        … 潅水なし。入れた量 0 と数える
+         日誌に数字がある … 記録もれの疑い。その日は要る量も入れた量も数えず、画面で聞く
+                          （2026-12-30。12/29 の記録もれが 0 と数えられ、不足が大きく出たため）
+         日誌がまだ空    … 届くまで数えない
 
    足し方は「いつもの給液ECに、いくら上乗せするか」で決める。
 
@@ -897,6 +908,7 @@ function jogenNoBai(f, j){
      5. 前の日を、あとから開いて記録するとき（その日に開いていない）は、
         ダイヤルを動かしていないとみなし、前回の上乗せのままにする
      6. 記録が抜けていて差し引きを大きく間違えても、1回に 0.1・今月の上限までで止まる
+     7. 「補うのをやめる」を押したときも、いつもの濃さへ1回に 0.1 ずつ戻す（一度に落とさない）
    --------------------------------------------------------------------- */
 let yomiChu = true;          // スプレッドシートを読み終わるまで true。そのあいだの答えは仮
 let nisshiErr = "";          // 作業日誌の日射が読めなかったときの理由
@@ -915,19 +927,48 @@ function nPerMJ(date){
   if(i + (w > 0 ? 1 : 0) >= h.v.length) return null;
   return (w > 0 ? h.v[i]*(1-w) + h.v[i+1]*w : h.v[i]) / 1000;     // g → kg
 }
+/** 「潅水していない」と答えた日の集まり。この端末で答えた日と、記録に入って届いた日を合わせる */
+function nashiNoHi(){
+  const out = new Set(Object.keys(state.nashi || {}));
+  for(const k of Object.keys(state.days)){
+    const s = state.days[k].saved, xs = s && s["in"] && s["in"].nashi;
+    if(Array.isArray(xs)) for(const x of xs) if(/^\d{4}-\d{2}-\d{2}$/.test(x)) out.add(x);
+  }
+  return out;
+}
+/** 記録の無い日の見分け。"nashi" 潅水なし ／ "utagai" 記録もれの疑い ／ "mada" 日誌がまだ。
+    見るのは 0 かどうかだけ（作業日誌は中央と東が逆の日があるので、量そのものは使わない） */
+function kirokuNashi(house, date, kotae){
+  if(kotae.has(date)) return "nashi";
+  const v = ((state.nisshiV || {})[date] || {})[house];
+  return typeof v !== "number" ? "mada" : v > 0 ? "utagai" : "nashi";
+}
+/** 画面で聞く日：11月1日から前の日まで（今日と先の日は聞かない）の、記録もれの疑いの日。新しい順 */
+function utagaiNoHi(house, date){
+  const kyou = key(new Date()), made = date < kyou ? date : kyou, kotae = nashiNoHi(), out = [];
+  for(let hi = sakuOf(date) + HOJUU_HAJIME; hi < made; hi = addDays(hi, 1)){
+    const kk = state.days[house + "|" + hi];
+    if(!(kk && kk.saved) && kirokuNashi(house, hi, kotae) === "utagai") out.unshift(hi);
+  }
+  return out;
+}
 /** 11月1日から前の日までの、要る量と入れた量 [kg/10a]。
     naze … "" 数えられた ／ "kikan" まだ数える期間でない ／ "hyo" 表が無い
-    yasumi … 記録が無く、潅水なしとして数えた日 ／ mada … 日射が無くて数えていない日 */
+    yasumi … 記録が無く、潅水なしとして数えた日 ／ utagai … 記録もれの疑いで数えていない日
+    mada … 作業日誌（日射か潅水量）がまだで数えていない日 */
 function hojuuSashihiki(house, date){
-  const r = { iru:0, ireta:0, yasumi:[], mada:[], naze:"" };
+  const r = { iru:0, ireta:0, yasumi:[], utagai:[], mada:[], naze:"" };
   const hajime = sakuOf(date) + HOJUU_HAJIME;
   if(date <= hajime) return Object.assign(r, { naze:"kikan" });
-  const wari = motoWari(state.set[house], dayOf(house, date, true), date);
+  const wari = motoWari(state.set[house], dayOf(house, date, true), date), kotae = nashiNoHi();
   for(let hi = hajime; hi < date; hi = addDays(hi, 1)){
     const g = nPerMJ(hi);
     if(g === null) return Object.assign(r, { iru:0, ireta:0, naze:"hyo" });
     const kk = state.days[house + "|" + hi];
     const s  = (kk && kk.saved && has(kk.saved.D)) ? kk.saved : null;
+    const w  = s ? "" : kirokuNashi(house, hi, kotae);
+    if(w === "utagai"){ r.utagai.push(hi); continue; }
+    if(w === "mada"){ r.mada.push(hi); continue; }
     // 日射は作業日誌の実測。まだ無い日は、潅水した日なら記録の見込み日射で代える
     let e = nisshaNo(hi);
     if(e === null && s && has(s.Ehouse)) e = num(s.Ehouse);
@@ -944,6 +985,8 @@ function hojuuNoMae(rec){
   const h = rec && rec["in"] && rec["in"].hojuu;
   return { kiita: h ? num(h.kiita) : 0, dan: h ? num(h.dan) : 0 };
 }
+/** 補うのをやめたときの、その日の上乗せ [dS/m]。前回の段から 0.1 だけ戻す */
+const yametaU = maeDan => Math.max(Math.ceil((num(maeDan) - HOJUU_STEP)*100 - 1e-6)/100, 0);
 /** その日の上乗せを決める。
     u … 上乗せ [dS/m] ／ kiita … 上限で切ったあとの実際の上乗せ、dan … その段（どちらも asaNoN が書く）
     kari … 仮の答え（読み込み中・先の日付）。true の間は毎回出し直す */
@@ -951,21 +994,26 @@ function hojuuKeisan(house, date){
   const d = dayOf(house, date, true), c = state.set[house], f = fertCalc(state.fert[house]);
   const kyou = key(new Date());
   const mae = maeNoKiroku(house, date);
-  const maeU = hojuuNoMae(mae && mae.rec);
+  // 前の作の終わりの上乗せは持ち越さない
+  const maeU = hojuuNoMae(mae && sakuOf(mae.date) === sakuOf(date) ? mae.rec : null);
   const s = hojuuSashihiki(house, date);
   const out = { u:0, kiita:0, dan:0, maeDan:maeU.dan, iru:s.iru, ireta:s.ireta, naze:s.naze,
                 // 画面に出すのは、前回の記録より後の日だけ（前からの休みは確かめ済みのはず）
-                yasumi: s.yasumi.filter(x => !mae || x > mae.date), mada: s.mada,
+                yasumi: s.yasumi.filter(x => !mae || x > mae.date), utagai: s.utagai, mada: s.mada,
                 kimeta: Date.now(), kari: yomiChu || date > kyou };
-  if(c.hojuuOn === false) return Object.assign(out, { naze:"off" });
   if(date < kyou && s.naze !== "kikan") return Object.assign(out, { naze:"ato", u:maeU.dan });
+  if(c.hojuuOn === false) return Object.assign(out, { naze:"off", u:yametaU(maeU.dan) });
   const V = asaNoVday(c, d, num(d.eday)), j = d.ecJogen;
   // 給液EC 1 dS/m ぶんのN量 [kg/10a] ＝ 水 [L/㎡] × 肥料のN含有率 ÷ EC係数
   const nPerEC = (V > 0 && j && num(j.k) > 0) ? V*f.m.n/num(j.k) : 0;
   const fusoku = s.naze === "" ? s.iru - s.ireta : 0;
   const hoshii = (fusoku > 0 && nPerEC > 0) ? fusoku/nPerEC/HOJUU_KAI : 0;
   const u = Math.min(Math.max(hoshii, maeU.kiita - HOJUU_STEP, 0), maeU.dan + HOJUU_STEP);
-  return Object.assign(out, { u: Math.round(u*100)/100 });
+  // 小数2桁に丸める。丸めで 0.1 をはみ出すときは、内側へ丸める
+  let r = Math.round(u*100)/100;
+  if(r > maeU.dan + HOJUU_STEP + 1e-9) r = Math.floor(u*100)/100;
+  else if(r < maeU.kiita - HOJUU_STEP - 1e-9) r = Math.ceil(u*100)/100;
+  return Object.assign(out, { u: r });
 }
 /** その日の上乗せが決まっていなければ決める。asaNoN からだけ呼ぶ */
 function hojuuKimeru(house, date){
@@ -974,7 +1022,7 @@ function hojuuKimeru(house, date){
   if(d.saved && !d.hojuu) return;           // 2026-12-30 より前の作りで記録した日。動かさない
   d.hojuu = hojuuKeisan(house, date);
 }
-/** その日より後の、まだ記録していない日の上乗せを白紙に戻す（前の日の記録を直したとき）。
+/** その日より後の、まだ記録していない日の上乗せを白紙に戻す（前の日の記録を直したとき・潅水なしと答えたとき）。
     過ぎた日は、もうダイヤルを合わせたあとなので戻さない */
 function hojuuWoHakushi(date){
   const kyou = key(new Date());
@@ -1267,6 +1315,8 @@ function matome(house, date){
             edayLink:dd.edayLink, ecJogen:dd.ecJogen,
             // 補った上乗せ（2026-12-30）。次の日が「前回の上乗せ」として読む。記録した時点で仮ではなくなる
             hojuu: dd.hojuu ? Object.assign({}, dd.hojuu, { kari:false }) : null,
+            // 「潅水していない」と答えた日（今作の分）。別の端末は、これを読んで同じ日を聞かない
+            nashi: [...nashiNoHi()].filter(x => sakuOf(x) === sakuOf(date)).sort(),
             rows: dd.rows.slice(0,nkai) },
     conf: Object.assign({}, c, { fert:{ fert:fg.fert, bags:fg.bags, made:fg.made } }),
     at: Date.now(),                             // どちらが新しいかを比べるための数
@@ -1346,7 +1396,7 @@ function settoWoModosu(){
   }
 }
 
-/** 作業日誌の日射を読む（2026-12-30）。足りない分を数えるのに使う。
+/** 作業日誌の日射と潅水量を読む（2026-12-30）。足りない分を数えるのに使う。
     読めなくても液肥の記録の読み込みは止めない。前に読んだ分で計算し、画面にそう書く。 */
 async function nisshaWoYomu(){
   const tomeru = new AbortController();
@@ -1356,11 +1406,17 @@ async function nisshaWoYomu(){
     const j = await r.json();
     if(!j.ok || !Array.isArray(j.nisshi)) throw new Error(j.error || "形が違います");
     const kara = sakuOf(key(new Date())) + "-10-01";    // 今作の分だけ控える
-    const out = {};
+    const out = {}, outV = {}, kazu = v => typeof v === "number" && Number.isFinite(v) && v >= 0;
     for(const it of j.nisshi){
-      if(it.date >= kara && typeof it.sol === "number" && Number.isFinite(it.sol)) out[it.date] = it.sol;
+      if(!(it.date >= kara)) continue;
+      if(typeof it.sol === "number" && Number.isFinite(it.sol)) out[it.date] = it.sol;
+      const v = {};                                     // 空の欄は入れない（0 と区別するため）
+      if(kazu(it.iC)) v["中央"] = it.iC;
+      if(kazu(it.iE)) v["東"] = it.iE;
+      if(Object.keys(v).length) outV[it.date] = v;
     }
     if(Object.keys(out).length) state.nisshi = out;     // 空で返ったときは前の控えを残す
+    if(Object.keys(outV).length) state.nisshiV = outV;
     nisshiErr = "";
   }catch(e){
     nisshiErr = e && e.name === "AbortError" ? "15秒待っても返事がありませんでした" : String((e && e.message) || e);
@@ -1636,6 +1692,9 @@ function render(){
   nn.innerHTML = nGyo.join("<br>");
   // ---- 足りない分を補う（2026-12-30）----
   const hj = hojuuNoShirase(c, d, linkN, tashi);
+  const ut = utagaiNoShirase(c, state.house, state.date);
+  $("#utagainote").classList.toggle("hide", !ut);
+  $("#utagainote").innerHTML = ut;
   $("#hojuunote").classList.toggle("hide", !hj);
   $("#hojuunote").innerHTML = hj;
   // 手で打ったN量・倍率・前回の実績は止めない。上限を超えたら知らせるだけ
@@ -1929,6 +1988,31 @@ function render(){
   save();
 }
 
+/** 記録もれの疑いの日を聞く枠の文。出さないときは空文字。
+    答えるまでその日は計算に入れないので、答え忘れても濃くなりすぎる側には間違えない */
+function utagaiNoShirase(c, house, date){
+  if(c.hojuuOn === false) return "";
+  const xs = utagaiNoHi(house, date), DASU = 3;
+  if(!xs.length) return "";
+  return `<b>記録もれではありませんか？</b><br>作業日誌には潅水の数字があるのに、液肥の記録がない日です。`
+    + `答えるまで、足りない分の計算に入れません。`
+    + xs.slice(0, DASU).map(x => { const t = toDate(x);
+        return `<div class="utagai"><b>${t.getMonth()+1}/${t.getDate()}（${WD[t.getDay()]}）</b>`
+          + `　日誌の潅水 ${fmt(num(state.nisshiV[x][house]),2)} L/㎡<div>`
+          + `<button class="btn ghost" type="button" data-kiroku="${x}">開いて記録する</button>`
+          + `<button class="btn ghost" type="button" data-nashi="${x}">潅水していない</button></div></div>`; }).join("")
+    + (xs.length > DASU ? `<div class="utagai">ほかに ${xs.length - DASU}日あります（答えると続きが出ます）</div>` : "");
+}
+/** 「補うのをやめる」を押すと、きょうの濃さがどうなるかの1行。
+    ec0 … いつもの給液EC（上乗せ前）、ec … いまの給液EC */
+function yameruTo(d, maeDan, ec0, ec){
+  const j = d.ecJogen, f = fertCalc(state.fert[state.house]);
+  const e = Math.min(ec0 + yametaU(maeDan), num(j.max));
+  if(!(e > num(j.w)) || Math.abs(e - ec) < 0.005) return `<br>やめても、きょうの濃さは変わりません。`;
+  return `<br>やめると、きょうは <b>${fmt(genekiGL(f)*num(j.k)/(e - num(j.w)),0)}倍・給液EC ${fmt(e,2)}</b> になります`
+    + (e > ec0 + 0.005 ? `（いつもの濃さ ${fmt(ec0,2)} まで、1回に ${fmt(HOJUU_STEP,1)} ずつ戻します）。` : `（いつもの濃さ）。`);
+}
+
 /** 「足りない分を補う」の枠の文。出さないときは空文字。
     黙って倍率を変えないため、いくら足したか・何から決めたかを必ず書く。 */
 function hojuuNoShirase(c, d, linkN, tashi){
@@ -1941,7 +2025,11 @@ function hojuuNoShirase(c, d, linkN, tashi){
     + (on ? "足りない分を補う" : "補うのをやめる") + `</button>`;
   const kirokuzumi = d.saved ? `<br>記録ずみなので、この日の上乗せは動きません。` : "";
   if(h.naze === "off")
-    return `<b>${state.house}は、足りない分を補うのを止めてあります。</b>` + (d.saved ? "" : botan(true));
+    return (h.dan > 0
+        ? `<b>${state.house}は、補うのをやめました。いつもの濃さへ、1回に ${fmt(HOJUU_STEP,1)} ずつ戻しています。</b>`
+          + (tashi ? `<br>きょうの給液EC <b>${fmt(tashi.ec,2)}</b>（いつもの濃さ ${fmt(tashi.ec0,2)}）`
+                   : `<br>きょうは、いつもの濃さがもう今月の上限なので、上乗せは効いていません。`)
+        : `<b>${state.house}は、足りない分を補うのを止めてあります。</b>`) + (d.saved ? "" : botan(true));
   if(!d.ecJogen)
     return `<b>足りない分は補っていません。</b>今月の給液ECの上限がまだ届いていないためです。`
       + `めやすアプリの黄色いボタンから開くと始まります。`;
@@ -1953,7 +2041,8 @@ function hojuuNoShirase(c, d, linkN, tashi){
       ? `この日は開いていなかったので、<b>前回の濃さのまま</b>`
         + `（いつもより ＋${fmt(h.kiita,2)}）で計算しています。` + kirokuzumi
       : "";
-  const fusoku = h.iru - h.ireta;
+  const fusoku = h.iru - h.ireta, utagai = h.utagai || [];
+  const ecIma = kyuekiEC(fertCalc(state.fert[state.house]), d.ecJogen, num(d.bai));
   const midashi = tashi
     ? (fusoku > 0 ? `<b>足りない分を補っています。</b>` : `<b>足りてきたので、少しずつ薄く戻しています。</b>`)
       + `<br>給液EC ${fmt(tashi.ec0,2)} → <b>${fmt(tashi.ec,2)}</b>`
@@ -1966,13 +2055,15 @@ function hojuuNoShirase(c, d, linkN, tashi){
   return midashi
     + `<br>11月1日〜前の日：要る ${fmt(h.iru,2)}・入れた ${fmt(h.ireta,2)}・`
     + `<b>${fusoku > 0 ? "不足" : "余り"} ${fmt(Math.abs(fusoku),2)}</b> kg/10a`
-    + (h.yasumi.length ? `<br>前回の記録のあと、潅水なしとして数えた日：${hidzuke(h.yasumi)}`
-        + `（潅水した日があれば、先に記録してください）` : "")
-    + (h.mada.length ? `<br>日射がまだ届いていないので数えていない日：`
+    + (h.yasumi.length ? `<br>前回の記録のあと、潅水なしとして数えた日：${hidzuke(h.yasumi)}` : "")
+    + (utagai.length ? `<br>記録もれの疑いで数えていない日：`
+        + (utagai.length > 5 ? `${utagai.length}日（` + hidzuke(utagai) + ` など）` : hidzuke(utagai)) : "")
+    + (h.mada.length ? `<br>作業日誌がまだ届いていないので数えていない日：`
         + (h.mada.length > 5 ? `${h.mada.length}日（` + hidzuke(h.mada) + ` など）` : hidzuke(h.mada)) : "")
-    + (nisshiErr ? `<br>作業日誌の日射が読めませんでした（${netsuji(nisshiErr)}）。前に読んだ分で計算しています。` : "")
+    + (nisshiErr ? `<br>作業日誌が読めませんでした（${netsuji(nisshiErr)}）。前に読んだ分で計算しています。` : "")
     + (h.kari && yomiChu ? `<br><b>読み込み中です。終わると数字が変わることがあります。</b>` : "")
-    + kirokuzumi + (d.saved ? "" : botan(false));
+    + kirokuzumi
+    + (d.saved ? "" : (ecIma === null ? "" : yameruTo(d, h.maeDan, tashi ? tashi.ec0 : ecIma, ecIma)) + botan(false));
 }
 /** 画面に出す文に混ぜてよい形にする（記号でタグにならないように） */
 const netsuji = s => String(s).replace(/[&<>"]/g, x => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]));
@@ -2494,6 +2585,23 @@ function wire(){
     if(!d.saved) d.hojuu = null;
     save(); render();
     tell(`${state.house}は、足りない分を${setg().hojuuOn ? "補います" : "補いません"}`);
+  });
+
+  // 記録もれの疑いの日に答える。「潅水していない」は中央と東の両方（記録も両方いっしょに付けるため）
+  $("#utagainote").addEventListener("click", ev=>{
+    const b = ev.target.closest("[data-kiroku],[data-nashi]");
+    if(!b) return;
+    if(b.dataset.kiroku){
+      state.date = b.dataset.kiroku; render(); window.scrollTo(0, 0);
+      tell("この日の日射・回数などを直して、「この日を記録する」を押してください");
+      return;
+    }
+    const x = b.dataset.nashi, t = toDate(x);
+    state.nashi[x] = Date.now();
+    hojuuWoHakushi(x);               // 前の日の扱いが変わったので、今日からの上乗せを出し直す
+    for(const h of HOUSES) if(state.days[h + "|" + state.date]) asaNoN(h, state.date);     // 開いていないほうも
+    save(); render();
+    tell(`${t.getMonth()+1}/${t.getDate()}は潅水なしとして数えます。間違えたら、その日を開いて記録すれば直ります`);
   });
 
   $("#prev").addEventListener("click",()=>{ state.date=addDays(state.date,-1); render(); });
